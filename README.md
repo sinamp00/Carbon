@@ -1,169 +1,174 @@
 <div align="center">
 
 <a href="https://sinamp00.github.io/Carbon/">
-  <img src="assets/hero-banner.png" alt="Carbon 2.0 — Free Next-Gen Anti-DPI Suite for Android" width="100%" />
+  <img src="assets/hero-banner.png" alt="Carbon 3.0 — free anti-censorship VPN for Android" width="100%" />
 </a>
 
+# Carbon `3.0`
+
+**کلاینت رایگان ضدفیلتر اندروید — ۱۲ موتور اختصاصی، ۳۵ کشور، اشتراک VPN با هات‌اسپات و کابل**
 <br/>
-
-# ⚡ Carbon `2.0`
-
-**Next-Generation Free Anti-DPI & Multi-Engine Tunneling Suite for Android**  
-**کلاینت رایگان و نسل جدید عبور از فیلترینگ شدید اندروید با ۱۱ موتور بومی، ۳۰+ سرور جهانی و هستهٔ ترکیبی**
+**Free anti-censorship VPN for Android — 12 built-in engines, 35 countries, VPN sharing over hotspot and USB**
 
 <p>
-  <a href="https://github.com/sinamp00/Carbon/releases/latest">
-    <img src="https://img.shields.io/badge/Release-v2.0.0-00F5A0?style=for-the-badge&logo=android&logoColor=06080D" alt="Release v2.0.0" />
-  </a>
-  <a href="https://github.com/sinamp00/Carbon/stargazers">
-    <img src="https://img.shields.io/github/stars/sinamp00/Carbon?style=for-the-badge&logo=github&color=FACC15&logoColor=06080D&label=STARS" alt="GitHub Stars" />
-  </a>
-  <a href="https://github.com/sinamp00/Carbon/releases">
-    <img src="https://img.shields.io/github/downloads/sinamp00/Carbon/total?style=for-the-badge&logo=github&color=7DD3FC&logoColor=06080D&label=DOWNLOADS" alt="Total Downloads" />
-  </a>
-  <a href="https://sinamp00.github.io/Carbon/">
-    <img src="https://img.shields.io/badge/Website-Carbon%202.0-A78BFA?style=for-the-badge&logo=googlechrome&logoColor=06080D" alt="Official Website" />
-  </a>
-  <a href="https://t.me/Carbon_git">
-    <img src="https://img.shields.io/badge/Telegram-@Carbon__git-38BDF8?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram Channel" />
-  </a>
+  <a href="https://github.com/sinamp00/Carbon/releases/latest"><img src="https://img.shields.io/github/v/release/sinamp00/Carbon?style=for-the-badge&logo=android&logoColor=white&label=Release&color=00C389" alt="Latest release" /></a>
+  <a href="https://github.com/sinamp00/Carbon/releases"><img src="https://img.shields.io/github/downloads/sinamp00/Carbon/total?style=for-the-badge&logo=github&label=Downloads&color=3B82F6" alt="Downloads" /></a>
+  <a href="https://github.com/sinamp00/Carbon/stargazers"><img src="https://img.shields.io/github/stars/sinamp00/Carbon?style=for-the-badge&logo=github&label=Stars&color=FACC15" alt="Stars" /></a>
+  <a href="https://t.me/Carbon_git"><img src="https://img.shields.io/badge/Telegram-@Carbon__git-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram" /></a>
 </p>
 
 <p>
-  <a href="#-direct-apk-download-v200"><b>📥 Download APK</b></a> ·
-  <a href="https://sinamp00.github.io/Carbon/"><b>🌐 Official Website</b></a> ·
-  <a href="#-۱۱-موتور-اختصاصی-و-معماری-کربن-۲"><b>🇮🇷 مستندات فارسی</b></a> ·
-  <a href="#-11-built-in-anti-dpi-engines"><b>🇬🇧 English Docs</b></a> ·
-  <a href="https://t.me/Carbon_git"><b>📢 @Carbon_git</b></a>
+  <a href="#-دانلود"><b>📥 دانلود</b></a> ·
+  <a href="#-تازه‌های-کربن-۳"><b>✨ تازه‌ها</b></a> ·
+  <a href="#-اشتراک-vpn"><b>🔗 اشتراک VPN</b></a> ·
+  <a href="#-english"><b>🇬🇧 English</b></a> ·
+  <a href="https://sinamp00.github.io/Carbon/"><b>🌐 وب‌سایت</b></a>
 </p>
 
-> ⭐ **Carbon 2.0 is 100% Free — No Accounts, No Ads, No Paywalls.**  
-> If Carbon keeps you connected, please **click `★ Star` at the top-right of this repository** — every star pushes Carbon into GitHub Trending so more users in restricted networks can find it!
+> **کربن کاملاً رایگان است؛ بدون حساب کاربری، بدون تبلیغ، بدون اشتراک.**
+> اگر کربن به کارتان آمد، با زدن ⭐ **Star** بالای همین صفحه کمک کنید بیشتر دیده شود.
 
 </div>
 
 ---
 
-## 📱 Live App Showcase (`v2.0.0`)
+## 📱 نمای برنامه
 
 <table>
   <tr>
-    <td align="center" width="25%">
-      <img src="assets/screenshots/home-barcelona.png" alt="Carbon FC Barcelona Theme" width="100%" /><br/>
-      <sub><b>FC Barcelona Crest</b><br/>Blaugrana Cobalt & Garnet</sub>
-    </td>
-    <td align="center" width="25%">
-      <img src="assets/screenshots/home-gtavi.png" alt="Carbon GTA VI Theme" width="100%" /><br/>
-      <sub><b>GTA VI Edition</b><br/>Leonida Sunset & Plum</sub>
-    </td>
-    <td align="center" width="25%">
-      <img src="assets/screenshots/servers-grid.png" alt="Carbon Sub-4s Parallel Ping Grid" width="100%" /><br/>
-      <sub><b>Sub-4s Parallel Ping</b><br/>11 Engines + 30+ Countries</sub>
-    </td>
-    <td align="center" width="25%">
-      <img src="assets/screenshots/themes-amoled.png" alt="Carbon True AMOLED Themes" width="100%" /><br/>
-      <sub><b>True #000000 AMOLED</b><br/>14 Themes & Custom Accents</sub>
-    </td>
+    <td align="center" width="25%"><img src="assets/screenshots/v3-home.png" alt="Home" width="100%" /><br/><sub><b>صفحهٔ اصلی</b><br/>Home</sub></td>
+    <td align="center" width="25%"><img src="assets/screenshots/v3-servers.png" alt="Servers" width="100%" /><br/><sub><b>سرورها و سنجاق</b><br/>Servers & pins</sub></td>
+    <td align="center" width="25%"><img src="assets/screenshots/v3-share.png" alt="Share VPN" width="100%" /><br/><sub><b>اشتراک VPN</b><br/>Share VPN</sub></td>
+    <td align="center" width="25%"><img src="assets/screenshots/v3-settings.png" alt="Settings" width="100%" /><br/><sub><b>تنظیمات</b><br/>Settings</sub></td>
   </tr>
 </table>
 
 ---
 
-## 📥 Direct APK Download (`v2.0.0`)
+## 📥 دانلود
 
-| Package Variant | Target Devices | Size | Direct Link | SHA-256 Prefix |
-|:---|:---|:---:|:---:|:---|
-| **ARM64-v8a** *(Recommended)* | 98% of modern Android phones (Android 8.0+) | `83.5 MB` | [**⬇ Download ARM64 APK**](https://github.com/sinamp00/Carbon/releases/latest/download/carbon-2.0.0-arm64-v8a-release.apk) | `e5b62d2a0568...` |
-| **Universal** | All CPU architectures in one package | `189.6 MB` | [**⬇ Download Universal APK**](https://github.com/sinamp00/Carbon/releases/latest/download/carbon-2.0.0-universal-release.apk) | `66617d1b8364...` |
-| **ARMv7 (32-bit)** | Older 32-bit Android phones & TV boxes | `59.5 MB` | [**⬇ Download ARMv7 APK**](https://github.com/sinamp00/Carbon/releases/latest/download/carbon-2.0.0-armeabi-v7a-release.apk) | `b46dde12ae12...` |
-| **x86_64** | Android Studio Emulators, Chromebooks, WSA | `64.9 MB` | [**⬇ Download x86_64 APK**](https://github.com/sinamp00/Carbon/releases/latest/download/carbon-2.0.0-x86_64-release.apk) | `e134a3bbd004...` |
+| نسخه | برای | حجم | دانلود |
+|:---|:---|:---:|:---:|
+| **ARM64-v8a** (پیشنهادی) | تقریباً همهٔ گوشی‌های امروزی، اندروید ۸ به بالا | 86.7 MB | [⬇ دانلود](https://github.com/sinamp00/Carbon/releases/download/v3.0.0/carbon-3.0.0-arm64-v8a-release.apk) |
+| **Universal** | همهٔ معماری‌ها در یک فایل | 192.8 MB | [⬇ دانلود](https://github.com/sinamp00/Carbon/releases/download/v3.0.0/carbon-3.0.0-universal-release.apk) |
+| **ARMv7** (۳۲ بیتی) | گوشی‌ها و تی‌وی‌باکس‌های قدیمی | 59.7 MB | [⬇ دانلود](https://github.com/sinamp00/Carbon/releases/download/v3.0.0/carbon-3.0.0-armeabi-v7a-release.apk) |
+| **x86_64** | شبیه‌سازها و کروم‌بوک | 65.2 MB | [⬇ دانلود](https://github.com/sinamp00/Carbon/releases/download/v3.0.0/carbon-3.0.0-x86_64-release.apk) |
+| **Carbon Share** (ویندوز) | اشتراک VPN گوشی با کامپیوتر از طریق کابل | 27 MB | [⬇ دانلود](https://github.com/sinamp00/Carbon/releases/download/v3.0.0/carbon-share-windows-3.0.0.zip) |
+
+> نسخهٔ ۳ روی نسخهٔ ۲ نصب می‌شود و همهٔ تنظیمات و سرورهای شما می‌ماند. کربن خودش هم نسخهٔ جدید را خبر می‌دهد.
+> هش SHA-256 هر فایل در [صفحهٔ انتشار](https://github.com/sinamp00/Carbon/releases/tag/v3.0.0) آمده است.
 
 ---
 
 <div dir="rtl">
 
-## 🚀 چه چیزهایی در کربن ۲.۰ (`Carbon 2.0`) تغییر کرده است؟
+## ✨ تازه‌های کربن ۳
 
-**کربن ۲.۰** بزرگ‌ترین بازطراحی معماری و رابط کاربری کربن از زمان انتشار اولیه است؛ سریع‌تر، سبک‌تر و **کاملاً رایگان برای همه**:
-
-- 🆓 **کاملاً رایگان، بدون اکانت و بدون تبلیغات**: حذف کامل قفل‌های اشتراکی؛ بلافاصله پس از نصب به ۱۱ موتور داخلی و بیش از ۳۰ لوکیشن جهانی متصل شوید.
-- ⚡ **موتور پینگ موازی فوق‌سریع (زیر ۴ ثانیه)**: مسابقه هم‌زمان بین سرورهای DoH و سوکت مستقیم که بیش از ۴۵ سرور و پروتکل را در کمتر از ۴ ثانیه پینگ می‌گیرد.
-- 🛡️ **ارتقای هستهٔ سرورلس ۲۰۲۶ (`Xray 26.10.31`)**: بهره‌گیری از `finalmask.tcp` با تکه‌تکه‌سازی تطبیقی بسته‌های TLS (`128-256 byte`، تأخیر `3-8 ms` و `tcpNoDelay`) همراه با مسیریابی DNS تکه‌تکه‌شده برای عبور مستقیم از DPI بدون سرور واسط.
-- 🎨 **پوسته‌های اختصاصی `GTA VI` و `FC Barcelona` + سیاه مطلق AMOLED**: نشان اختصاصی روی دکمهٔ اتصال، گلبرگ‌های هندسی دقیق، ۱۴ تم رنگی پویا، «حالت ساده» با دکمه‌های درشت و ۳ سبک نوار پیمایش.
-- 🧭 **راهنمای هوشمند پروتکل‌های بدون تغییر IP (`No IP`)**: تفکیک شفاف موتورهای ضدتحریم و شکاف TLS (`Serverless TLS`، `SNI Split` و `Smart DNS`) از تونل‌های کامل تغییر IP تا همیشه بهترین ابزار را برای بازی، دانلود یا وب‌گردی انتخاب کنید.
-- 📡 **اعلان زندهٔ وضعیت شبکه از گیت‌هاب + آپدیت خودکار درون‌برنامه‌ای**: اطلاع‌رسانی آنی وضعیت سرورها و دریافت مستقیم نسخه‌های جدید از داخل برنامه.
-
----
-
-## 🌐 ۱۱ موتور اختصاصی و معماری کربن ۲
-
-| نشان | نام موتور | شناسه فنی | تغییر IP | کاربرد و معماری |
-|:---:|:---|:---:|:---:|:---|
-| ⚡ | **مسک توربو** (`MASQUE Turbo`) | `MASQUE H2` | ✅ کامل | تونل HTTP/2 کلودفلر با تکه‌تکه‌سازی هدر TLS و اسکنر خودکار Anycast |
-| 🐍 | **مسک پایتون** (`MASQUE Python`) | `PYTHON H2` | ✅ کامل | شبیه‌سازی اثرانگشت کلاینت پایتون برای عبور از فیلترینگ هوشمند اپراتورهای همراه |
-| 🛡️ | **تونل دولایه** (`Dual Tunnel`) | `DUAL HOP` | ✅ کامل | کپسوله‌سازی دولایه برای پایداری بالا روی شبکه‌های پرنوسان |
-| 🌐 | **کربن گول** (`Carbon Gool`) | `GOOL` | ✅ کامل | زنجیرهٔ هوشمند رله‌های Gool با اسکنر `ironclad`؛ ایده‌آل برای اینستاگرام و یوتیوب |
-| 🏮 | **کربن رادیانس** (`Carbon Radiance`) | `RADIANCE` | ✅ کامل | موتور ضدسانسور تطبیقی با تغییر پویای مسیرهای مسدودشده |
-| 🦅 | **کربن فالکن** (`Carbon Falcon`) | `FALCON` | ✅ کامل | شبکهٔ پل‌های توزیع‌شده با سوییچ خودکار پشتیبان |
-| 🚀 | **مسک کوییک** (`MASQUE QUIC`) | `QUIC H3` | ✅ کامل | تونل نسل سوم کلودفلر بر پایهٔ QUIC/HTTP3؛ مناسب فیبر نوری و اینترنت خانگی |
-| 🔒 | **وایرگارد نویز** (`WireGuard Noise`) | `WG NOISE` | ✅ کامل | پروتکل وایرگارد با تزریق پکت‌های فریبندهٔ ضد DPI |
-| ☁️ | **سرورلس گوگل** (`Serverless TLS`) | `XRAY 26.10` | 🔸 بدون تغییر IP | تکه‌تکه‌سازی مستقیم `ClientHello` روی لبهٔ دستگاه بدون سرور واسط و افت سرعت |
-| 🔀 | **شکاف دامنه** (`SNI Split`) | `SNI SPLIT` | 🔸 بدون تغییر IP | عبور مستقیم از بازرسی SNI با پینگ فوق‌پایین و بدون مصرف سرور واسط |
-| 📡 | **دی‌ان‌اس هوشمند** (`Smart DNS`) | `ANTI-403` | 🔸 بدون تغییر IP | رفع تحریم سرویس‌های بازی و توسعه‌دهندگان با کمترین پینگ ممکن |
-
-> 🌍 **بیش از ۳۰ کشور در بخش سرورهای جهانی کربن**: علاوه‌بر ۱۱ موتور بالا، سرورهای پرسرعت **HTTP/2 و HTTP/3** بیش از ۳۰ کشور (آلمان، هلند، بریتانیا، فنلاند، سوئیس، آمریکا، بلغارستان، اتریش، ژاپن و...) به همراه پشتیبانی کامل از لینک‌های اشتراک خارجی (`VLESS`، `Reality`، `Hysteria2`، `TUIC`، `Trojan`، `VMess` و `WireGuard`) مستقیماً درون برنامه در دسترس هستند.
+- 🔗 **اشتراک VPN** — اینترنتِ VPN را با کامپیوتر، گوشی یا تلویزیون شریک شوید: از راه هات‌اسپات، کابل USB یا بلوتوث. [توضیح کامل در پایین](#-اشتراک-vpn)
+- 💻 **Carbon Share برای ویندوز** — مثل پدانت: گوشی را با کابل وصل کنید، یک برنامه را اجرا کنید و همهٔ اینترنت کامپیوتر (حتی بازی و تماس) از کربن رد می‌شود. بدون روت و بدون تنظیم پروکسی.
+- 🇮🇷 **سایت‌های ایرانی بیرون از VPN (نیم‌بها)** — ترافیک سایت‌ها و اپ‌های ایرانی مستقیم می‌رود: نیم‌بها حساب می‌شود، سریع‌تر است و اپ‌های بانکی کار می‌کنند.
+- 📌 **سنجاق کردن سرورها** — سرورهای محبوبتان را بالای فهرست نگه دارید.
+- ☁️ **سرورلس نسخهٔ ۶۸** — پروفایل [Serverless-for-Iran](https://github.com/patterniha/Serverless-for-Iran) روی هستهٔ Xray نسخهٔ patterniha؛ سریع‌تر و پایدارتر.
+- 🌍 **سرورهای کشوری رادیانس** — رادیانس آلمان، هلند، سوئد و ایتالیا.
+- 🔄 **جایگزینی خودکار** — اگر UDP بسته باشد (مثل ایرانسل)، مسک کوییک و وایرگارد خودکار روی TCP می‌روند.
+- 🎨 **صفحهٔ اصلی تازه** — لوگوی واقعی بارسلونا و GTA VI، نوار وضعیت، کارت‌های مرتب دانلود و آپلود با سرعت لحظه‌ای، و C بزرگ‌تر هنگام باز شدن.
+- 🛡️ **دی‌ان‌اس هوشمند پایدارتر و مسدودکنندهٔ تبلیغات کامل‌تر** — رفع قطعی Smart DNS روی شبکه‌های بدون IPv6 و مسدود شدن تبلیغات بنری یوتیوب.
 
 ---
 
-## 📢 جامعهٔ کاربری و حمایت از پروژه
+## ⚙️ موتورها
 
-کربن به‌صورت رایگان برای دسترسی آزاد همهٔ کاربران توسعه داده می‌شود:
+| | موتور | تغییر IP | توضیح |
+|:---:|:---|:---:|:---|
+| ⚡ | **مسک توربو** | ✅ | تونل HTTP/2 کلودفلر با تکه‌تکه‌سازی TLS؛ پیش‌فرض و همه‌کاره |
+| 🐍 | **مسک پایتون** | ✅ | اثرانگشت TLS متفاوت برای اپراتورهای سخت‌گیر |
+| 🔄 | **تونل دولایه** | ✅ | دو لایه تونل تو در تو برای پایداری بیشتر |
+| 🌐 | **کربن گول** | ✅ | وایرگارد داخل مسک؛ مناسب اینستاگرام و یوتیوب |
+| 🛰️ | **مسک کوییک** | ✅ | HTTP/3 برای اینترنت خانگی؛ اگر UDP بسته باشد خودکار روی TCP می‌رود |
+| 🛡️ | **وایرگارد نویز** | ✅ | وایرگارد با پکت‌های نویز؛ جایگزین خودکار روی گول |
+| 🦅 | **کربن فالکن** | ✅ | شبکهٔ لنترن با انتخاب خودکار بهترین سرور |
+| 💫 | **کربن رادیانس** | ✅ | لنترن؛ با نسخه‌های کشوری آلمان، هلند، سوئد و ایتالیا |
+| ☁️ | **سرورلس** | 🔸 | بدون سرور واسط؛ Serverless-for-Iran نسخهٔ ۶۸ |
+| 🔀 | **شکاف دامنه** | 🔸 | عبور از بازرسی SNI بدون سرور واسط |
+| 📡 | **دی‌ان‌اس هوشمند** | 🔸 | رفع تحریم سرویس‌ها و کاهش پینگ بازی (شکن، الکترو، رادار و…) |
+| 🌍 | **کربن گلوبال** | ✅ | ۳۵ کشور (آلمان، هلند، فنلاند، فرانسه، ژاپن، آمریکا و…) |
 
-- 📢 **کانال رسمی تلگرام (اخبار، آپدیت‌ها و وضعیت سرورها)**: [@Carbon_git](https://t.me/Carbon_git)
-- 🌐 **وب‌سایت رسمی کربن ۲.۰**: [sinamp00.github.io/Carbon](https://sinamp00.github.io/Carbon/)
-- ⭐ **حمایت با یک کلیک**: اگر از کربن راضی هستید، همین حالا دکمهٔ **Star ⭐** بالای صفحهٔ گیت‌هاب را بزنید و لینک مخزن را با دوستانتان به اشتراک بگذارید!
+> 🔸 یعنی IP شما عوض نمی‌شود؛ برای سایت‌های فیلترشده مناسب است، ولی اپ‌هایی که IP ایران را مسدود کرده‌اند (مثل تلگرام و اینستاگرام) با آن باز نمی‌شوند.
+> لینک‌های اشتراک VLESS، Reality، Hysteria2، TUIC، Trojan، VMess، Shadowsocks و WireGuard هم پشتیبانی می‌شوند.
+
+---
+
+## 🔗 اشتراک VPN
+
+در کربن: **تنظیمات ← اشتراک VPN**. کلید «اشتراک با هات‌اسپات و کابل USB» را روشن کنید و VPN را وصل کنید. بعد یکی از این سه روش:
+
+**۱. کامپیوتر ویندوز با کابل (مثل پدانت، بدون روت)**
+1. گوشی را با کابل به کامپیوتر وصل کنید و در تنظیمات اندروید **USB tethering** را روشن کنید.
+2. [Carbon Share](https://github.com/sinamp00/Carbon/releases/download/v3.0.0/carbon-share-windows-3.0.0.zip) را دانلود و از حالت فشرده خارج کنید.
+3. روی `CarbonShare.cmd` دو بار کلیک کنید و در پنجرهٔ ویندوز **Yes** را بزنید.
+4. تمام؛ همهٔ اینترنت کامپیوتر از VPN گوشی رد می‌شود. برای قطع، پنجره را ببندید؛ اگر کابل جدا شود خودش متوقف می‌شود.
+
+**۲. گوشی، لپ‌تاپ یا تلویزیون روی هات‌اسپات**
+هات‌اسپات را روشن کنید، دستگاه دیگر را وصل کنید و در تنظیمات همان وای‌فای پروکسی را **دستی** بزنید. آدرس و پورت (مثل `192.168.43.1:8899`) را کربن در همان صفحه نشان می‌دهد. تلگرام هم می‌تواند همان آدرس را به‌صورت SOCKS5 بگیرد.
+
+**۳. گوشی روت‌شده (بدون هیچ تنظیمی)**
+در KernelSU یا Magisk به Carbon دسترسی روت بدهید. از آن به بعد هر دستگاهی که به هات‌اسپات، کابل یا بلوتوث وصل شود خودکار از VPN رد می‌شود؛ درست مثل یک هات‌اسپات معمولی.
+
+> تا وقتی کلید اشتراک روشن است، هر دستگاهی روی همان شبکه می‌تواند از VPN شما استفاده کند؛ وقتی لازم ندارید خاموشش کنید.
 
 </div>
 
 ---
 
-## 🇬🇧 11 Built-In Anti-DPI Engines
+## 🇬🇧 English
 
-Carbon 2.0 fuses **Aether MASQUE**, **Sing-box**, and **Xray 26.10.31** inside one native Jetpack Compose Material 3 client:
+**Carbon** is a free anti-censorship VPN for Android: no account, no ads, no subscription. It bundles twelve engines (MASQUE over HTTP/2 and HTTP/3, WireGuard, Lantern, Xray serverless, Smart DNS and more), relays in 35 countries, and imports VLESS, Reality, Hysteria2, TUIC, Trojan, VMess, Shadowsocks and WireGuard links.
 
-1. **Full Encrypted VPN Tunnels (IP Masked)**:
-   - `MASQUE Turbo (HTTP/2)` · `MASQUE Python` · `Dual Tunnel` · `Carbon Gool` · `Carbon Radiance` · `Carbon Falcon` · `MASQUE QUIC (HTTP/3)` · `WireGuard Noise` + **30+ Global Country Relays** (`HTTP/2` & `HTTP/3`).
-2. **Ultra-Low-Latency Direct Bypass (`No IP` Badge)**:
-   - `Serverless TLS (Xray 26.10 finalmask.tcp)` · `SNI Split` · `Smart Anti-Sanction DNS` — slices TLS handshakes and resolves clean encrypted DNS directly on-device with zero proxy bottleneck.
-3. **Universal Protocol Client**:
-   - Import subscriptions, QR codes, and custom configs (`VLESS`, `XTLS-Reality`, `Hysteria2`, `TUIC v5`, `Trojan`, `VMess`, `Shadowsocks`, `WireGuard`) with per-app Split Tunneling, LAN proxy sharing, and In-App OTA updates.
+### What's new in 3.0
+- **Share the VPN** over the hotspot, a USB cable or Bluetooth. Rooted phones route tethered devices with no setup. Other devices use the built-in HTTP/SOCKS5 proxy (TCP and UDP).
+- **Carbon Share for Windows** works like PdaNet. Turn on USB tethering, run one program, and all of the PC's traffic goes through the phone's VPN, with no root and no proxy settings.
+- **Iranian sites stay outside the VPN.** Domestic traffic is billed at half price, loads faster, and banking apps work.
+- **Pin servers** to the top of the list.
+- **Serverless v68.** [Serverless-for-Iran](https://github.com/patterniha/Serverless-for-Iran) runs on patterniha's Xray fork.
+- **Radiance country servers** in Germany, the Netherlands, Sweden and Italy.
+- **Automatic UDP→TCP fallback** for MASQUE QUIC and WireGuard on networks that block UDP.
+- **Redesigned home:** real Barcelona and GTA VI logos, a status pill, balanced traffic cards with the live rate, and a larger splash mark.
+- **Steadier Smart DNS** on IPv4-only networks, and YouTube banner ads blocked.
+
+### Install
+Download the **ARM64** APK above (or **Universal** if unsure) and install it. Version 3 installs over version 2 and keeps your settings and servers.
+
+### Share the VPN with a Windows PC (like PdaNet)
+1. On the phone, open Settings → Share VPN, turn on sharing and connect.
+2. Connect the cable and turn on **USB tethering**.
+3. Run `CarbonShare.cmd` from [carbon-share-windows-3.0.0.zip](https://github.com/sinamp00/Carbon/releases/download/v3.0.0/carbon-share-windows-3.0.0.zip) and accept the Windows prompt.
 
 ---
 
-<div align="center">
-
-## ⭐ Star & Download History
+## ⭐ Star & download history
 
 <a href="https://star-history.com/#sinamp00/Carbon&Date">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=sinamp00/Carbon&type=Date&theme=dark" />
     <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=sinamp00/Carbon&type=Date" />
-    <img alt="Carbon Star History Chart" src="https://api.star-history.com/svg?repos=sinamp00/Carbon&type=Date&theme=dark" width="100%" style="max-width: 800px; border-radius: 14px;" />
+    <img alt="Star history" src="https://api.star-history.com/svg?repos=sinamp00/Carbon&type=Date&theme=dark" width="100%" />
   </picture>
 </a>
 
-<br/><br/>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/download-history-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/download-history-light.svg" />
+  <img alt="Download history" src="assets/download-history-dark.svg" width="100%" />
+</picture>
 
-<a href="https://github.com/sinamp00/Carbon/releases">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/download-history-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="assets/download-history-light.svg" />
-    <img alt="Carbon Download History Chart" src="assets/download-history-dark.svg" width="100%" style="max-width: 800px; border-radius: 14px;" />
-  </picture>
-</a>
+---
 
-<br/><br/>
+## 🙏 Credits
 
-**Built for an open internet · [Download v2.0.0](https://github.com/sinamp00/Carbon/releases/latest) · [Website](https://sinamp00.github.io/Carbon/) · [Telegram @Carbon_git](https://t.me/Carbon_git)**
+[sing-box](https://github.com/SagerNet/sing-box) · [Xray-core](https://github.com/XTLS/Xray-core) and the [patterniha fork](https://github.com/patterniha/Xray-core) · [Serverless-for-Iran](https://github.com/patterniha/Serverless-for-Iran) · [Lantern](https://github.com/getlantern) · [hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel)
+
+<div align="center">
+
+**[Download Carbon 3.0](https://github.com/sinamp00/Carbon/releases/latest) · [Website](https://sinamp00.github.io/Carbon/) · [Telegram @Carbon_git](https://t.me/Carbon_git)**
 
 </div>

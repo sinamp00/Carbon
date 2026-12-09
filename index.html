@@ -1,453 +1,144 @@
-﻿<!DOCTYPE html>
+﻿<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#040508" />
-  <title data-i18n="meta.title">Carbon 2.0 · کلاینت رایگان ضدسانسور اندروید با ۱۱ موتور بومی</title>
-  <meta
-    name="description"
-    id="meta-desc"
-    content="کربن ۲.۰ — کلاینت کاملاً رایگان ضدسانسور اندروید با ۱۱ موتور بومی مسک، سرورلس Xray 26.10، بیش از ۳۰ کشور جهانی، پینگ موازی زیر ۴ ثانیه و پوسته‌های اختصاصی GTA VI و بارسلونا."
-  />
-  <link rel="canonical" href="https://sinamp00.github.io/Carbon/" />
-  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
-  <link rel="apple-touch-icon" href="assets/icon-512.png" />
-
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carbon 3.0 — کلاینت رایگان ضدفیلتر اندروید</title>
+  <meta name="description" content="کربن: کلاینت رایگان ضدفیلتر اندروید با ۱۲ موتور اختصاصی، ۳۵ کشور و اشتراک VPN با هات‌اسپات و کابل USB. Free anti-censorship VPN for Android." />
+  <meta name="theme-color" content="#06080d" />
+  <link rel="icon" type="image/png" href="assets/favicon-64.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://sinamp00.github.io/Carbon/" />
-  <meta property="og:title" content="Carbon 2.0 · Free Next-Gen Anti-DPI Suite for Android" />
-  <meta
-    property="og:description"
-    content="100% Free Android Anti-DPI Client — 11 Native Engines, 30+ Global Relays, Xray 26.10 Serverless, Sub-4s Parallel Ping & Signature AMOLED Themes."
-  />
+  <meta property="og:title" content="Carbon 3.0 — Free anti-censorship VPN for Android" />
+  <meta property="og:description" content="12 engines, 35 countries, VPN sharing over hotspot and USB. No account, no ads." />
   <meta property="og:image" content="https://sinamp00.github.io/Carbon/assets/og-image.png" />
-
+  <meta property="og:url" content="https://sinamp00.github.io/Carbon/" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Carbon 2.0 · Free Anti-DPI Suite for Android" />
-  <meta
-    name="twitter:description"
-    content="11 built-in anti-DPI engines, 30+ global country relays, Xray 26.10 Serverless TLS, sub-4s DoH ping & true #000000 AMOLED themes."
-  />
-  <meta name="twitter:image" content="https://sinamp00.github.io/Carbon/assets/og-image.png" />
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Carbon VPN",
-    "softwareVersion": "2.0.0",
-    "operatingSystem": "Android 8.0+",
-    "applicationCategory": "SecurityApplication",
-    "url": "https://sinamp00.github.io/Carbon/",
-    "downloadUrl": "https://github.com/sinamp00/Carbon/releases/latest/download/carbon-2.0.0-arm64-v8a-release.apk",
-    "screenshot": "https://sinamp00.github.io/Carbon/assets/og-image.png",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    }
-  }
-  </script>
-
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet"
-  />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body data-showcase="barcelona">
-  <div class="ambient-backdrop" aria-hidden="true"></div>
-
-  <!-- STICKY HEADER -->
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="Carbon 2.0">
-        <span class="brand-crest" aria-hidden="true">
-          <svg viewBox="296 255 432 514" fill="currentColor">
-            <path d="M400.93 274.96H636.21L708.02 362.25H400.93V660H708.02L636.21 749.04H315.98V362.25Z" />
-          </svg>
-        </span>
-        <span class="brand-name mono">Carbon</span>
-        <span class="ver-pill mono" id="header-ver">v2.0.0</span>
-      </a>
-
-      <nav class="header-nav" aria-label="Primary">
-        <a href="#screens" data-i18n="nav.screens">تصاویر محیط برنامه</a>
-        <a href="#whats-new" data-i18n="nav.whatsNew">امکانات نسخه ۲.۰</a>
-        <a href="#engines" data-i18n="nav.engines">۱۱ موتور بومی</a>
-        <a href="#download" data-i18n="nav.download">دانلود مستقیم</a>
-        <a href="https://t.me/Carbon_git" target="_blank" rel="noopener noreferrer" data-i18n="nav.telegram">کانال تلگرام</a>
-      </nav>
-
-      <div class="header-actions">
-        <a
-          class="star-chip"
-          href="https://github.com/sinamp00/Carbon"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Star Carbon on GitHub"
-        >
-          ★ <span data-i18n="nav.star">ستاره در گیت‌هاب</span>
-          <strong class="star-count mono" id="live-stars">Star</strong>
-        </a>
-
-        <div class="lang-toggle" role="group" aria-label="Language">
-          <button type="button" class="lang-btn" data-lang="fa" aria-pressed="true">فا</button>
-          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
-        </div>
-
-        <a class="btn btn-primary btn-sm" href="#download" data-i18n="nav.cta">دانلود APK</a>
-      </div>
-    </div>
+<body>
+  <header class="top">
+    <a class="brand" href="#">
+      <img src="assets/logo-mark.svg" alt="" width="30" height="30" />
+      <span>Carbon</span>
+    </a>
+    <nav>
+      <a href="#new" data-i18n="nav_new">تازه‌ها</a>
+      <a href="#engines" data-i18n="nav_engines">موتورها</a>
+      <a href="#share" data-i18n="nav_share">اشتراک VPN</a>
+      <a href="#download" data-i18n="nav_download">دانلود</a>
+    </nav>
+    <button class="lang" id="lang" type="button" aria-label="Language">EN</button>
   </header>
 
-  <main id="top">
-    <!-- HERO + INTERACTIVE LIVE PHONE STAGE -->
+  <main>
     <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="eyebrow-pill">
-            <span class="live-dot" aria-hidden="true"></span>
-            <span class="mono">v2.0.0</span>
-            <span>·</span>
-            <span data-i18n="hero.badge">۱۰۰٪ رایگان، بدون اکانت و بدون تبلیغات</span>
-          </div>
-
-          <h1 class="hero-title">
-            <span data-i18n="hero.titleLead">عبور آزاد و بی‌وقفه با</span>
-            <span class="hero-gradient" data-i18n="hero.titleAccent">کربن ۲.۰</span>
-          </h1>
-
-          <p class="hero-lead" data-i18n="hero.lead">
-            نسل جدید کلاینت ضدسانسور اندروید با ۱۱ موتور داخلی، سرورهای پرسرعت بیش از ۳۰ کشور، هستهٔ سرورلس Xray 26.10، پینگ موازی زیر ۴ ثانیه و پوسته‌های اختصاصی GTA VI و بارسلونا.
-          </p>
-
-          <div class="hero-ctas">
-            <a
-              class="btn btn-primary"
-              id="hero-dl-btn"
-              href="https://github.com/sinamp00/Carbon/releases/latest/download/carbon-2.0.0-arm64-v8a-release.apk"
-            >
-              ⬇ <span data-i18n="hero.dlPrimary">دانلود مستقیم ARM64 (83.5 MB)</span>
-            </a>
-
-            <a
-              class="btn btn-star"
-              href="https://github.com/sinamp00/Carbon"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              ⭐ <span data-i18n="hero.starBtn">حمایت با ستاره در گیت‌هاب</span>
-            </a>
-
-            <a
-              class="btn btn-ghost"
-              href="https://t.me/Carbon_git"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              📢 <span class="mono">@Carbon_git</span>
-            </a>
-          </div>
-
-          <div class="hero-metrics">
-            <div class="metric-card">
-              <span class="metric-val mono">11 + 30</span>
-              <span class="metric-lbl" data-i18n="hero.m1">موتور بومی + کشور جهانی</span>
-            </div>
-            <div class="metric-card">
-              <span class="metric-val mono">&lt; 4s</span>
-              <span class="metric-lbl" data-i18n="hero.m2">پینگ موازی همهٔ سرورها</span>
-            </div>
-            <div class="metric-card">
-              <span class="metric-val mono">100%</span>
-              <span class="metric-lbl" data-i18n="hero.m3">رایگان و بدون ثبت‌نام</span>
-            </div>
-            <div class="metric-card">
-              <span class="metric-val mono" id="hero-total-dl">v2.0</span>
-              <span class="metric-lbl" data-i18n="hero.m4">دانلودهای رسمی گیت‌هاب</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Real Screenshot Switcher -->
-        <div class="stage-card">
-          <div class="stage-tabs" role="tablist" aria-label="App Preview">
-            <button type="button" class="stage-tab" role="tab" data-stage="barcelona" aria-selected="true" data-i18n="stage.tabBarca">بارسلونا</button>
-            <button type="button" class="stage-tab" role="tab" data-stage="gtavi" aria-selected="false" data-i18n="stage.tabGta">GTA VI</button>
-            <button type="button" class="stage-tab" role="tab" data-stage="servers" aria-selected="false" data-i18n="stage.tabServers">سرورها (64ms)</button>
-            <button type="button" class="stage-tab" role="tab" data-stage="themes" aria-selected="false" data-i18n="stage.tabThemes">پوسته‌ها</button>
-          </div>
-
-          <div class="phone-bezel">
-            <picture>
-              <source id="stage-webp" srcset="assets/screenshots/home-barcelona.webp" type="image/webp" />
-              <img
-                id="stage-img"
-                src="assets/screenshots/home-barcelona.png"
-                width="720"
-                height="1569"
-                alt="Carbon 2.0 Live Android Screenshot"
-              />
-            </picture>
-          </div>
-
-          <p class="stage-caption" id="stage-caption" data-i18n="stage.capBarca">
-            نمای اصلی کربن ۲.۰ با نشان اختصاصی بارسلونا و پایش حجم مصرفی لحظه‌ای
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5-SCREEN REAL DEVICE GALLERY -->
-    <section class="section" id="screens">
-      <div class="container">
-        <div class="section-head">
-          <span class="section-kicker mono">LIVE ANDROID SCREENSHOTS</span>
-          <h2 class="section-title" data-i18n="gallery.title">طراحی‌شده با سیاه مطلق AMOLED و جزئیات دقیق</h2>
-          <p class="section-sub" data-i18n="gallery.sub">
-            تصاویر واقعی نسخهٔ ۲.۰.۰ کربن روی اندروید؛ از نشان اختصاصی بارسلونا و GTA VI تا جدول پینگ موازی و چیدمان تنظیمات مدرن.
-          </p>
-        </div>
-
-        <div class="screens-strip">
-          <article class="screen-card">
-            <picture>
-              <source srcset="assets/screenshots/home-barcelona.webp" type="image/webp" />
-              <img src="assets/screenshots/home-barcelona.png" loading="lazy" alt="FC Barcelona Theme" />
-            </picture>
-            <h3 data-i18n="gallery.s1t">پوستهٔ بارسلونا</h3>
-            <p data-i18n="gallery.s1d">ترکیب آبی و اناری بلوگرانا با سپر طلایی FCB</p>
-          </article>
-
-          <article class="screen-card">
-            <picture>
-              <source srcset="assets/screenshots/home-gtavi.webp" type="image/webp" />
-              <img src="assets/screenshots/home-gtavi.png" loading="lazy" alt="GTA VI Theme" />
-            </picture>
-            <h3 data-i18n="gallery.s2t">پوستهٔ GTA VI</h3>
-            <p data-i18n="gallery.s2d">غروب نئونی وایس‌سیتی با نشان اختصاصی VI</p>
-          </article>
-
-          <article class="screen-card">
-            <picture>
-              <source srcset="assets/screenshots/servers-grid.webp" type="image/webp" />
-              <img src="assets/screenshots/servers-grid.png" loading="lazy" alt="Servers Fast Ping" />
-            </picture>
-            <h3 data-i18n="gallery.s3t">پینگ موازی ۶۴ میلی‌ثانیه</h3>
-            <p data-i18n="gallery.s3d">۱۱ موتور بومی، ۳۰+ کشور و برچسب شفاف No IP</p>
-          </article>
-
-          <article class="screen-card">
-            <picture>
-              <source srcset="assets/screenshots/themes-amoled.webp" type="image/webp" />
-              <img src="assets/screenshots/themes-amoled.png" loading="lazy" alt="AMOLED Themes" />
-            </picture>
-            <h3 data-i18n="gallery.s4t">۱۴ تم + AMOLED واقعی</h3>
-            <p data-i18n="gallery.s4d">خاموشی کامل پیکسل‌های OLED برای ذخیرهٔ باتری</p>
-          </article>
-
-          <article class="screen-card">
-            <picture>
-              <source srcset="assets/screenshots/settings-bento.webp" type="image/webp" />
-              <img src="assets/screenshots/settings-bento.png" loading="lazy" alt="Bento Settings" />
-            </picture>
-            <h3 data-i18n="gallery.s5t">مسیریابی و تفکیک برنامه</h3>
-            <p data-i18n="gallery.s5d">مدیریت دقیق DNS، اشتراک‌ها و قوانین اپ‌ها</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- WHAT'S NEW IN CARBON 2.0 BENTO GRID -->
-    <section class="section" id="whats-new">
-      <div class="container">
-        <div class="section-head">
-          <span class="section-kicker mono">CARBON 2.0 ARCHITECTURE</span>
-          <h2 class="section-title" data-i18n="bento.title">مهندسی‌شده برای سخت‌ترین شبکه‌ها، کاملاً رایگان</h2>
-          <p class="section-sub" data-i18n="bento.sub">
-            کربن ۲.۰ سه هستهٔ قدرتمند Aether MASQUE، Sing-box و Xray 26.10 را در یک کلاینت بومی Jetpack Compose ترکیب می‌کند.
-          </p>
-        </div>
-
-        <div class="bento-grid">
-          <article class="bento-card">
-            <div class="bento-icon" aria-hidden="true">🆓</div>
-            <h3 data-i18n="bento.c1t">دسترسی آزاد بدون اکانت و تبلیغات</h3>
-            <p data-i18n="bento.c1d">
-              بدون نیاز به ثبت‌نام، کد لایسنس یا تماشای تبلیغات؛ بلافاصله پس از نصب به تمام موتورها و سرورهای جهانی متصل شوید.
-            </p>
-          </article>
-
-          <article class="bento-card">
-            <div class="bento-icon" aria-hidden="true">⚡</div>
-            <h3 data-i18n="bento.c2t">پینگ موازی زیر ۴ ثانیه</h3>
-            <p data-i18n="bento.c2d">
-              مسابقه هم‌زمان سرورهای DoH و پروب مستقیم سوکت که بیش از ۴۵ اندپوینت و لوکیشن را در یک چشم‌به‌هم‌زدن مرتب می‌کند.
-            </p>
-          </article>
-
-          <article class="bento-card">
-            <div class="bento-icon" aria-hidden="true">🛡️</div>
-            <h3 data-i18n="bento.c3t">سرورلس نسل ۲۰۲۶ (Xray 26.10)</h3>
-            <p data-i18n="bento.c3d">
-              تکه‌تکه‌سازی تطبیقی بسته‌های TLS با finalmask.tcp و DNS خردشده برای عبور مستقیم از DPI بدون سرور واسط و افت سرعت.
-            </p>
-          </article>
-
-          <article class="bento-card">
-            <div class="bento-icon" aria-hidden="true">🧭</div>
-            <h3 data-i18n="bento.c4t">تفکیک شفاف تونل کامل و No IP</h3>
-            <p data-i18n="bento.c4d">
-              راهنمای هوشمند درون‌برنامه‌ای که مشخص می‌کند کدام موتور کل IP را تغییر می‌دهد و کدام با پینگ فوق‌پایین تحریم را دور می‌زند.
-            </p>
-          </article>
-
-          <article class="bento-card">
-            <div class="bento-icon" aria-hidden="true">🔗</div>
-            <h3 data-i18n="bento.c5t">پشتیبانی کامل از لینک‌های اشتراک</h3>
-            <p data-i18n="bento.c5d">
-              اجرای کانفیگ‌های VLESS، Reality، Hysteria2، TUIC، Trojan، VMess و WireGuard در کنار موتورهای داخلی همراه با تفکیک اپ‌ها.
-            </p>
-          </article>
-
-          <article class="bento-card">
-            <div class="bento-icon" aria-hidden="true">📡</div>
-            <h3 data-i18n="bento.c6t">اعلان زنده و آپدیت درون‌برنامه‌ای</h3>
-            <p data-i18n="bento.c6d">
-              دریافت آنی اطلاعیه‌های وضعیت شبکه از گیت‌هاب در بالای داشبورد و بروزرسانی خودکار برنامه تنها با یک لمس.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 11 BUILT-IN ENGINES + GLOBAL RELAYS -->
-    <section class="section" id="engines">
-      <div class="container">
-        <div class="section-head">
-          <span class="section-kicker mono">11 NATIVE ENGINES + 30+ COUNTRIES</span>
-          <h2 class="section-title" data-i18n="engines.title">جعبهٔ ابزار کامل عبور از فیلترینگ و تحریم</h2>
-          <p class="section-sub" data-i18n="engines.sub">
-            بسته به اپراتور همراه، فیبر نوری یا نیاز به پینگ گیمینگ، مناسب‌ترین پروتکل را انتخاب کنید.
-          </p>
-        </div>
-
-        <div class="filter-bar" role="group" aria-label="Engine filter">
-          <button type="button" class="filter-pill" data-filter="all" aria-pressed="true" data-i18n="engines.fAll">همهٔ موتورها (۱۲)</button>
-          <button type="button" class="filter-pill" data-filter="vpn" aria-pressed="false" data-i18n="engines.fVpn">تونل کامل (تغییر IP)</button>
-          <button type="button" class="filter-pill" data-filter="direct" aria-pressed="false" data-i18n="engines.fDirect">مستقیم و ضدتحریم (No IP)</button>
-        </div>
-
-        <div class="engines-grid" id="engines-grid"></div>
-      </div>
-    </section>
-
-    <!-- DIRECT APK DOWNLOAD CONSOLE + LIVE ANALYTICS -->
-    <section class="section" id="download">
-      <div class="container">
-        <div class="section-head">
-          <span class="section-kicker mono">DIRECT GITHUB RELEASE · v2.0.0</span>
-          <h2 class="section-title" data-i18n="dl.title">دانلود مستقیم کربن ۲.۰ برای اندروید</h2>
-          <p class="section-sub" data-i18n="dl.sub">
-            معماری پردازندهٔ دستگاه خود را انتخاب کنید؛ نسخهٔ ARM64-v8a روی ۹۸٪ گوشی‌های اندرویدی جدید بهترین عملکرد را دارد.
-          </p>
-        </div>
-
-        <div class="download-grid">
-          <div class="dl-box">
-            <div class="abi-tabs" role="tablist" aria-label="ABI Selector">
-              <button type="button" class="abi-btn" role="tab" data-abi="arm64" aria-selected="true">
-                <strong class="mono">ARM64-v8a ★</strong>
-                <span data-i18n="dl.abiArm64">پیشنهادی · 83.5 MB</span>
-              </button>
-              <button type="button" class="abi-btn" role="tab" data-abi="universal" aria-selected="false">
-                <strong class="mono">Universal</strong>
-                <span data-i18n="dl.abiUni">همهٔ پردازنده‌ها · 189.6 MB</span>
-              </button>
-              <button type="button" class="abi-btn" role="tab" data-abi="armv7" aria-selected="false">
-                <strong class="mono">armeabi-v7a</strong>
-                <span data-i18n="dl.abiV7">گوشی‌های ۳۲ بیتی · 59.5 MB</span>
-              </button>
-              <button type="button" class="abi-btn" role="tab" data-abi="x86_64" aria-selected="false">
-                <strong class="mono">x86_64</strong>
-                <span data-i18n="dl.abiX64">شبیه‌ساز و کروم‌بوک · 64.9 MB</span>
-              </button>
-            </div>
-
-            <a
-              class="btn btn-primary"
-              id="abi-download-link"
-              style="width: 100%;"
-              href="https://github.com/sinamp00/Carbon/releases/latest/download/carbon-2.0.0-arm64-v8a-release.apk"
-            >
-              ⬇ <span class="mono" id="abi-filename">carbon-2.0.0-arm64-v8a-release.apk</span>
-            </a>
-
-            <div class="hash-box">
-              <span class="mono hash-code" id="abi-sha256">SHA-256: e5b62d2a0568a02af381ed05b58428679ec66a43e23089021f8a8c5d643175a5</span>
-              <button type="button" class="copy-btn" id="copy-sha-btn" data-i18n="dl.copyHash">کپی هش</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- GITHUB STAR & COMMUNITY CALLOUT -->
-    <section class="section">
-      <div class="container">
-        <div class="star-banner">
-          <div class="star-banner-copy">
-            <h2 data-i18n="star.title">کربن رایگان است؛ با یک ستاره در گیت‌هاب از آن حمایت کنید ⭐</h2>
-            <p data-i18n="star.desc">
-              هر ستارهٔ شما در گیت‌هاب باعث دیده‌شدن کربن در فهرست پروژه‌های داغ (Trending) می‌شود تا کاربران بیشتری به اینترنت آزاد دسترسی پیدا کنند. برای اخبار و آپدیت‌ها نیز به کانال تلگرام بپیوندید.
-            </p>
-          </div>
-
-          <div class="hero-ctas" style="margin-bottom: 0;">
-            <a
-              class="btn btn-star"
-              href="https://github.com/sinamp00/Carbon"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              ⭐ <span data-i18n="star.ctaRepo">ستاره دادن در GitHub</span>
-            </a>
-            <a
-              class="btn btn-ghost"
-              href="https://t.me/Carbon_git"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              📢 <span data-i18n="star.ctaChannel">عضویت در @Carbon_git</span>
-            </a>
-          </div>
-        </div>
-
-        <div class="charts-grid">
-          <a class="chart-card" href="https://star-history.com/#sinamp00/Carbon&Date" target="_blank" rel="noopener noreferrer">
-            <img src="https://api.star-history.com/svg?repos=sinamp00/Carbon&type=Date&theme=dark" alt="Carbon Star History" loading="lazy" />
+      <div class="hero-text">
+        <p class="eyebrow"><span class="dot"></span><span data-i18n="eyebrow">نسخهٔ ۳.۰ منتشر شد</span></p>
+        <h1 data-i18n="hero_title">اینترنت آزاد، رایگان.</h1>
+        <p class="lead" data-i18n="hero_lead">کلاینت ضدفیلتر اندروید با ۱۲ موتور اختصاصی، ۳۵ کشور و حالا اشتراک VPN با هات‌اسپات و کابل. بدون حساب کاربری، بدون تبلیغ.</p>
+        <div class="cta">
+          <a class="btn primary" id="cta-apk" href="https://github.com/sinamp00/Carbon/releases/latest">
+            <span data-i18n="cta_download">دانلود برای اندروید</span>
+            <small id="cta-meta">ARM64 · v3.0.0</small>
           </a>
-          <a class="chart-card" href="https://github.com/sinamp00/Carbon/releases" target="_blank" rel="noopener noreferrer">
-            <img src="assets/download-history-dark.svg" alt="Carbon Download History" loading="lazy" />
-          </a>
+          <a class="btn ghost" href="https://github.com/sinamp00/Carbon" data-i18n="cta_github">گیت‌هاب</a>
         </div>
+        <ul class="stats">
+          <li><b id="stat-downloads">—</b><span data-i18n="stat_downloads">دانلود</span></li>
+          <li><b id="stat-stars">—</b><span data-i18n="stat_stars">ستاره</span></li>
+          <li><b>12</b><span data-i18n="stat_engines">موتور</span></li>
+          <li><b>35</b><span data-i18n="stat_countries">کشور</span></li>
+        </ul>
       </div>
+      <div class="hero-shot">
+        <img src="assets/screenshots/v3-home.png" alt="Carbon home screen" loading="eager" />
+      </div>
+    </section>
+
+    <section id="new" class="section">
+      <h2 data-i18n="new_title">تازه‌های کربن ۳</h2>
+      <div class="grid">
+        <article class="card"><div class="ic">🔗</div><h3 data-i18n="f1_t">اشتراک VPN</h3><p data-i18n="f1_d">اینترنتِ VPN را با کامپیوتر، گوشی یا تلویزیون از راه هات‌اسپات، کابل USB یا بلوتوث شریک شوید.</p></article>
+        <article class="card"><div class="ic">💻</div><h3 data-i18n="f2_t">Carbon Share برای ویندوز</h3><p data-i18n="f2_d">مثل پدانت: کابل را بزنید، یک برنامه را اجرا کنید و همهٔ اینترنت کامپیوتر از کربن رد می‌شود. بدون روت.</p></article>
+        <article class="card"><div class="ic">🇮🇷</div><h3 data-i18n="f3_t">سایت‌های ایرانی، نیم‌بها</h3><p data-i18n="f3_d">ترافیک سایت‌ها و اپ‌های ایرانی بیرون از VPN می‌رود: نیم‌بها، سریع‌تر و اپ‌های بانکی کار می‌کنند.</p></article>
+        <article class="card"><div class="ic">📌</div><h3 data-i18n="f4_t">سنجاق کردن سرورها</h3><p data-i18n="f4_d">سرورهای محبوبتان را بالای فهرست نگه دارید؛ در هر سه نمای فهرست.</p></article>
+        <article class="card"><div class="ic">☁️</div><h3 data-i18n="f5_t">سرورلس نسخهٔ ۶۸</h3><p data-i18n="f5_d">پروفایل Serverless-for-Iran روی هستهٔ Xray نسخهٔ patterniha؛ سریع‌تر و پایدارتر.</p></article>
+        <article class="card"><div class="ic">🌍</div><h3 data-i18n="f6_t">رادیانس کشوری</h3><p data-i18n="f6_d">رادیانس آلمان، هلند، سوئد و ایتالیا؛ و جایگزینی خودکار TCP وقتی UDP بسته است.</p></article>
+      </div>
+    </section>
+
+    <section class="section shots">
+      <h2 data-i18n="shots_title">نمای برنامه</h2>
+      <div class="shot-row">
+        <figure><img src="assets/screenshots/v3-home.png" alt="Home" loading="lazy" /><figcaption data-i18n="s1">صفحهٔ اصلی</figcaption></figure>
+        <figure><img src="assets/screenshots/v3-servers.png" alt="Servers" loading="lazy" /><figcaption data-i18n="s2">سرورها</figcaption></figure>
+        <figure><img src="assets/screenshots/v3-share.png" alt="Share VPN" loading="lazy" /><figcaption data-i18n="s3">اشتراک VPN</figcaption></figure>
+        <figure><img src="assets/screenshots/v3-settings.png" alt="Settings" loading="lazy" /><figcaption data-i18n="s4">تنظیمات</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="engines" class="section">
+      <h2 data-i18n="engines_title">موتورها</h2>
+      <p class="sub" data-i18n="engines_sub">برای هر شبکه یک راه: از تونل کامل با تغییر IP تا روش‌های بدون سرور.</p>
+      <div class="engines" id="engine-list"></div>
+      <p class="note" data-i18n="engines_note">🔸 یعنی IP عوض نمی‌شود: برای سایت‌های فیلترشده مناسب است، اما اپ‌هایی که IP ایران را مسدود کرده‌اند با آن باز نمی‌شوند.</p>
+    </section>
+
+    <section id="share" class="section">
+      <h2 data-i18n="share_title">اشتراک VPN</h2>
+      <p class="sub" data-i18n="share_sub">در کربن: تنظیمات ← اشتراک VPN. کلید را روشن و VPN را وصل کنید، بعد یکی از این روش‌ها:</p>
+      <div class="steps">
+        <article class="step">
+          <span class="badge">1</span>
+          <h3 data-i18n="m1_t">کامپیوتر ویندوز با کابل</h3>
+          <ol>
+            <li data-i18n="m1_1">USB tethering را در تنظیمات اندروید روشن کنید.</li>
+            <li data-i18n="m1_2">Carbon Share را دانلود و از حالت فشرده خارج کنید.</li>
+            <li data-i18n="m1_3">روی CarbonShare.cmd دو بار کلیک کنید و Yes را بزنید.</li>
+          </ol>
+          <a class="btn small" id="share-zip" href="https://github.com/sinamp00/Carbon/releases/latest" data-i18n="m1_btn">دانلود Carbon Share</a>
+        </article>
+        <article class="step">
+          <span class="badge">2</span>
+          <h3 data-i18n="m2_t">دستگاه‌های روی هات‌اسپات</h3>
+          <ol>
+            <li data-i18n="m2_1">هات‌اسپات گوشی را روشن کنید و دستگاه دیگر را وصل کنید.</li>
+            <li data-i18n="m2_2">در تنظیمات همان وای‌فای، پروکسی را دستی کنید.</li>
+            <li data-i18n="m2_3">آدرس و پورتی را که کربن نشان می‌دهد بنویسید (تلگرام: SOCKS5).</li>
+          </ol>
+        </article>
+        <article class="step">
+          <span class="badge">3</span>
+          <h3 data-i18n="m3_t">گوشی روت‌شده</h3>
+          <ol>
+            <li data-i18n="m3_1">در KernelSU یا Magisk به Carbon روت بدهید.</li>
+            <li data-i18n="m3_2">هات‌اسپات، کابل یا بلوتوث را روشن کنید.</li>
+            <li data-i18n="m3_3">دستگاه‌ها بدون هیچ تنظیمی از VPN رد می‌شوند.</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section id="download" class="section">
+      <h2 data-i18n="dl_title">دانلود</h2>
+      <p class="sub" data-i18n="dl_sub">نسخهٔ ۳ روی نسخهٔ ۲ نصب می‌شود و تنظیمات و سرورها می‌مانند.</p>
+      <div class="downloads" id="downloads">
+        <a class="dl" href="https://github.com/sinamp00/Carbon/releases/latest"><b>ARM64</b><span data-i18n="dl_arm64">پیشنهادی؛ تقریباً همهٔ گوشی‌ها</span></a>
+        <a class="dl" href="https://github.com/sinamp00/Carbon/releases/latest"><b>Universal</b><span data-i18n="dl_universal">همهٔ معماری‌ها</span></a>
+        <a class="dl" href="https://github.com/sinamp00/Carbon/releases/latest"><b>ARMv7</b><span data-i18n="dl_armv7">گوشی‌های قدیمی ۳۲ بیتی</span></a>
+        <a class="dl" href="https://github.com/sinamp00/Carbon/releases/latest"><b>x86_64</b><span data-i18n="dl_x86">شبیه‌ساز و کروم‌بوک</span></a>
+      </div>
+      <p class="note" id="release-note"></p>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p data-i18n="footer.copy">Carbon 2.0 · توسعه‌یافته برای اینترنت آزاد و بدون مرز · Android 8.0+</p>
-      <div class="footer-links">
-        <a href="https://github.com/sinamp00/Carbon" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://github.com/sinamp00/Carbon/releases/latest" target="_blank" rel="noopener noreferrer">Releases (v2.0.0)</a>
-        <a href="https://t.me/Carbon_git" target="_blank" rel="noopener noreferrer">Telegram · @Carbon_git</a>
-      </div>
-    </div>
+  <footer class="foot">
+    <p><a href="https://t.me/Carbon_git">Telegram @Carbon_git</a> · <a href="https://github.com/sinamp00/Carbon">GitHub</a> · <a href="https://github.com/sinamp00/Carbon/releases">Releases</a></p>
+    <p class="muted" data-i18n="foot">کربن رایگان است؛ بدون حساب، بدون تبلیغ.</p>
   </footer>
 
   <script src="app.js"></script>

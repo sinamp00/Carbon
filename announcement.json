@@ -1,12 +1,12 @@
 {
-  "active": false,
-  "id": "2026-11-25-server-status",
-  "level": "warning",
-  "title_fa": "اطلاعیه وضعیت سرورها",
-  "message_fa": "در حال حاضر یکی از سرورها در حال بروزرسانی است؛ لطفاً از مسک توربو یا سایر سرورها استفاده کنید.",
-  "title_en": "Server Status Notice",
-  "message_en": "One of the servers is currently undergoing maintenance. Please use MASQUE Turbo or another server.",
-  "action_label_fa": "کانال تلگرام",
-  "action_label_en": "Telegram Channel",
-  "action_url": "https://t.me/Carbon_git"
+  "active": true,
+  "id": "2026-12-10-carbon-3",
+  "level": "info",
+  "title_fa": "کربن ۳ منتشر شد",
+  "message_fa": "اشتراک VPN با هات‌اسپات و کابل، Carbon Share برای کامپیوتر، سایت‌های ایرانی نیم‌بها، سنجاق سرورها و سرورلس جدید. از دکمهٔ زیر به‌روزرسانی کنید.",
+  "title_en": "Carbon 3 is out",
+  "message_en": "VPN sharing over hotspot and USB, Carbon Share for PC, half-price Iranian sites, pinned servers and the new Serverless. Update with the button below.",
+  "action_label_fa": "دانلود کربن ۳",
+  "action_label_en": "Get Carbon 3",
+  "action_url": "https://github.com/sinamp00/Carbon/releases/tag/v3.0.0"
 }
