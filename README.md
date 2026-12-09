@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://sinamp00.github.io/Carbon/">
-  <img src="assets/hero-banner.png" alt="Carbon 3.0 — free anti-censorship VPN for Android" width="100%" />
+  <img src="docs/assets/hero-banner.png" alt="Carbon 3.0 — free anti-censorship VPN for Android" width="100%" />
 </a>
 
 # Carbon `3.0`
@@ -22,6 +22,7 @@
   <a href="#-تازه‌های-کربن-۳"><b>✨ تازه‌ها</b></a> ·
   <a href="#-اشتراک-vpn"><b>🔗 اشتراک VPN</b></a> ·
   <a href="#-english"><b>🇬🇧 English</b></a> ·
+  <a href="#-کد-منبع"><b>💻 کد منبع</b></a> ·
   <a href="https://sinamp00.github.io/Carbon/"><b>🌐 وب‌سایت</b></a>
 </p>
 
@@ -36,10 +37,10 @@
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="assets/screenshots/v3-home.png" alt="Home" width="100%" /><br/><sub><b>صفحهٔ اصلی</b><br/>Home</sub></td>
-    <td align="center" width="25%"><img src="assets/screenshots/v3-servers.png" alt="Servers" width="100%" /><br/><sub><b>سرورها و سنجاق</b><br/>Servers & pins</sub></td>
-    <td align="center" width="25%"><img src="assets/screenshots/v3-share.png" alt="Share VPN" width="100%" /><br/><sub><b>اشتراک VPN</b><br/>Share VPN</sub></td>
-    <td align="center" width="25%"><img src="assets/screenshots/v3-settings.png" alt="Settings" width="100%" /><br/><sub><b>تنظیمات</b><br/>Settings</sub></td>
+    <td align="center" width="25%"><img src="docs/assets/screenshots/v3-home.png" alt="Home" width="100%" /><br/><sub><b>صفحهٔ اصلی</b><br/>Home</sub></td>
+    <td align="center" width="25%"><img src="docs/assets/screenshots/v3-servers.png" alt="Servers" width="100%" /><br/><sub><b>سرورها و سنجاق</b><br/>Servers & pins</sub></td>
+    <td align="center" width="25%"><img src="docs/assets/screenshots/v3-share.png" alt="Share VPN" width="100%" /><br/><sub><b>اشتراک VPN</b><br/>Share VPN</sub></td>
+    <td align="center" width="25%"><img src="docs/assets/screenshots/v3-settings.png" alt="Settings" width="100%" /><br/><sub><b>تنظیمات</b><br/>Settings</sub></td>
   </tr>
 </table>
 
@@ -138,10 +139,56 @@
 ### Install
 Download the **ARM64** APK above (or **Universal** if unsure) and install it. Version 3 installs over version 2 and keeps your settings and servers.
 
+### Source code and license
+The full source is in this repository under **AGPL-3.0**.
+- Build it with JDK 17 and `./gradlew :app:assembleRelease`, after fetching the prebuilt cores with `tools/fetch-native-libs.ps1` or `.sh`.
+- Every project, library and data set Carbon uses is credited, with its license, in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ### Share the VPN with a Windows PC (like PdaNet)
 1. On the phone, open Settings → Share VPN, turn on sharing and connect.
 2. Connect the cable and turn on **USB tethering**.
 3. Run `CarbonShare.cmd` from [carbon-share-windows-3.0.0.zip](https://github.com/sinamp00/Carbon/releases/download/v3.0.0/carbon-share-windows-3.0.0.zip) and accept the Windows prompt.
+
+---
+
+## 💻 کد منبع
+
+کد کامل کربن در همین مخزن است و با مجوز **AGPL-3.0** منتشر می‌شود.
+
+| پوشه | محتوا |
+|:---|:---|
+| `app/` | برنامهٔ اندروید (رابط، ViewModel، Foxy/Carbon Global، به‌روزرسانی) |
+| `ui/` | صفحه‌ها و کامپوننت‌های Jetpack Compose، از جمله طراحی Liquid Glass |
+| `core/` | سرویس VPN، موتورها (sing-box، Xray، Aether، Lantern)، سازندهٔ کانفیگ، پایگاه داده |
+| `tools/` | Carbon Share برای ویندوز، اسکریپت‌های ساخت هسته‌ها و دریافت فایل‌های بومی |
+| `patches/` | وصله‌های کربن روی sing-box |
+| `docs/` | همین وب‌سایت (GitHub Pages) |
+
+**ساخت (Build)**
+1. JDK 17 و Android SDK نصب کنید.
+2. هسته‌های بومی (sing-box، Xray، Lantern، Aether، hev) به‌خاطر حجم در گیت نیستند؛ با این دستور از انتشار دریافت کنید:
+   - ویندوز: `powershell -ExecutionPolicy Bypass -File tools/fetch-native-libs.ps1`
+   - لینوکس و مک: `sh tools/fetch-native-libs.sh`
+3. `./gradlew :app:assembleRelease` — خروجی در `app/build/outputs/apk/release/`.
+
+---
+
+## ⚖️ مجوز و قدردانی
+
+- کربن نرم‌افزار آزاد با مجوز **[GNU AGPL-3.0](LICENSE)** است. هر کس نسخهٔ تغییریافته‌ای منتشر کند باید کدش را هم با همین مجوز منتشر کند.
+- کربن روی کار این پروژه‌ها ساخته شده؛ فهرست کامل با مجوز و لینک هر کدام در **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** و [NOTICE](NOTICE) آمده است:
+  - [sing-box](https://github.com/SagerNet/sing-box) و [sing-box-extended](https://github.com/shtorm-7/sing-box-extended)
+  - [Xray-core](https://github.com/XTLS/Xray-core) و [نسخهٔ patterniha](https://github.com/patterniha/Xray-core)
+  - [Serverless-for-Iran](https://github.com/patterniha/Serverless-for-Iran)
+  - [Lantern Radiance](https://github.com/getlantern/radiance)
+  - [ZedSecure](https://github.com/CluvexStudio/ZedSecure) (طراحی Liquid Glass)
+  - [hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel)
+  - [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass)
+  - [Iran rules از Chocolate4U](https://github.com/Chocolate4U/Iran-sing-box-rules)
+  - [v2ray-rules-dat](https://github.com/Loyalsoldier/v2ray-rules-dat)
+  - [FoxyConfig](https://github.com/Vauth/FoxyConfig)
+  - [فونت Geist](https://github.com/vercel/geist-font)
+  - و کتابخانه‌های AndroidX، OkHttp، ZXing، Bouncy Castle و Kwik.
 
 ---
 
@@ -156,16 +203,16 @@ Download the **ARM64** APK above (or **Universal** if unsure) and install it. Ve
 </a>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/download-history-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="assets/download-history-light.svg" />
-  <img alt="Download history" src="assets/download-history-dark.svg" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/download-history-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/download-history-light.svg" />
+  <img alt="Download history" src="docs/assets/download-history-dark.svg" width="100%" />
 </picture>
 
 ---
 
 ## 🙏 Credits
 
-[sing-box](https://github.com/SagerNet/sing-box) · [Xray-core](https://github.com/XTLS/Xray-core) and the [patterniha fork](https://github.com/patterniha/Xray-core) · [Serverless-for-Iran](https://github.com/patterniha/Serverless-for-Iran) · [Lantern](https://github.com/getlantern) · [hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel)
+Thanks to every project Carbon builds on. The full list with licenses is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 <div align="center">
 

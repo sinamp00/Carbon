@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="lumenSplashInk" format="color" />
+    <!-- Liquid Glass: the glass C at rest on the middle tone of the Glass wallpaper. -->
+    <style name="Theme.Lumen.Starting.GLASS.Light" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#ECEEF3</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/lumen_splash_glass</item>
+        <item name="lumenSplashInk">#007AFF</item>
+    </style>
+    <style name="Theme.Lumen.Starting.GLASS.Dark" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#0B0C0F</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/lumen_splash_glass</item>
+        <item name="lumenSplashInk">#0A84FF</item>
+    </style>
+    <style name="Theme.Lumen.Starting.LIGHT.Light" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#FAF7F2</item>
+        <item name="lumenSplashInk">#6937D4</item>
+    </style>
+    <style name="Theme.Lumen.Starting.LIGHT.Dark" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#09080D</item>
+        <item name="lumenSplashInk">#D5B8FF</item>
+    </style>
+    <style name="Theme.Lumen.Starting.LIGHT.Amoled" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="lumenSplashInk">#D5B8FF</item>
+    </style>
+    <style name="Theme.Lumen.Starting.DARK.Light" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#FAF7F2</item>
+        <item name="lumenSplashInk">#6937D4</item>
+    </style>
+    <style name="Theme.Lumen.Starting.DARK.Dark" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#09080D</item>
+        <item name="lumenSplashInk">#D5B8FF</item>
+    </style>
+    <style name="Theme.Lumen.Starting.DARK.Amoled" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="lumenSplashInk">#D5B8FF</item>
+    </style>
+    <style name="Theme.Lumen.Starting.DRACULA.Light" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#F8F4F2</item>
+        <item name="lumenSplashInk">#886AB3</item>
+    </style>
+    <style name="Theme.Lumen.Starting.DRACULA.Dark" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#282A36</item>
+        <item name="lumenSplashInk">#BD93F9</item>
+    </style>
+    <style name="Theme.Lumen.Starting.DRACULA.Amoled" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="lumenSplashInk">#BD93F9</item>
+    </style>
+    <style name="Theme.Lumen.Starting.CATPPUCCIN.Light" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#F8F4F2</item>
+        <item name="lumenSplashInk">#9278B2</item>
+    </style>
+    <style name="Theme.Lumen.Starting.CATPPUCCIN.Dark" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#11111B</item>
+        <item name="lumenSplashInk">#CBA6F7</item>
+    </style>
+    <style name="Theme.Lumen.Starting.CATPPUCCIN.Amoled" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="lumenSplashInk">#CBA6F7</item>
+    </style>
+    <style name="Theme.Lumen.Starting.NORD.Light" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#F6F5F1</item>
+        <item name="lumenSplashInk">#628A96</item>
+    </style>
+    <style name="Theme.Lumen.Starting.NORD.Dark" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#2E3440</item>
+        <item name="lumenSplashInk">#88C0D0</item>
+    </style>
+    <style name="Theme.Lumen.Starting.NORD.Amoled" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="lumenSplashInk">#88C0D0</item>
+    </style>
+    <style name="Theme.Lumen.Starting.GITHUB.Light" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#F4F4F2</item>
+        <item name="lumenSplashInk">#3F78B8</item>
+    </style>
+    <style name="Theme.Lumen.Starting.GITHUB.Dark" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#0D1117</item>
+        <item name="lumenSplashInk">#58A6FF</item>
+    </style>
+    <style name="Theme.Lumen.Starting.GITHUB.Amoled" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="lumenSplashInk">#58A6FF</item>
+    </style>
+    <style name="Theme.Lumen.Starting.GRUVBOX.Light" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#FAF5EB</item>
+        <item name="lumenSplashInk">#B48822</item>
+    </style>
+    <style name="Theme.Lumen.Starting.GRUVBOX.Dark" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#1D2021</item>
+        <item name="lumenSplashInk">#FABD2F</item>
+    </style>
+    <style name="Theme.Lumen.Starting.GRUVBOX.Amoled" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="lumenSplashInk">#FABD2F</item>
+    </style>
+    <style name="Theme.Lumen.Starting.TOKYO_NIGHT.Light" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#F6F4F2</item>
+        <item name="lumenSplashInk">#5875B2</item>
+    </style>
+    <style name="Theme.Lumen.Starting.TOKYO_NIGHT.Dark" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#16161E</item>
+        <item name="lumenSplashInk">#7AA2F7</item>
+    </style>
+    <style name="Theme.Lumen.Starting.TOKYO_NIGHT.Amoled" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="lumenSplashInk">#7AA2F7</item>
+    </style>
+    <style name="Theme.Lumen.Starting.MONOKAI.Light" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#FAF0EE</item>
+        <item name="lumenSplashInk">#B31B52</item>
+    </style>
+    <style name="Theme.Lumen.Starting.MONOKAI.Dark" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#1E1F1C</item>
+        <item name="lumenSplashInk">#F92672</item>
+    </style>
+    <style name="Theme.Lumen.Starting.MONOKAI.Amoled" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="lumenSplashInk">#F92672</item>
+    </style>
+    <style name="Theme.Lumen.Starting.MATERIAL.Light" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#F6F5F0</item>
+        <item name="lumenSplashInk">#5C928D</item>
+    </style>
+    <style name="Theme.Lumen.Starting.MATERIAL.Dark" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#0F111A</item>
+        <item name="lumenSplashInk">#80CBC4</item>
+    </style>
+    <style name="Theme.Lumen.Starting.MATERIAL.Amoled" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="lumenSplashInk">#80CBC4</item>
+    </style>
+    <style name="Theme.Lumen.Starting.SOLARIZED.Light" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#F3F3F1</item>
+        <item name="lumenSplashInk">#1B6497</item>
+    </style>
+    <style name="Theme.Lumen.Starting.SOLARIZED.Dark" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#002B36</item>
+        <item name="lumenSplashInk">#268BD2</item>
+    </style>
+    <style name="Theme.Lumen.Starting.SOLARIZED.Amoled" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="lumenSplashInk">#268BD2</item>
+    </style>
+    <style name="Theme.Lumen.Starting.ROSE_PINE.Light" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#F8F4F2</item>
+        <item name="lumenSplashInk">#8D78A6</item>
+    </style>
+    <style name="Theme.Lumen.Starting.ROSE_PINE.Dark" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#191724</item>
+        <item name="lumenSplashInk">#C4A7E7</item>
+    </style>
+    <style name="Theme.Lumen.Starting.ROSE_PINE.Amoled" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="lumenSplashInk">#C4A7E7</item>
+    </style>
+    <style name="Theme.Lumen.Starting.BARCELONA.Light" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#F3F2F2</item>
+        <item name="lumenSplashInk">#1B45A9</item>
+    </style>
+    <style name="Theme.Lumen.Starting.BARCELONA.Dark" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#16070C</item>
+        <item name="lumenSplashInk">#2660EB</item>
+    </style>
+    <style name="Theme.Lumen.Starting.BARCELONA.Amoled" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="lumenSplashInk">#2660EB</item>
+    </style>
+    <style name="Theme.Lumen.Starting.GTA_VI.Light" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#FAF2EE</item>
+        <item name="lumenSplashInk">#B04D62</item>
+    </style>
+    <style name="Theme.Lumen.Starting.GTA_VI.Dark" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#180A1D</item>
+        <item name="lumenSplashInk">#F46B88</item>
+    </style>
+    <style name="Theme.Lumen.Starting.GTA_VI.Amoled" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="lumenSplashInk">#F46B88</item>
+    </style>
+
+    <!-- User-selected accent swatches & HSV/Material You color-matched splash styles -->
+    <style name="Theme.Lumen.Starting.Accent.Base.Light" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#FAF7F2</item>
+    </style>
+    <style name="Theme.Lumen.Starting.Accent.Base.Dark" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#09080D</item>
+    </style>
+    <style name="Theme.Lumen.Starting.Accent.Base.Amoled" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#000000</item>
+    </style>
+
+    <style name="Theme.Lumen.Starting.Accent.Sw6937D4.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#6937D4</item></style>
+    <style name="Theme.Lumen.Starting.Accent.Sw6937D4.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#6937D4</item></style>
+    <style name="Theme.Lumen.Starting.Accent.Sw6937D4.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#6937D4</item></style>
+    <style name="Theme.Lumen.Starting.Accent.Sw3174BF.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#3174BF</item></style>
+    <style name="Theme.Lumen.Starting.Accent.Sw3174BF.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#3174BF</item></style>
+    <style name="Theme.Lumen.Starting.Accent.Sw3174BF.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#3174BF</item></style>
+    <style name="Theme.Lumen.Starting.Accent.Sw237D70.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#237D70</item></style>
+    <style name="Theme.Lumen.Starting.Accent.Sw237D70.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#237D70</item></style>
+    <style name="Theme.Lumen.Starting.Accent.Sw237D70.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#237D70</item></style>
+    <style name="Theme.Lumen.Starting.Accent.Sw22C55E.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#22C55E</item></style>
+    <style name="Theme.Lumen.Starting.Accent.Sw22C55E.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#22C55E</item></style>
+    <style name="Theme.Lumen.Starting.Accent.Sw22C55E.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#22C55E</item></style>
+    <style name="Theme.Lumen.Starting.Accent.SwF97316.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#F97316</item></style>
+    <style name="Theme.Lumen.Starting.Accent.SwF97316.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#F97316</item></style>
+    <style name="Theme.Lumen.Starting.Accent.SwF97316.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#F97316</item></style>
+    <style name="Theme.Lumen.Starting.Accent.SwDB2777.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#DB2777</item></style>
+    <style name="Theme.Lumen.Starting.Accent.SwDB2777.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#DB2777</item></style>
+    <style name="Theme.Lumen.Starting.Accent.SwDB2777.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#DB2777</item></style>
+
+    <style name="Theme.Lumen.Starting.Accent.HueRed.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#EF4444</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueRed.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#EF4444</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueRed.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#EF4444</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueOrange.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#FB923C</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueOrange.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#FB923C</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueOrange.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#FB923C</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueAmber.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#F59E0B</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueAmber.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#F59E0B</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueAmber.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#F59E0B</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueYellow.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#EAB308</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueYellow.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#EAB308</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueYellow.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#EAB308</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueLime.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#84CC16</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueLime.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#84CC16</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueLime.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#84CC16</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueGreen.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#10B981</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueGreen.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#10B981</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueGreen.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#10B981</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueTeal.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#14B8A6</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueTeal.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#14B8A6</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueTeal.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#14B8A6</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueCyan.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#06B6D4</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueCyan.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#06B6D4</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueCyan.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#06B6D4</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueSky.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#0EA5E9</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueSky.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#0EA5E9</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueSky.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#0EA5E9</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueBlue.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#3B82F6</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueBlue.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#3B82F6</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueBlue.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#3B82F6</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueIndigo.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#6366F1</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueIndigo.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#6366F1</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueIndigo.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#6366F1</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueViolet.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#8B5CF6</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueViolet.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#8B5CF6</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueViolet.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#8B5CF6</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HuePurple.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#A855F7</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HuePurple.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#A855F7</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HuePurple.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#A855F7</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueFuchsia.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#D946EF</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueFuchsia.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#D946EF</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueFuchsia.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#D946EF</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HuePink.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#EC4899</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HuePink.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#EC4899</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HuePink.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#EC4899</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueRose.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#F43F5E</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueRose.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#F43F5E</item></style>
+    <style name="Theme.Lumen.Starting.Accent.HueRose.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#F43F5E</item></style>
+
+    <style name="Theme.Lumen.Starting.Accent.PastelRose.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#FFB4AB</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelRose.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#FFB4AB</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelRose.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#FFB4AB</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelOrange.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#FFB77C</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelOrange.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#FFB77C</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelOrange.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#FFB77C</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelGold.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#E9C349</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelGold.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#E9C349</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelGold.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#E9C349</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelGreen.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#8CD899</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelGreen.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#8CD899</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelGreen.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#8CD899</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelTeal.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#7AD8CB</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelTeal.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#7AD8CB</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelTeal.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#7AD8CB</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelBlue.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#9ECAFF</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelBlue.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#9ECAFF</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelBlue.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#9ECAFF</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelViolet.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#D5B8FF</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelViolet.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#D5B8FF</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelViolet.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#D5B8FF</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelPink.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#FFB0C8</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelPink.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#FFB0C8</item></style>
+    <style name="Theme.Lumen.Starting.Accent.PastelPink.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#FFB0C8</item></style>
+
+    <style name="Theme.Lumen.Starting.Accent.DeepRed.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#B3261E</item></style>
+    <style name="Theme.Lumen.Starting.Accent.DeepRed.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#B3261E</item></style>
+    <style name="Theme.Lumen.Starting.Accent.DeepRed.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#B3261E</item></style>
+    <style name="Theme.Lumen.Starting.Accent.DeepOrange.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#9A4500</item></style>
+    <style name="Theme.Lumen.Starting.Accent.DeepOrange.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#9A4500</item></style>
+    <style name="Theme.Lumen.Starting.Accent.DeepOrange.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#9A4500</item></style>
+    <style name="Theme.Lumen.Starting.Accent.DeepGreen.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#146C2E</item></style>
+    <style name="Theme.Lumen.Starting.Accent.DeepGreen.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#146C2E</item></style>
+    <style name="Theme.Lumen.Starting.Accent.DeepGreen.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#146C2E</item></style>
+    <style name="Theme.Lumen.Starting.Accent.DeepTeal.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#006A60</item></style>
+    <style name="Theme.Lumen.Starting.Accent.DeepTeal.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#006A60</item></style>
+    <style name="Theme.Lumen.Starting.Accent.DeepTeal.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#006A60</item></style>
+    <style name="Theme.Lumen.Starting.Accent.DeepBlue.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#0B57D0</item></style>
+    <style name="Theme.Lumen.Starting.Accent.DeepBlue.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#0B57D0</item></style>
+    <style name="Theme.Lumen.Starting.Accent.DeepBlue.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#0B57D0</item></style>
+    <style name="Theme.Lumen.Starting.Accent.DeepPink.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#984061</item></style>
+    <style name="Theme.Lumen.Starting.Accent.DeepPink.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#984061</item></style>
+    <style name="Theme.Lumen.Starting.Accent.DeepPink.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#984061</item></style>
+
+    <style name="Theme.Lumen.Starting.Accent.NeutralLight.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#E2E8F0</item></style>
+    <style name="Theme.Lumen.Starting.Accent.NeutralLight.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#E2E8F0</item></style>
+    <style name="Theme.Lumen.Starting.Accent.NeutralLight.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#E2E8F0</item></style>
+    <style name="Theme.Lumen.Starting.Accent.NeutralMid.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#94A3B8</item></style>
+    <style name="Theme.Lumen.Starting.Accent.NeutralMid.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#94A3B8</item></style>
+    <style name="Theme.Lumen.Starting.Accent.NeutralMid.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#94A3B8</item></style>
+    <style name="Theme.Lumen.Starting.Accent.NeutralDark.Light" parent="Theme.Lumen.Starting.Accent.Base.Light"><item name="lumenSplashInk">#475569</item></style>
+    <style name="Theme.Lumen.Starting.Accent.NeutralDark.Dark" parent="Theme.Lumen.Starting.Accent.Base.Dark"><item name="lumenSplashInk">#475569</item></style>
+    <style name="Theme.Lumen.Starting.Accent.NeutralDark.Amoled" parent="Theme.Lumen.Starting.Accent.Base.Amoled"><item name="lumenSplashInk">#475569</item></style>
+    <style name="Theme.Lumen.Starting.AURORA.Light" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#EEF8F4</item>
+        <item name="lumenSplashInk">#0E7A5A</item>
+    </style>
+    <style name="Theme.Lumen.Starting.AURORA.Dark" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#07121A</item>
+        <item name="lumenSplashInk">#3DDC97</item>
+    </style>
+    <style name="Theme.Lumen.Starting.AURORA.Amoled" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="lumenSplashInk">#3DDC97</item>
+    </style>
+    <style name="Theme.Lumen.Starting.SAKURA.Light" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#FCF1F5</item>
+        <item name="lumenSplashInk">#B8336A</item>
+    </style>
+    <style name="Theme.Lumen.Starting.SAKURA.Dark" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#170C14</item>
+        <item name="lumenSplashInk">#FF8FB8</item>
+    </style>
+    <style name="Theme.Lumen.Starting.SAKURA.Amoled" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="lumenSplashInk">#FF8FB8</item>
+    </style>
+    <style name="Theme.Lumen.Starting.OCEAN.Light" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#EEF5FB</item>
+        <item name="lumenSplashInk">#0A5FA8</item>
+    </style>
+    <style name="Theme.Lumen.Starting.OCEAN.Dark" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#04121F</item>
+        <item name="lumenSplashInk">#2EB6FF</item>
+    </style>
+    <style name="Theme.Lumen.Starting.OCEAN.Amoled" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="lumenSplashInk">#2EB6FF</item>
+    </style>
+    <style name="Theme.Lumen.Starting.PERSIAN.Light" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#EFF8F7</item>
+        <item name="lumenSplashInk">#0F6E73</item>
+    </style>
+    <style name="Theme.Lumen.Starting.PERSIAN.Dark" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#071416</item>
+        <item name="lumenSplashInk">#19C3C3</item>
+    </style>
+    <style name="Theme.Lumen.Starting.PERSIAN.Amoled" parent="Theme.Lumen.Starting">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="lumenSplashInk">#19C3C3</item>
+    </style>
+</resources>

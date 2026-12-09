@@ -1,0 +1,25 @@
+Carbon — third-party notices
+============================
+
+Carbon is distributed under the GNU Affero General Public License v3.0 (see LICENSE),
+because it includes code from ZedSecure.
+
+ZedSecure Liquid Glass design
+-----------------------------
+Source: https://github.com/CluvexStudio/ZedSecure (tag v3.2.0)
+Copyright (C) 2026 CluvexStudio
+License: AGPL-3.0
+Files: ui/src/main/java/dev/cluvex/zedsecure/** (copied, some adapted for Carbon),
+including strings copied from ZedSecure's composeResources.
+
+Kyant backdrop
+--------------
+Source: https://github.com/Kyant0/AndroidLiquidGlass (io.github.kyant0:backdrop:2.0.1)
+License: Apache License 2.0
+
+Serverless TLS profile: adapted from Serverless-for-Iran v68 by patterniha
+(https://github.com/patterniha/Serverless-for-Iran, GPL-3.0). The bundled arm64
+libxray.so is patterniha/Xray-core v26.12.8 (MPL-2.0) with its geosite.dat/geoip.dat.
+
+Full list of every project, library, core and data set Carbon uses, with licenses
+and links: see THIRD_PARTY_NOTICES.md.

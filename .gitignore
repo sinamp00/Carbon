@@ -1,0 +1,27 @@
+# Gradle / Kotlin / IDE
+.gradle/
+.kotlin/
+build/
+**/build/
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Machine-specific and secrets
+local.properties
+keystore.properties
+*.jks
+*.keystore
+
+# Prebuilt network cores: fetch them with tools/fetch-native-libs.ps1 (or .sh)
+app/src/main/jniLibs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Third-party art kept out of the public tree (fetched by tools/fetch-native-libs.*)
+ui/src/main/res/font/ios_color_emoji.ttf
+app/src/main/res/drawable-nodpi/theme_logo_*

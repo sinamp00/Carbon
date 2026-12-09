@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No monochrome layer on purpose: a colour icon the user picked stays in colour even with
+     themed icons turned on. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_neon_background" />
+    <foreground android:drawable="@drawable/ic_launcher_neon_foreground" />
+</adaptive-icon>
