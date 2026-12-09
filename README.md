@@ -33,6 +33,8 @@
 
 ---
 
+<div dir="rtl">
+
 ## 📱 نمای برنامه
 
 <table>
@@ -61,18 +63,16 @@
 
 ---
 
-<div dir="rtl">
-
 ## ✨ تازه‌های کربن ۳
 
-- 🔗 **اشتراک VPN** — اینترنتِ VPN را با کامپیوتر، گوشی یا تلویزیون شریک شوید: از راه هات‌اسپات، کابل USB یا بلوتوث. [توضیح کامل در پایین](#-اشتراک-vpn)
-- 💻 **Carbon Share برای ویندوز** — مثل پدانت: گوشی را با کابل وصل کنید، یک برنامه را اجرا کنید و همهٔ اینترنت کامپیوتر (حتی بازی و تماس) از کربن رد می‌شود. بدون روت و بدون تنظیم پروکسی.
+- 🔗 **اشتراک VPN** — اینترنت VPN گوشی را با کامپیوتر، گوشی دیگر یا تلویزیون به اشتراک بگذارید؛ از راه هات‌اسپات، کابل USB یا بلوتوث. [توضیح کامل در پایین](#-اشتراک-vpn)
+- 💻 ‏**Carbon Share برای ویندوز** — مثل پدانت (PdaNet): گوشی را با کابل وصل کنید، یک برنامه را اجرا کنید و همهٔ اینترنت کامپیوتر (حتی بازی و تماس) از کربن رد می‌شود. بدون روت و بدون تنظیم پروکسی.
 - 🇮🇷 **سایت‌های ایرانی بیرون از VPN (نیم‌بها)** — ترافیک سایت‌ها و اپ‌های ایرانی مستقیم می‌رود: نیم‌بها حساب می‌شود، سریع‌تر است و اپ‌های بانکی کار می‌کنند.
 - 📌 **سنجاق کردن سرورها** — سرورهای محبوبتان را بالای فهرست نگه دارید.
 - ☁️ **سرورلس نسخهٔ ۶۸** — پروفایل [Serverless-for-Iran](https://github.com/patterniha/Serverless-for-Iran) روی هستهٔ Xray نسخهٔ patterniha؛ سریع‌تر و پایدارتر.
 - 🌍 **سرورهای کشوری رادیانس** — رادیانس آلمان، هلند، سوئد و ایتالیا.
 - 🔄 **جایگزینی خودکار** — اگر UDP بسته باشد (مثل ایرانسل)، مسک کوییک و وایرگارد خودکار روی TCP می‌روند.
-- 🎨 **صفحهٔ اصلی تازه** — لوگوی واقعی بارسلونا و GTA VI، نوار وضعیت، کارت‌های مرتب دانلود و آپلود با سرعت لحظه‌ای، و C بزرگ‌تر هنگام باز شدن.
+- 🎨 **صفحهٔ اصلی تازه** — لوگوی واقعی بارسلونا و GTA VI، نوار وضعیت، کارت‌های مرتب دانلود و آپلود با سرعت لحظه‌ای، و لوگوی C بزرگ‌تر در صفحهٔ شروع.
 - 🛡️ **دی‌ان‌اس هوشمند پایدارتر و مسدودکنندهٔ تبلیغات کامل‌تر** — رفع قطعی Smart DNS روی شبکه‌های بدون IPv6 و مسدود شدن تبلیغات بنری یوتیوب.
 
 ---
@@ -83,19 +83,19 @@
 |:---:|:---|:---:|:---|
 | ⚡ | **مسک توربو** | ✅ | تونل HTTP/2 کلودفلر با تکه‌تکه‌سازی TLS؛ پیش‌فرض و همه‌کاره |
 | 🐍 | **مسک پایتون** | ✅ | اثرانگشت TLS متفاوت برای اپراتورهای سخت‌گیر |
-| 🔄 | **تونل دولایه** | ✅ | دو لایه تونل تو در تو برای پایداری بیشتر |
+| 🔄 | **تونل دولایه** | ✅ | دو تونل تودرتو برای پایداری بیشتر |
 | 🌐 | **کربن گول** | ✅ | وایرگارد داخل مسک؛ مناسب اینستاگرام و یوتیوب |
 | 🛰️ | **مسک کوییک** | ✅ | HTTP/3 برای اینترنت خانگی؛ اگر UDP بسته باشد خودکار روی TCP می‌رود |
-| 🛡️ | **وایرگارد نویز** | ✅ | وایرگارد با پکت‌های نویز؛ جایگزین خودکار روی گول |
+| 🛡️ | **وایرگارد نویز** | ✅ | وایرگارد با بسته‌های نویز؛ در صورت نیاز خودکار روی گول می‌رود |
 | 🦅 | **کربن فالکن** | ✅ | شبکهٔ لنترن با انتخاب خودکار بهترین سرور |
 | 💫 | **کربن رادیانس** | ✅ | لنترن؛ با نسخه‌های کشوری آلمان، هلند، سوئد و ایتالیا |
 | ☁️ | **سرورلس** | 🔸 | بدون سرور واسط؛ Serverless-for-Iran نسخهٔ ۶۸ |
 | 🔀 | **شکاف دامنه** | 🔸 | عبور از بازرسی SNI بدون سرور واسط |
 | 📡 | **دی‌ان‌اس هوشمند** | 🔸 | رفع تحریم سرویس‌ها و کاهش پینگ بازی (شکن، الکترو، رادار و…) |
-| 🌍 | **کربن گلوبال** | ✅ | ۳۵ کشور (آلمان، هلند، فنلاند، فرانسه، ژاپن، آمریکا و…) |
+| 🌍 | **کربن گلوبال** | ✅ | حدود ۳۵ کشور (آلمان، هلند، فنلاند، فرانسه، ژاپن، آمریکا و…) |
 
-> 🔸 یعنی IP شما عوض نمی‌شود؛ برای سایت‌های فیلترشده مناسب است، ولی اپ‌هایی که IP ایران را مسدود کرده‌اند (مثل تلگرام و اینستاگرام) با آن باز نمی‌شوند.
-> لینک‌های اشتراک VLESS، Reality، Hysteria2، TUIC، Trojan، VMess، Shadowsocks و WireGuard هم پشتیبانی می‌شوند.
+> 🔸 یعنی IP شما عوض نمی‌شود؛ برای سایت‌های فیلترشده مناسب است، ولی اپ‌هایی که IP ایران را مسدود کرده‌اند با آن باز نمی‌شوند؛ برای آن‌ها یکی از موتورهای ✅ را انتخاب کنید.
+> ‏لینک‌های اشتراک VLESS، Reality، Hysteria2، TUIC، Trojan، VMess، Shadowsocks و WireGuard هم پشتیبانی می‌شوند.
 
 ---
 
@@ -104,8 +104,8 @@
 در کربن: **تنظیمات ← اشتراک VPN**. کلید «اشتراک با هات‌اسپات و کابل USB» را روشن کنید و VPN را وصل کنید. بعد یکی از این سه روش:
 
 **۱. کامپیوتر ویندوز با کابل (مثل پدانت، بدون روت)**
-1. گوشی را با کابل به کامپیوتر وصل کنید و در تنظیمات اندروید **USB tethering** را روشن کنید.
-2. [Carbon Share](https://github.com/sinamp00/Carbon/releases/download/v3.0.0/carbon-share-windows-3.0.0.zip) را دانلود و از حالت فشرده خارج کنید.
+1. گوشی را با کابل به کامپیوتر وصل کنید و در تنظیمات اندروید «اشتراک‌گذاری اینترنت با USB» (**USB tethering**) را روشن کنید.
+2. برنامهٔ [Carbon Share](https://github.com/sinamp00/Carbon/releases/download/v3.0.0/carbon-share-windows-3.0.0.zip) را دانلود و از حالت فشرده خارج کنید.
 3. روی `CarbonShare.cmd` دو بار کلیک کنید و در پنجرهٔ ویندوز **Yes** را بزنید.
 4. تمام؛ همهٔ اینترنت کامپیوتر از VPN گوشی رد می‌شود. برای قطع، پنجره را ببندید؛ اگر کابل جدا شود خودش متوقف می‌شود.
 
@@ -113,7 +113,7 @@
 هات‌اسپات را روشن کنید، دستگاه دیگر را وصل کنید و در تنظیمات همان وای‌فای پروکسی را **دستی** بزنید. آدرس و پورت (مثل `192.168.43.1:8899`) را کربن در همان صفحه نشان می‌دهد. تلگرام هم می‌تواند همان آدرس را به‌صورت SOCKS5 بگیرد.
 
 **۳. گوشی روت‌شده (بدون هیچ تنظیمی)**
-در KernelSU یا Magisk به Carbon دسترسی روت بدهید. از آن به بعد هر دستگاهی که به هات‌اسپات، کابل یا بلوتوث وصل شود خودکار از VPN رد می‌شود؛ درست مثل یک هات‌اسپات معمولی.
+در KernelSU یا Magisk به کربن دسترسی روت بدهید. از آن به بعد هر دستگاهی که به هات‌اسپات، کابل یا بلوتوث وصل شود خودکار از VPN رد می‌شود؛ درست مثل یک هات‌اسپات معمولی.
 
 > تا وقتی کلید اشتراک روشن است، هر دستگاهی روی همان شبکه می‌تواند از VPN شما استفاده کند؛ وقتی لازم ندارید خاموشش کنید.
 
@@ -151,6 +151,8 @@ The full source is in this repository under **AGPL-3.0**.
 
 ---
 
+<div dir="rtl">
+
 ## 💻 کد منبع
 
 کد کامل کربن در همین مخزن است و با مجوز **AGPL-3.0** منتشر می‌شود.
@@ -164,12 +166,12 @@ The full source is in this repository under **AGPL-3.0**.
 | `patches/` | وصله‌های کربن روی sing-box |
 | `docs/` | همین وب‌سایت (GitHub Pages) |
 
-**ساخت (Build)**
-1. JDK 17 و Android SDK نصب کنید.
+**ساخت برنامه**
+1. ‏JDK 17 و Android SDK نصب کنید.
 2. هسته‌های بومی (sing-box، Xray، Lantern، Aether، hev) به‌خاطر حجم در گیت نیستند؛ با این دستور از انتشار دریافت کنید:
    - ویندوز: `powershell -ExecutionPolicy Bypass -File tools/fetch-native-libs.ps1`
    - لینوکس و مک: `sh tools/fetch-native-libs.sh`
-3. `./gradlew :app:assembleRelease` — خروجی در `app/build/outputs/apk/release/`.
+3. دستور `./gradlew :app:assembleRelease` را اجرا کنید؛ خروجی در `app/build/outputs/apk/release/` است.
 
 ---
 
@@ -177,18 +179,20 @@ The full source is in this repository under **AGPL-3.0**.
 
 - کربن نرم‌افزار آزاد با مجوز **[GNU AGPL-3.0](LICENSE)** است. هر کس نسخهٔ تغییریافته‌ای منتشر کند باید کدش را هم با همین مجوز منتشر کند.
 - کربن روی کار این پروژه‌ها ساخته شده؛ فهرست کامل با مجوز و لینک هر کدام در **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** و [NOTICE](NOTICE) آمده است:
-  - [sing-box](https://github.com/SagerNet/sing-box) و [sing-box-extended](https://github.com/shtorm-7/sing-box-extended)
-  - [Xray-core](https://github.com/XTLS/Xray-core) و [نسخهٔ patterniha](https://github.com/patterniha/Xray-core)
+  - ‏[sing-box](https://github.com/SagerNet/sing-box) و [sing-box-extended](https://github.com/shtorm-7/sing-box-extended)
+  - ‏[Xray-core](https://github.com/XTLS/Xray-core) و [نسخهٔ patterniha](https://github.com/patterniha/Xray-core)
   - [Serverless-for-Iran](https://github.com/patterniha/Serverless-for-Iran)
   - [Lantern Radiance](https://github.com/getlantern/radiance)
-  - [ZedSecure](https://github.com/CluvexStudio/ZedSecure) (طراحی Liquid Glass)
+  - ‏[ZedSecure](https://github.com/CluvexStudio/ZedSecure) (طراحی Liquid Glass)
   - [hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel)
   - [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass)
-  - [Iran rules از Chocolate4U](https://github.com/Chocolate4U/Iran-sing-box-rules)
+  - ‏قوانین ایران از [Chocolate4U](https://github.com/Chocolate4U/Iran-sing-box-rules)
   - [v2ray-rules-dat](https://github.com/Loyalsoldier/v2ray-rules-dat)
   - [FoxyConfig](https://github.com/Vauth/FoxyConfig)
-  - [فونت Geist](https://github.com/vercel/geist-font)
+  - فونت‌های [Geist](https://github.com/vercel/geist-font)، [Inter](https://github.com/rsms/inter)، [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) و [وزیرمتن](https://github.com/rastikerdar/vazirmatn)
   - و کتابخانه‌های AndroidX، OkHttp، ZXing، Bouncy Castle و Kwik.
+
+</div>
 
 ---
 
