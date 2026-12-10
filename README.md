@@ -188,7 +188,6 @@ The full source is in this repository under **AGPL-3.0**.
   - [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass)
   - ‏قوانین ایران از [Chocolate4U](https://github.com/Chocolate4U/Iran-sing-box-rules)
   - [v2ray-rules-dat](https://github.com/Loyalsoldier/v2ray-rules-dat)
-  - [FoxyConfig](https://github.com/Vauth/FoxyConfig)
   - فونت‌های [Geist](https://github.com/vercel/geist-font)، [Inter](https://github.com/rsms/inter)، [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) و [وزیرمتن](https://github.com/rastikerdar/vazirmatn)
   - و کتابخانه‌های AndroidX، OkHttp، ZXing، Bouncy Castle و Kwik.
 
