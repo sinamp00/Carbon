@@ -454,11 +454,13 @@ html:lang(en) h2 { letter-spacing: -0.02em; }
 .way li {
   counter-increment: s;
   display: grid;
-  grid-template-columns: 26px 1fr;
+  grid-template-columns: 26px minmax(0, 1fr);
   gap: 10px;
+  align-items: start;
   color: var(--ink-2);
   font-size: 0.98rem;
 }
+.way li > span { min-width: 0; overflow-wrap: break-word; }
 .way li::before {
   content: counter(s);
   width: 26px; height: 26px;
@@ -487,7 +489,7 @@ html:lang(fa) .way li::before { content: counter(s, persian); }
 .btn-line:hover { background: var(--ink); color: var(--paper); }
 
 @container (min-width: 900px) {
-  .ways { grid-template-columns: repeat(3, 1fr); }
+  .ways { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* Download tickets */
