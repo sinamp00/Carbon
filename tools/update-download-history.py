@@ -1,61 +1,111 @@
 #!/usr/bin/env python3
 """
-Updates docs/assets/download-history.json from live GitHub Releases API and
-regenerates docs/assets/download-history-dark.svg and download-history-light.svg
-matching star-history.com's exact XKCD layout and D3 curveMonotoneX spline.
+Live updater for Carbon's GitHub Release Download History XKCD chart.
+
+Modes:
+  1) Local directory mode (default):
+       python tools/update-download-history.py [--dir docs/assets]
+  2) Serverless / scheduled background remote sync (no git checkout needed, zero console window):
+       pythonw tools/update-download-history.py --remote [--force]
+
+In --remote mode, fetches live download counts from GitHub Releases API, compares against
+download-history.json on branch `stats`, and whenever downloads change or a new UTC day begins,
+atomically commits fresh dark + light XKCD SVGs to `refs/heads/stats` via GitHub's Git Data API.
 """
 
 from __future__ import annotations
 
+import argparse
+import base64
 import datetime as dt
 import json
 import math
+import os
 import re
+import shutil
+import subprocess
+import sys
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSETS_DIR = ROOT / "docs" / "assets"
-JSON_PATH = ASSETS_DIR / "download-history.json"
-DARK_SVG_PATH = ASSETS_DIR / "download-history-dark.svg"
-LIGHT_SVG_PATH = ASSETS_DIR / "download-history-light.svg"
+DEFAULT_ASSETS_DIR = ROOT / "docs" / "assets"
+DEFAULT_REPO = "sinamp00/Carbon"
+DEFAULT_BRANCH = "stats"
 
 PLOT_X = 70.0
 PLOT_Y = 60.0
 PLOT_W = 700.0
 PLOT_H = 423.333
 
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
 
 def parse_iso(ts: str) -> dt.datetime:
     return dt.datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone(dt.timezone.utc)
 
 
-def extract_embedded_font_css() -> str:
-    for p in (DARK_SVG_PATH, LIGHT_SVG_PATH):
-        if p.exists():
-            text = p.read_text(encoding="utf-8")
-            m = re.search(r"(<style>@font-face\{[^<]+\}</style>)", text)
-            if m:
-                return m.group(1)
+def find_gh_binary() -> str:
+    found = shutil.which("gh")
+    if found:
+        return found
+    win_default = Path(r"C:\Program Files\GitHub CLI\gh.exe")
+    if win_default.exists():
+        return str(win_default)
+    raise RuntimeError("GitHub CLI (gh) not found.")
+
+
+def gh_api(gh_bin: str, method: str, endpoint: str, payload: dict | None = None) -> dict | list:
+    cmd = [gh_bin, "api", "-X", method, endpoint]
+    inp = None
+    if payload is not None:
+        cmd.extend(["--input", "-"])
+        inp = json.dumps(payload).encode("utf-8")
+    res = subprocess.run(cmd, input=inp, capture_output=True, creationflags=NO_WINDOW)
+    if res.returncode != 0:
+        err = res.stderr.decode("utf-8", "replace").strip()
+        raise RuntimeError(f"gh api {method} {endpoint} failed: {err}")
+    out = res.stdout.decode("utf-8").strip()
+    return json.loads(out) if out else {}
+
+
+def extract_embedded_font_css(search_dirs: list[Path], remote_svg_text: str = "") -> str:
+    for d in search_dirs:
+        for name in ("download-history-dark.svg", "download-history-light.svg"):
+            p = d / name
+            if p.exists():
+                text = p.read_text(encoding="utf-8")
+                m = re.search(r"(<style>@font-face\{[^<]+\}</style>)", text)
+                if m:
+                    return m.group(1)
+    if remote_svg_text:
+        m = re.search(r"(<style>@font-face\{[^<]+\}</style>)", remote_svg_text)
+        if m:
+            return m.group(1)
     raise RuntimeError("Could not extract embedded xkcd @font-face from existing SVG.")
 
 
-def fetch_live_downloads(repo: str) -> tuple[dt.datetime, int]:
-    url = f"https://api.github.com/repos/{repo}/releases?per_page=100"
-    req = urllib.request.Request(
-        url,
-        headers={
+def fetch_live_downloads(repo: str, gh_bin: str | None = None) -> tuple[dt.datetime, int]:
+    now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+    if gh_bin:
+        releases = gh_api(gh_bin, "GET", f"repos/{repo}/releases?per_page=100")
+    else:
+        url = f"https://api.github.com/repos/{repo}/releases?per_page=100"
+        headers = {
             "Accept": "application/vnd.github+json",
             "User-Agent": "carbon-download-history-updater",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        releases = json.loads(resp.read().decode("utf-8"))
+        }
+        token = os.environ.get("GITHUB_TOKEN", "").strip()
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            releases = json.loads(resp.read().decode("utf-8"))
+
     total = 0
     for rel in releases:
         for asset in rel.get("assets", []):
             total += int(asset.get("download_count", 0))
-    now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
     return now, total
 
 
@@ -109,7 +159,6 @@ def monotone_x_svg_path(points: list[tuple[float, float]]) -> str:
             p_val = (s[i - 1] * h[i] + s[i] * h[i - 1]) / (h[i - 1] + h[i])
             m[i] = (1.0 if s[i] > 0 else -1.0) * min(abs(s[i - 1]), abs(s[i]), 0.5 * abs(p_val))
 
-    # Endpoint slopes (Steffen one-sided, clamped for monotonicity)
     def endpoint_slope(h0: float, h1: float, s0: float, s1: float) -> float:
         p0 = ((2.0 * h0 + h1) * s0 - h0 * s1) / (h0 + h1) if (h0 + h1) > 1e-9 else s0
         if p0 * s0 <= 0.0:
@@ -136,19 +185,16 @@ def choose_date_ticks(t_start: dt.datetime, t_end: dt.datetime) -> list[tuple[fl
     total_sec = max(1.0, (t_end - t_start).total_seconds())
     span_days = total_sec / 86400.0
 
-    # Match D3 / star-history.com ticks (~4-6 evenly spaced calendar ticks)
     candidates: list[dt.datetime] = []
     cur = dt.datetime(t_start.year, t_start.month, t_start.day, tzinfo=dt.timezone.utc) + dt.timedelta(days=1)
 
     if span_days <= 45:
-        # Weekly Sunday ticks (exact match to D3 d3.utcWeek)
         while cur <= t_end:
-            if cur.weekday() == 6:  # Sunday
+            if cur.weekday() == 6:
                 candidates.append(cur)
             cur += dt.timedelta(days=1)
         fmt = "%b %d"
     elif span_days <= 120:
-        # Bi-weekly Sunday ticks
         sundays = []
         while cur <= t_end:
             if cur.weekday() == 6:
@@ -157,7 +203,6 @@ def choose_date_ticks(t_start: dt.datetime, t_end: dt.datetime) -> list[tuple[fl
         candidates = sundays[::2]
         fmt = "%b %d"
     else:
-        # Monthly 1st-of-month ticks
         y, mo = t_start.year, t_start.month + 1
         if mo > 12:
             y, mo = y + 1, 1
@@ -277,38 +322,122 @@ def render_svg(
     )
 
 
-def main() -> None:
-    data = json.loads(JSON_PATH.read_text(encoding="utf-8"))
-    repo = data["repo"]
-    t_start = parse_iso(data["created_at"])
-
-    now, live_total = fetch_live_downloads(repo)
+def update_points(data: dict, now: dt.datetime, live_total: int) -> tuple[bool, list[tuple[dt.datetime, int]]]:
     pts = data.get("points", [])
-
-    # Update today's entry or append new timestamp
     today_prefix = now.strftime("%Y-%m-%d")
+    changed = False
+
     if pts and pts[-1]["t"].startswith(today_prefix):
-        pts[-1]["t"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
-        pts[-1]["downloads"] = max(int(pts[-1]["downloads"]), live_total)
+        prev_dl = int(pts[-1]["downloads"])
+        if live_total > prev_dl:
+            pts[-1]["t"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+            pts[-1]["downloads"] = live_total
+            changed = True
     else:
         prev_max = max((int(p["downloads"]) for p in pts), default=0)
         pts.append({
             "t": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "downloads": max(prev_max, live_total),
         })
+        changed = True
 
     data["points"] = pts
-    JSON_PATH.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    series = sorted(((parse_iso(p["t"]), int(p["downloads"])) for p in pts), key=lambda x: x[0])
+    return changed, series
 
-    series = [(parse_iso(p["t"]), int(p["downloads"])) for p in pts]
-    series.sort(key=lambda item: item[0])
+
+def sync_remote(repo: str, branch: str, force: bool = False) -> None:
+    gh_bin = find_gh_binary()
+    now, live_total = fetch_live_downloads(repo, gh_bin=gh_bin)
+
+    ref_obj = gh_api(gh_bin, "GET", f"repos/{repo}/git/ref/heads/{branch}")
+    head_sha = ref_obj["object"]["sha"]
+    commit_obj = gh_api(gh_bin, "GET", f"repos/{repo}/git/commits/{head_sha}")
+    base_tree_sha = commit_obj["tree"]["sha"]
+
+    json_file = gh_api(gh_bin, "GET", f"repos/{repo}/contents/download-history.json?ref={branch}")
+    raw_json = base64.b64decode(json_file["content"]).decode("utf-8")
+    data = json.loads(raw_json)
+
+    changed, series = update_points(data, now, live_total)
+    if not changed and not force:
+        return
+
+    remote_svg_text = ""
+    if not (DEFAULT_ASSETS_DIR / "download-history-dark.svg").exists():
+        svg_file = gh_api(gh_bin, "GET", f"repos/{repo}/contents/download-history-dark.svg?ref={branch}")
+        remote_svg_text = base64.b64decode(svg_file["content"]).decode("utf-8")
+
+    font_style = extract_embedded_font_css([DEFAULT_ASSETS_DIR], remote_svg_text=remote_svg_text)
+    t_start = parse_iso(data["created_at"])
     t_end = max(now, series[-1][0])
 
-    font_style = extract_embedded_font_css()
-    DARK_SVG_PATH.write_text(render_svg(font_style, repo, t_start, t_end, series, dark=True), encoding="utf-8")
-    LIGHT_SVG_PATH.write_text(render_svg(font_style, repo, t_start, t_end, series, dark=False), encoding="utf-8")
-    print(f"Updated {repo} download history -> {live_total} downloads ({len(series)} points)")
+    dark_svg = render_svg(font_style, repo, t_start, t_end, series, dark=True)
+    light_svg = render_svg(font_style, repo, t_start, t_end, series, dark=False)
+    new_json = json.dumps(data, indent=2) + "\n"
+
+    new_tree = gh_api(gh_bin, "POST", f"repos/{repo}/git/trees", {
+        "base_tree": base_tree_sha,
+        "tree": [
+            {"path": "download-history.json", "mode": "100644", "type": "blob", "content": new_json},
+            {"path": "download-history-dark.svg", "mode": "100644", "type": "blob", "content": dark_svg},
+            {"path": "download-history-light.svg", "mode": "100644", "type": "blob", "content": light_svg},
+        ],
+    })
+    new_commit = gh_api(gh_bin, "POST", f"repos/{repo}/git/commits", {
+        "message": f"chore(stats): update download history ({live_total} downloads)",
+        "tree": new_tree["sha"],
+        "parents": [head_sha],
+    })
+    gh_api(gh_bin, "PATCH", f"repos/{repo}/git/refs/heads/{branch}", {
+        "sha": new_commit["sha"],
+        "force": True,
+    })
+    print(f"Synced remote {repo}@{branch} -> {live_total} downloads")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dir", type=Path, default=DEFAULT_ASSETS_DIR, help="Target directory for JSON and SVGs")
+    parser.add_argument("--remote", action="store_true", help="Sync directly to GitHub stats branch via gh API")
+    parser.add_argument("--repo", default=DEFAULT_REPO)
+    parser.add_argument("--branch", default=DEFAULT_BRANCH)
+    parser.add_argument("--force", action="store_true", help="Force regenerate and push even if count unchanged")
+    args = parser.parse_args()
+
+    if args.remote:
+        sync_remote(args.repo, args.branch, force=args.force)
+        return
+
+    out_dir: Path = args.dir.resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    json_path = out_dir / "download-history.json"
+    if not json_path.exists() and (DEFAULT_ASSETS_DIR / "download-history.json").exists():
+        json_path.write_text((DEFAULT_ASSETS_DIR / "download-history.json").read_text(encoding="utf-8"), encoding="utf-8")
+
+    data = json.loads(json_path.read_text(encoding="utf-8"))
+    repo = data["repo"]
+    t_start = parse_iso(data["created_at"])
+
+    now, live_total = fetch_live_downloads(repo)
+    _, series = update_points(data, now, live_total)
+    json_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    t_end = max(now, series[-1][0])
+
+    font_style = extract_embedded_font_css([out_dir, DEFAULT_ASSETS_DIR])
+    (out_dir / "download-history-dark.svg").write_text(
+        render_svg(font_style, repo, t_start, t_end, series, dark=True), encoding="utf-8"
+    )
+    (out_dir / "download-history-light.svg").write_text(
+        render_svg(font_style, repo, t_start, t_end, series, dark=False), encoding="utf-8"
+    )
+    print(f"Updated {repo} download history in {out_dir} -> {live_total} downloads ({len(series)} points)")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as exc:
+        if "--remote" in sys.argv:
+            sys.exit(0)
+        raise
