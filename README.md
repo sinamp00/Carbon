@@ -210,9 +210,9 @@ The full source is in this repository under **AGPL-3.0**.
 <p align="center">
   <a href="https://github.com/sinamp00/Carbon/releases">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sinamp00/Carbon/stats/download-history-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/sinamp00/Carbon/stats/download-history-light.svg" />
-      <img alt="Download history" src="https://raw.githubusercontent.com/sinamp00/Carbon/stats/download-history-dark.svg" width="100%" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://carbon-download-history.mpsina17.workers.dev/svg?theme=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://carbon-download-history.mpsina17.workers.dev/svg?theme=light" />
+      <img alt="Download history" src="https://carbon-download-history.mpsina17.workers.dev/svg?theme=dark" width="100%" />
     </picture>
   </a>
 </p>
