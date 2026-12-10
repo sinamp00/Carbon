@@ -197,19 +197,25 @@ The full source is in this repository under **AGPL-3.0**.
 
 ## ⭐ Star & download history
 
-<a href="https://star-history.com/#sinamp00/Carbon&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=sinamp00/Carbon&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=sinamp00/Carbon&type=Date" />
-    <img alt="Star history" src="https://api.star-history.com/svg?repos=sinamp00/Carbon&type=Date&theme=dark" width="100%" />
-  </picture>
-</a>
+<p align="center">
+  <a href="https://star-history.com/#sinamp00/Carbon&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=sinamp00/Carbon&type=Date&theme=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=sinamp00/Carbon&type=Date" />
+      <img alt="Star history" src="https://api.star-history.com/svg?repos=sinamp00/Carbon&type=Date&theme=dark" width="100%" />
+    </picture>
+  </a>
+</p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/download-history-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/download-history-light.svg" />
-  <img alt="Download history" src="docs/assets/download-history-dark.svg" width="100%" />
-</picture>
+<p align="center">
+  <a href="https://github.com/sinamp00/Carbon/releases">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/download-history-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="docs/assets/download-history-light.svg" />
+      <img alt="Download history" src="docs/assets/download-history-dark.svg" width="100%" />
+    </picture>
+  </a>
+</p>
 
 ---
 
