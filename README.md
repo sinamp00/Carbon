@@ -6,7 +6,7 @@
 
 # Carbon `3.0`
 
-**کلاینت رایگان ضدفیلتر اندروید — ۱۲ موتور اختصاصی، ۳۵ کشور، اشتراک VPN با هات‌اسپات و کابل**
+**کلاینت رایگان اندروید — ۱۲ موتور اختصاصی، ۳۵ کشور، اشتراک VPN با هات‌اسپات و کابل**
 <br/>
 **Free anti-censorship VPN for Android — 12 built-in engines, 35 countries, VPN sharing over hotspot and USB**
 
