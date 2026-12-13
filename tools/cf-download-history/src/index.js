@@ -1,6 +1,7 @@
 import { FONT_STYLE } from "./font.js";
 
 const REPO = "sinamp00/Carbon";
+const STATS_BRANCH = "stats";
 const CREATED_AT = "2026-11-10T22:47:26Z";
 const KV_KEY = "history:v1";
 const REFRESH_TTL_MS = 15 * 60 * 1000;
@@ -19,7 +20,10 @@ const SEED_POINTS = [
   { t: "2026-11-30T18:00:00Z", downloads: 69 },
   { t: "2026-12-05T18:00:00Z", downloads: 80 },
   { t: "2026-12-09T22:00:00Z", downloads: 87 },
-  { t: "2026-12-10T00:27:15Z", downloads: 98 },
+  { t: "2026-12-10T22:00:32Z", downloads: 116 },
+  { t: "2026-12-11T15:00:32Z", downloads: 126 },
+  { t: "2026-12-12T08:30:32Z", downloads: 127 },
+  { t: "2026-12-13T17:30:32Z", downloads: 129 },
 ];
 
 function parseIsoMs(ts) {
@@ -160,7 +164,7 @@ function chooseDateTicks(tStartMs, tEndMs) {
   return ticks;
 }
 
-function renderSvg(points, dark) {
+function renderSvg(points, dark, nowMs = Date.now()) {
   const bg = dark ? "#0d1117" : "#fff";
   const ink = dark ? "#fff" : "#000";
   const lineColor = dark ? "#00f5a0" : "#059669";
@@ -168,7 +172,6 @@ function renderSvg(points, dark) {
   const badgeStroke = lineColor;
 
   const tStartMs = parseIsoMs(CREATED_AT);
-  const nowMs = Date.now();
   const sorted = [...points]
     .map((p) => [parseIsoMs(p.t), Number(p.downloads) || 0])
     .sort((a, b) => a[0] - b[0]);
@@ -187,6 +190,12 @@ function renderSvg(points, dark) {
     } else {
       pxPoints.push([x, y]);
     }
+  }
+
+  // Keep curve extended cleanly to current time if last recorded point is older than today
+  const lastPx = pxPoints[pxPoints.length - 1];
+  if (lastPx && lastPx[0] < PLOT_W - 0.5) {
+    pxPoints.push([PLOT_W, lastPx[1]]);
   }
 
   const curveD = monotoneXSvgPath(pxPoints);
@@ -256,7 +265,70 @@ async function loadState(env) {
     etag: "",
     lastCheckedAt: 0,
     totalDownloads: SEED_POINTS[SEED_POINTS.length - 1].downloads,
+    lastPublishedDownloads: 0,
+    lastPublishedDay: "",
   };
+}
+
+async function ghRequest(env, method, endpoint, body) {
+  const headers = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "carbon-download-history-cf-worker/1.1",
+  };
+  if (env.GITHUB_TOKEN) {
+    headers.Authorization = `Bearer ${env.GITHUB_TOKEN}`;
+  }
+  if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
+  const resp = await fetch(`https://api.github.com/${endpoint}`, {
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  if (!resp.ok) {
+    throw new Error(`GitHub ${method} ${endpoint} -> ${resp.status}`);
+  }
+  return resp.json();
+}
+
+async function publishToStatsBranch(env, state, nowMs) {
+  if (!env.GITHUB_TOKEN) return false;
+  const refObj = await ghRequest(env, "GET", `repos/${REPO}/git/ref/heads/${STATS_BRANCH}`);
+  const parentSha = refObj.object.sha;
+
+  const darkSvg = renderSvg(state.points, true, nowMs);
+  const lightSvg = renderSvg(state.points, false, nowMs);
+  const historyJson = JSON.stringify(
+    {
+      repo: REPO,
+      created_at: CREATED_AT,
+      totalDownloads: state.totalDownloads,
+      points: state.points,
+    },
+    null,
+    2
+  ) + "\n";
+
+  const treeObj = await ghRequest(env, "POST", `repos/${REPO}/git/trees`, {
+    tree: [
+      { path: "download-history.json", mode: "100644", type: "blob", content: historyJson },
+      { path: "download-history-dark.svg", mode: "100644", type: "blob", content: darkSvg },
+      { path: "download-history-light.svg", mode: "100644", type: "blob", content: lightSvg },
+    ],
+  });
+
+  const commitObj = await ghRequest(env, "POST", `repos/${REPO}/git/commits`, {
+    message: `chore(stats): update download history (${state.totalDownloads} downloads)`,
+    tree: treeObj.sha,
+    parents: [parentSha],
+  });
+
+  await ghRequest(env, "PATCH", `repos/${REPO}/git/refs/heads/${STATS_BRANCH}`, {
+    sha: commitObj.sha,
+    force: true,
+  });
+  return true;
 }
 
 async function syncDownloads(env, force = false) {
@@ -268,7 +340,7 @@ async function syncDownloads(env, force = false) {
 
   const headers = {
     Accept: "application/vnd.github+json",
-    "User-Agent": "carbon-download-history-cf-worker/1.0",
+    "User-Agent": "carbon-download-history-cf-worker/1.1",
   };
   if (env.GITHUB_TOKEN) {
     headers.Authorization = `Bearer ${env.GITHUB_TOKEN}`;
@@ -277,43 +349,59 @@ async function syncDownloads(env, force = false) {
     headers["If-None-Match"] = state.etag;
   }
 
+  const nowIso = new Date(nowMs).toISOString().replace(/\.\d{3}Z$/, "Z");
+  const todayPrefix = nowIso.slice(0, 10);
+  let dataChanged = false;
+
   const resp = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`, { headers });
   if (resp.status === 304) {
     state.lastCheckedAt = nowMs;
-    if (env.STATS_KV) {
-      await env.STATS_KV.put(KV_KEY, JSON.stringify(state));
+  } else if (resp.ok) {
+    const releases = await resp.json();
+    let liveTotal = 0;
+    for (const rel of releases) {
+      for (const asset of rel.assets || []) {
+        liveTotal += Number(asset.download_count) || 0;
+      }
     }
-    return state;
-  }
-  if (!resp.ok) {
-    return state;
-  }
 
-  const releases = await resp.json();
-  let liveTotal = 0;
-  for (const rel of releases) {
-    for (const asset of rel.assets || []) {
-      liveTotal += Number(asset.download_count) || 0;
+    const pts = state.points;
+    if (pts.length > 0 && pts[pts.length - 1].t.startsWith(todayPrefix)) {
+      const prev = Number(pts[pts.length - 1].downloads) || 0;
+      if (liveTotal > prev) {
+        pts[pts.length - 1] = { t: nowIso, downloads: liveTotal };
+        dataChanged = true;
+      }
+    } else {
+      const prevMax = pts.reduce((m, p) => Math.max(m, Number(p.downloads) || 0), 0);
+      pts.push({ t: nowIso, downloads: Math.max(prevMax, liveTotal) });
+      dataChanged = true;
     }
-  }
 
-  const nowIso = new Date(nowMs).toISOString().replace(/\.\d{3}Z$/, "Z");
-  const todayPrefix = nowIso.slice(0, 10);
-  const pts = state.points;
-
-  if (pts.length > 0 && pts[pts.length - 1].t.startsWith(todayPrefix)) {
-    const prev = Number(pts[pts.length - 1].downloads) || 0;
-    if (liveTotal > prev) {
-      pts[pts.length - 1] = { t: nowIso, downloads: liveTotal };
-    }
+    state.etag = resp.headers.get("etag") || state.etag || "";
+    state.lastCheckedAt = nowMs;
+    state.totalDownloads = Math.max(liveTotal, state.totalDownloads || 0);
   } else {
-    const prevMax = pts.reduce((m, p) => Math.max(m, Number(p.downloads) || 0), 0);
-    pts.push({ t: nowIso, downloads: Math.max(prevMax, liveTotal) });
+    return state;
   }
 
-  state.etag = resp.headers.get("etag") || state.etag || "";
-  state.lastCheckedAt = nowMs;
-  state.totalDownloads = Math.max(liveTotal, state.totalDownloads || 0);
+  const needsPublish =
+    force ||
+    dataChanged ||
+    state.lastPublishedDownloads !== state.totalDownloads ||
+    state.lastPublishedDay !== todayPrefix;
+
+  if (needsPublish && env.GITHUB_TOKEN) {
+    try {
+      const published = await publishToStatsBranch(env, state, nowMs);
+      if (published) {
+        state.lastPublishedDownloads = state.totalDownloads;
+        state.lastPublishedDay = todayPrefix;
+      }
+    } catch (err) {
+      console.error("Failed to publish to stats branch:", err);
+    }
+  }
 
   if (env.STATS_KV) {
     await env.STATS_KV.put(KV_KEY, JSON.stringify(state));
@@ -323,52 +411,60 @@ async function syncDownloads(env, force = false) {
 
 export default {
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(syncDownloads(env, true));
+    ctx.waitUntil(syncDownloads(env, false));
   },
 
   async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    const path = url.pathname.toLowerCase();
+    try {
+      const url = new URL(request.url);
+      const path = url.pathname.toLowerCase();
 
-    let state = await loadState(env);
-    const stale = !state.lastCheckedAt || Date.now() - state.lastCheckedAt >= REFRESH_TTL_MS;
-    if (!state.lastCheckedAt) {
-      state = await syncDownloads(env, false);
-    } else if (stale) {
-      ctx.waitUntil(syncDownloads(env, false));
-    }
+      let state = await loadState(env);
+      const stale = !state.lastCheckedAt || Date.now() - state.lastCheckedAt >= REFRESH_TTL_MS;
+      if (!state.lastCheckedAt) {
+        state = await syncDownloads(env, false);
+      } else if (stale) {
+        ctx.waitUntil(syncDownloads(env, false));
+      }
 
-    if (path === "/json" || path === "/stats") {
-      return new Response(
-        JSON.stringify(
+      if (path === "/json" || path === "/stats") {
+        return new Response(
+          JSON.stringify(
+            {
+              repo: REPO,
+              totalDownloads: state.totalDownloads,
+              lastCheckedAt: state.lastCheckedAt ? new Date(state.lastCheckedAt).toISOString() : null,
+              lastPublishedDay: state.lastPublishedDay || null,
+              points: state.points,
+            },
+            null,
+            2
+          ),
           {
-            repo: REPO,
-            totalDownloads: state.totalDownloads,
-            lastCheckedAt: state.lastCheckedAt ? new Date(state.lastCheckedAt).toISOString() : null,
-            points: state.points,
-          },
-          null,
-          2
-        ),
-        {
-          headers: {
-            "content-type": "application/json; charset=utf-8",
-            "cache-control": "public, max-age=300",
-          },
-        }
-      );
+            headers: {
+              "content-type": "application/json; charset=utf-8",
+              "cache-control": "public, max-age=300",
+            },
+          }
+        );
+      }
+
+      const themeParam = (url.searchParams.get("theme") || "").toLowerCase();
+      const isLight = themeParam === "light" || path.includes("light");
+      const svg = renderSvg(state.points, !isLight);
+
+      return new Response(svg, {
+        headers: {
+          "content-type": "image/svg+xml; charset=utf-8",
+          "cache-control": "public, max-age=600, s-maxage=600",
+          "access-control-allow-origin": "*",
+        },
+      });
+    } catch (err) {
+      return new Response(String(err && (err.stack || err.message || err)), {
+        status: 500,
+        headers: { "content-type": "text/plain; charset=utf-8" },
+      });
     }
-
-    const themeParam = (url.searchParams.get("theme") || "").toLowerCase();
-    const isLight = themeParam === "light" || path.includes("light");
-    const svg = renderSvg(state.points, !isLight);
-
-    return new Response(svg, {
-      headers: {
-        "content-type": "image/svg+xml; charset=utf-8",
-        "cache-control": "public, max-age=600, s-maxage=600",
-        "access-control-allow-origin": "*",
-      },
-    });
   },
 };
