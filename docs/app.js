@@ -1,32 +1,46 @@
-// Carbon website: language switch, the route map, the engine list and live links from the latest release.
+// Carbon website: language and theme switch, the route map, the engine picker and live links from the latest release.
 const REPO = "sinamp00/Carbon";
 
 const T = {
   fa: {
-    nav_new: "تازه‌ها", nav_engines: "موتورها", nav_share: "اشتراک VPN", nav_download: "دانلود",
+    skip: "رفتن به محتوا",
+    nav_how: "چطور کار می‌کند", nav_engines: "موتورها", nav_new: "تازه‌ها", nav_share: "اشتراک VPN", nav_faq: "سؤال‌ها", nav_download: "دانلود",
+    hero_eyebrow: "نسخهٔ ۳ منتشر شد",
     hero_title: "اینترنت آزاد، رایگان.",
-    hero_lead: "کلاینت ضدفیلتر اندروید با ۱۲ موتور و حدود ۳۵ کشور. هر موتور یک راه است؛ اگر یکی فیلتر شد، راه‌های دیگر باز است. بدون حساب کاربری، بدون تبلیغ.",
+    hero_lead: "کلاینت ضدفیلتر اندروید با ۱۲ موتور و حدود ۳۵ کشور. هر موتور یک راه جداست؛ اگر یکی فیلتر شد، راه‌های دیگر باز است.",
     cta_download: "دانلود برای اندروید", cta_all: "نسخه‌های دیگر",
-    stat_version: "نسخه", stat_downloads: "دانلود", stat_license: "مجوز",
-    map_caption: "نقشهٔ نمادین: راه مستقیم فیلتر است؛ موتورهای کربن از راه‌های دیگر می‌رسند.",
+    trust_free: "رایگان، برای همیشه", trust_account: "بدون حساب کاربری", trust_ads: "بدون تبلیغ", trust_open: "متن‌باز",
+    float_countries: "۳۵ کشور", float_engines: "۱۲ موتور", float_share: "اشتراک با کامپیوتر",
+    stat_version: "آخرین نسخه", stat_downloads: "دانلود", stat_engines: "موتور", stat_license: "مجوز",
+    how_kicker: "چطور کار می‌کند",
+    how_title: "یک راه بسته است؟ از راه دیگر برو.",
+    how_sub: "فیلترینگ معمولاً یک روش را می‌بندد، نه همه را. کربن ۱۲ روش مختلف را در یک برنامه جمع کرده تا همیشه راهی باز بماند.",
+    map_caption: "نقشهٔ نمادین: راه مستقیم فیلتر است؛ موتورهای کربن از خط‌های دیگر می‌رسند.",
     map_phone: "گوشی شما", map_free: "اینترنت آزاد", map_blocked: "فیلتر", map_direct: "مستقیم",
-    map_countries: "۳۵ کشور",
-    new_title: "تازه‌های کربن ۳",
+    step1_t: "نصب کنید", step1_d: "بدون ثبت‌نام، ایمیل یا شماره تلفن.",
+    step2_t: "یک موتور انتخاب کنید", step2_d: "اگر مطمئن نیستید، «مسک توربو» را بزنید؛ همه‌کاره است.",
+    step3_t: "وصل شوید", step3_d: "اگر وصل نشد، موتور بعدی را امتحان کنید؛ هر کدام راه دیگری است.",
+    engines_kicker: "موتورها", engines_title: "۱۲ موتور، ۱۲ راه",
+    engines_sub: "بگویید چه می‌خواهید تا موتور مناسب را نشانتان بدهیم.",
+    badge_full: "IP عوض می‌شود", badge_light: "IP ثابت",
+    legend_full: "با همهٔ سایت‌ها و اپ‌ها کار می‌کند، حتی آن‌هایی که IP ایران را بسته‌اند.",
+    legend_light: "برای سایت‌های فیلترشده خوب است، اما اپ‌هایی که IP ایران را مسدود کرده‌اند با آن باز نمی‌شوند.",
+    links_note: "لینک‌های اشتراک VLESS، Reality، Hysteria2، TUIC، Trojan، VMess، Shadowsocks و WireGuard هم وارد می‌شوند.",
+    new_kicker: "کربن ۳", new_title: "چه چیزهایی تازه است",
     f1_t: "اشتراک VPN",
     f1_d: "اینترنت VPN گوشی را با کامپیوتر، گوشی دیگر یا تلویزیون به اشتراک بگذارید؛ از راه هات‌اسپات، کابل USB یا بلوتوث.",
+    f1_more: "ببینید چطور",
     f2_t: "Carbon Share برای ویندوز",
     f2_d: "مثل PdaNet: کابل را بزنید، یک برنامه را اجرا کنید و همهٔ اینترنت کامپیوتر از کربن رد می‌شود. بدون روت.",
     f3_t: "سایت‌های ایرانی، نیم‌بها",
-    f3_d: "سایت‌ها و اپ‌های ایرانی بیرون از VPN باز می‌شوند: ترافیکشان داخلی و نیم‌بها حساب می‌شود، سریع‌ترند و اپ‌های بانکی هم کار می‌کنند.",
+    f3_d: "سایت‌ها و اپ‌های ایرانی بیرون از VPN باز می‌شوند: نیم‌بها حساب می‌شوند، سریع‌ترند و اپ‌های بانکی هم کار می‌کنند.",
     f4_t: "سنجاق کردن سرورها", f4_d: "سرورهای محبوبتان را بالای فهرست نگه دارید؛ در هر سه نمای فهرست.",
     f5_t: "سرورلس نسخهٔ ۶۸", f5_d: "پروفایل Serverless-for-Iran روی هستهٔ Xray نسخهٔ patterniha؛ سریع‌تر و پایدارتر.",
-    f6_t: "رادیانس کشوری", f6_d: "رادیانس با سرورهای آلمان، هلند، سوئد و ایتالیا؛ و اگر UDP بسته باشد، خودکار روی TCP می‌رود.",
-    engines_title: "۱۲ موتور، ۱۲ راه",
-    engines_sub: "برای هر شبکه یک راه: از تونل کامل که IP را عوض می‌کند تا روش‌های بدون سرور.",
-    legend_full: "IP عوض می‌شود",
-    legend_light: "IP عوض نمی‌شود: برای سایت‌های فیلترشده خوب است، اما اپ‌هایی که IP ایران را مسدود کرده‌اند با آن باز نمی‌شوند.",
-    shots_title: "نمای برنامه", s1: "صفحهٔ اصلی", s2: "سرورها", s3: "اشتراک VPN", s4: "تنظیمات",
-    share_title: "اشتراک VPN با دستگاه‌های دیگر",
+    f6_t: "رادیانس کشوری و جایگزینی خودکار",
+    f6_d: "رادیانس با سرورهای آلمان، هلند، سوئد و ایتالیا. اگر UDP بسته باشد، مسک کوییک و وایرگارد خودکار روی TCP می‌روند.",
+    shots_kicker: "نمای برنامه", shots_title: "ساده در ظاهر، کامل در عمل",
+    s1: "صفحهٔ اصلی", s2: "سرورها و سنجاق", s3: "اشتراک VPN", s4: "تنظیمات",
+    share_kicker: "اشتراک VPN", share_title: "یک گوشی، همهٔ دستگاه‌ها",
     share_sub: "در کربن به «تنظیمات ← اشتراک VPN» بروید، کلید را روشن کنید و VPN را وصل کنید. بعد یکی از این سه راه:",
     m1_t: "کامپیوتر ویندوز با کابل",
     m1_1: "در تنظیمات اندروید، «اشتراک‌گذاری اینترنت با USB» را روشن کنید.",
@@ -41,39 +55,72 @@ const T = {
     m3_1: "در KernelSU یا Magisk به کربن دسترسی روت بدهید.",
     m3_2: "هات‌اسپات، کابل یا بلوتوث را روشن کنید.",
     m3_3: "دستگاه‌های وصل‌شده بدون هیچ تنظیمی از VPN رد می‌شوند.",
-    dl_title: "دانلود",
-    dl_sub: "نسخهٔ ۳ روی نسخهٔ ۲ نصب می‌شود و تنظیمات و سرورهایتان می‌ماند. اگر مطمئن نیستید، ARM64 را بگیرید.",
-    dl_arm64: "پیشنهادی؛ تقریباً همهٔ گوشی‌ها", dl_universal: "همهٔ معماری‌ها؛ حجم بیشتر",
-    dl_armv7: "گوشی‌های قدیمی ۳۲ بیتی", dl_x86: "شبیه‌ساز و کروم‌بوک", dl_share: "Carbon Share برای اشتراک با کابل",
+    share_warn: "تا وقتی اشتراک روشن است، هر دستگاهی روی همان شبکه می‌تواند از VPN شما استفاده کند؛ وقتی لازم ندارید خاموشش کنید.",
+    faq_kicker: "سؤال‌ها", faq_title: "پرسش‌های پرتکرار",
+    q1: "کربن واقعاً رایگان است؟",
+    a1: "بله. نه حساب کاربری دارد، نه تبلیغ، نه اشتراک. کد کامل برنامه هم با مجوز AGPL-3.0 در گیت‌هاب است و هر کسی می‌تواند آن را بخواند و بسازد.",
+    q2: "کدام فایل را دانلود کنم؟",
+    a2: "تقریباً همهٔ گوشی‌های امروزی ARM64 می‌خواهند. اگر نصب نشد، Universal را بگیرید که روی همه کار می‌کند. ARMv7 برای گوشی‌ها و تی‌وی‌باکس‌های قدیمی ۳۲ بیتی است.",
+    q3: "روی نسخهٔ قبلی نصب می‌شود؟",
+    a3: "بله. نسخهٔ ۳ روی نسخهٔ ۲ نصب می‌شود و تنظیمات و سرورهایتان می‌ماند. کربن خودش هم نسخهٔ جدید را خبر می‌دهد.",
+    q4: "وصل نمی‌شود؛ چه کنم؟",
+    a4: "موتور دیگری را امتحان کنید. هر موتور از راه دیگری می‌رود و روی هر اپراتور یکی بهتر کار می‌کند. روی اینترنت همراه سخت‌گیر «مسک پایتون» یا «تونل دولایه»، و روی وای‌فای خانه «مسک کوییک» را امتحان کنید.",
+    q5: "چرا بعضی اپ‌ها با سرورلس یا دی‌ان‌اس هوشمند باز نمی‌شوند؟",
+    a5: "این موتورها IP شما را عوض نمی‌کنند. برای سایت‌های فیلترشده خوب و سریع‌اند، اما اپ‌هایی که IP ایران را مسدود کرده‌اند با آن‌ها باز نمی‌شوند. برای این اپ‌ها یکی از موتورهایی را بزنید که IP را عوض می‌کنند.",
+    q6: "می‌توانم سرور خودم را اضافه کنم؟",
+    a6: "بله. لینک‌ها و اشتراک‌های VLESS، Reality، Hysteria2، TUIC، Trojan، VMess، Shadowsocks و WireGuard را وارد کنید؛ کربن آن‌ها را کنار موتورهای خودش نشان می‌دهد.",
+    q7: "مشکل یا پیشنهاد دارم؛ کجا بگویم؟",
+    a7: "خبرها و پشتیبانی در کانال تلگرام @Carbon_git است. باگ‌ها را می‌توانید در بخش Issues گیت‌هاب هم ثبت کنید.",
+    dl_kicker: "دانلود", dl_title: "کربن را بگیرید",
+    dl_sub: "اگر مطمئن نیستید، ARM64 را بگیرید. هش SHA-256 هر فایل در صفحهٔ انتشار آمده است.",
+    dl_rec: "پیشنهادی",
+    dl_arm64: "تقریباً همهٔ گوشی‌ها، اندروید ۸ به بالا", dl_universal: "همهٔ معماری‌ها؛ حجم بیشتر",
+    dl_armv7: "گوشی‌ها و تی‌وی‌باکس‌های قدیمی ۳۲ بیتی", dl_x86: "شبیه‌ساز و کروم‌بوک", dl_share: "Carbon Share برای اشتراک با کابل",
+    tg_t: "کانال تلگرام کربن", tg_d: "خبر نسخه‌های جدید، راهنما و پشتیبانی",
     released: "منتشر شده در", foot: "کربن رایگان و متن‌باز است؛ بدون حساب، بدون تبلیغ.",
     foot_source: "کد منبع در گیت‌هاب", foot_releases: "همهٔ نسخه‌ها", foot_credits: "قدردانی و مجوزها",
-    lang_btn: "EN", lang_label: "English",
+    lang_btn: "EN", lang_label: "English", theme_dark: "حالت تیره", theme_light: "حالت روشن",
+    pick_all: "همه", pick_note_all: "همهٔ موتورها. یکی از گزینه‌های بالا را بزنید تا مناسب‌ترها روشن شوند.",
   },
   en: {
-    nav_new: "What's new", nav_engines: "Engines", nav_share: "Share VPN", nav_download: "Download",
+    skip: "Skip to content",
+    nav_how: "How it works", nav_engines: "Engines", nav_new: "What's new", nav_share: "Share VPN", nav_faq: "FAQ", nav_download: "Download",
+    hero_eyebrow: "Carbon 3 is out",
     hero_title: "The open internet, for free.",
-    hero_lead: "An anti-censorship VPN for Android with 12 engines and about 35 countries. Each engine is a different route: when one is filtered, the others are still open. No account, no ads.",
+    hero_lead: "An anti-censorship VPN for Android with 12 engines and about 35 countries. Each engine is a separate route: when one is filtered, the others are still open.",
     cta_download: "Download for Android", cta_all: "Other builds",
-    stat_version: "Version", stat_downloads: "Downloads", stat_license: "License",
+    trust_free: "Free, for good", trust_account: "No account", trust_ads: "No ads", trust_open: "Open source",
+    float_countries: "35 countries", float_engines: "12 engines", float_share: "Share with a PC",
+    stat_version: "Latest", stat_downloads: "Downloads", stat_engines: "Engines", stat_license: "License",
+    how_kicker: "How it works",
+    how_title: "One road closed? Take another.",
+    how_sub: "Censorship usually blocks one method, not all of them. Carbon packs 12 different methods into one app, so there is always a way through.",
     map_caption: "A schematic: the direct route is filtered, Carbon's engines get through on other lines.",
     map_phone: "Your phone", map_free: "Open internet", map_blocked: "Filtered", map_direct: "Direct",
-    map_countries: "35 countries",
-    new_title: "What's new in Carbon 3",
+    step1_t: "Install", step1_d: "No sign-up, email or phone number.",
+    step2_t: "Pick an engine", step2_d: "Not sure? Tap MASQUE Turbo; it is the all-rounder.",
+    step3_t: "Connect", step3_d: "If it doesn't connect, try the next engine. Each one is a different route.",
+    engines_kicker: "Engines", engines_title: "12 engines, 12 routes",
+    engines_sub: "Tell us what you need and we'll light up the right engines.",
+    badge_full: "Changes IP", badge_light: "Keeps IP",
+    legend_full: "Works with every site and app, even ones that block Iranian IPs.",
+    legend_light: "Fine for filtered sites, but apps that block Iranian IPs will not open with it.",
+    links_note: "VLESS, Reality, Hysteria2, TUIC, Trojan, VMess, Shadowsocks and WireGuard links can be imported too.",
+    new_kicker: "Carbon 3", new_title: "What's new",
     f1_t: "Share the VPN",
     f1_d: "Share your phone's VPN with a PC, another phone or a TV over the hotspot, a USB cable or Bluetooth.",
+    f1_more: "See how",
     f2_t: "Carbon Share for Windows",
     f2_d: "Like PdaNet: plug in the cable, run one program, and all of the PC's internet goes through Carbon. No root.",
     f3_t: "Iranian sites at half price",
-    f3_d: "Iranian sites and apps skip the VPN: their traffic is billed as domestic at half price, they load faster, and banking apps work.",
+    f3_d: "Iranian sites and apps skip the VPN: they are billed at half price, load faster, and banking apps work.",
     f4_t: "Pin servers", f4_d: "Keep your favourite servers at the top, in all three list views.",
     f5_t: "Serverless v68", f5_d: "The Serverless-for-Iran profile on patterniha's Xray fork: faster and steadier.",
-    f6_t: "Radiance by country", f6_d: "Radiance servers in Germany, the Netherlands, Sweden and Italy, with an automatic switch to TCP when UDP is blocked.",
-    engines_title: "12 engines, 12 routes",
-    engines_sub: "A way through on every network: full tunnels that change your IP, or modes that need no server.",
-    legend_full: "Changes your IP",
-    legend_light: "Keeps your IP: fine for filtered sites, but apps that block Iranian IPs will not open with it.",
-    shots_title: "Screenshots", s1: "Home", s2: "Servers", s3: "Share VPN", s4: "Settings",
-    share_title: "Share the VPN with other devices",
+    f6_t: "Radiance by country, automatic fallback",
+    f6_d: "Radiance servers in Germany, the Netherlands, Sweden and Italy. When UDP is blocked, MASQUE QUIC and WireGuard switch to TCP on their own.",
+    shots_kicker: "Screenshots", shots_title: "Simple on the outside, complete inside",
+    s1: "Home", s2: "Servers & pins", s3: "Share VPN", s4: "Settings",
+    share_kicker: "Share VPN", share_title: "One phone, every device",
     share_sub: "In Carbon, open Settings → Share VPN, turn sharing on and connect. Then pick one of three ways:",
     m1_t: "Windows PC over USB",
     m1_1: "Turn on USB tethering in Android's settings.",
@@ -88,30 +135,77 @@ const T = {
     m3_1: "Grant Carbon root in KernelSU or Magisk.",
     m3_2: "Turn on the hotspot, cable or Bluetooth.",
     m3_3: "Connected devices go through the VPN with no setup.",
-    dl_title: "Download",
-    dl_sub: "Version 3 installs over version 2 and keeps your settings and servers. Not sure which one? Take ARM64.",
-    dl_arm64: "Recommended; nearly every phone", dl_universal: "All architectures; larger download",
-    dl_armv7: "Older 32-bit phones", dl_x86: "Emulators and Chromebooks", dl_share: "Carbon Share, for sharing over a cable",
+    share_warn: "While sharing is on, any device on that network can use your VPN. Turn it off when you don't need it.",
+    faq_kicker: "FAQ", faq_title: "Common questions",
+    q1: "Is Carbon really free?",
+    a1: "Yes. No account, no ads, no subscription. The full source is on GitHub under AGPL-3.0, so anyone can read and build it.",
+    q2: "Which file should I download?",
+    a2: "Nearly every current phone wants ARM64. If it won't install, take Universal, which runs everywhere. ARMv7 is for older 32-bit phones and TV boxes.",
+    q3: "Does it install over the old version?",
+    a3: "Yes. Version 3 installs over version 2 and keeps your settings and servers. Carbon also tells you when a new version is out.",
+    q4: "It won't connect. What now?",
+    a4: "Try another engine. Each one takes a different route, and each carrier favours a different one. On strict mobile networks try MASQUE Python or Dual Tunnel; on home Wi-Fi try MASQUE QUIC.",
+    q5: "Why don't some apps open with Serverless or Smart DNS?",
+    a5: "Those engines keep your IP. They are fast and fine for filtered sites, but apps that block Iranian IPs won't open with them. For those apps, pick an engine that changes your IP.",
+    q6: "Can I add my own servers?",
+    a6: "Yes. Import VLESS, Reality, Hysteria2, TUIC, Trojan, VMess, Shadowsocks and WireGuard links or subscriptions, and Carbon lists them next to its own engines.",
+    q7: "Where do I report a problem or suggest something?",
+    a7: "News and support are on the Telegram channel @Carbon_git. You can also file bugs in GitHub Issues.",
+    dl_kicker: "Download", dl_title: "Get Carbon",
+    dl_sub: "Not sure which one? Take ARM64. The SHA-256 of every file is on the release page.",
+    dl_rec: "Recommended",
+    dl_arm64: "Nearly every phone, Android 8 and up", dl_universal: "All architectures; larger download",
+    dl_armv7: "Older 32-bit phones and TV boxes", dl_x86: "Emulators and Chromebooks", dl_share: "Carbon Share, for sharing over a cable",
+    tg_t: "Carbon on Telegram", tg_d: "New releases, guides and support",
     released: "released", foot: "Carbon is free and open source: no account, no ads.",
     foot_source: "Source code on GitHub", foot_releases: "All releases", foot_credits: "Credits & licenses",
-    lang_btn: "فا", lang_label: "فارسی",
+    lang_btn: "فا", lang_label: "فارسی", theme_dark: "Dark mode", theme_light: "Light mode",
+    pick_all: "All", pick_note_all: "All engines. Pick a need above to light up the best ones.",
   },
 };
 
-// [English name, Persian name, English description, Persian description, changes the IP, line colour]
+// key, English name, Persian name, English description, Persian description, changes the IP, line colour
 const ENGINES = [
-  ["MASQUE Turbo", "مسک توربو", "Cloudflare HTTP/2 tunnel with TLS fragmentation; the all-rounder.", "تونل HTTP/2 کلودفلر با تکه‌تکه‌سازی TLS؛ همه‌کاره.", true, "yellow"],
-  ["MASQUE Python", "مسک پایتون", "A different TLS fingerprint for strict carriers.", "اثرانگشت TLS متفاوت برای اپراتورهای سخت‌گیر.", true, "orange"],
-  ["Dual Tunnel", "تونل دولایه", "Two nested tunnels for stability.", "دو تونل تودرتو برای پایداری بیشتر.", true, "brown"],
-  ["Carbon Gool", "کربن گول", "WireGuard inside MASQUE; good for Instagram and YouTube.", "وایرگارد داخل مسک؛ مناسب اینستاگرام و یوتیوب.", true, "pink"],
-  ["MASQUE QUIC", "مسک کوییک", "HTTP/3 for home internet; switches to TCP when UDP is blocked.", "HTTP/3 برای اینترنت خانگی؛ اگر UDP بسته باشد روی TCP می‌رود.", true, "sky"],
-  ["WireGuard Noise", "وایرگارد نویز", "WireGuard with noise packets; falls back to Gool.", "وایرگارد با بسته‌های نویز؛ در صورت نیاز خودکار روی گول می‌رود.", true, "teal"],
-  ["Carbon Falcon", "کربن فالکن", "The Lantern network, best server picked automatically.", "شبکهٔ لنترن با انتخاب خودکار بهترین سرور.", true, "olive"],
-  ["Carbon Radiance", "کربن رادیانس", "Lantern, with servers in Germany, the Netherlands, Sweden and Italy.", "لنترن؛ با سرورهای آلمان، هلند، سوئد و ایتالیا.", true, "green"],
-  ["Carbon Global", "کربن گلوبال", "About 35 countries: Germany, the Netherlands, Finland, Japan, the US and more.", "حدود ۳۵ کشور: آلمان، هلند، فنلاند، ژاپن، آمریکا و…", true, "blue"],
-  ["Serverless", "سرورلس", "No relay server; Serverless-for-Iran v68.", "بدون سرور واسط؛ Serverless-for-Iran نسخهٔ ۶۸.", false, "purple"],
-  ["SNI Split", "شکاف دامنه", "Gets past SNI inspection without a relay.", "عبور از بازرسی SNI بدون سرور واسط.", false, "red"],
-  ["Smart DNS", "دی‌ان‌اس هوشمند", "Unblocks sanctioned services and lowers game ping.", "رفع تحریم سرویس‌ها و کاهش پینگ بازی.", false, "slate"],
+  ["turbo", "MASQUE Turbo", "مسک توربو", "Cloudflare HTTP/2 tunnel with TLS fragmentation; the default all-rounder.", "تونل HTTP/2 کلودفلر با تکه‌تکه‌سازی TLS؛ پیش‌فرض و همه‌کاره.", true, "yellow"],
+  ["python", "MASQUE Python", "مسک پایتون", "A different TLS fingerprint for strict carriers.", "اثرانگشت TLS متفاوت برای اپراتورهای سخت‌گیر.", true, "orange"],
+  ["dual", "Dual Tunnel", "تونل دولایه", "Two nested tunnels for extra stability.", "دو تونل تودرتو برای پایداری بیشتر.", true, "brown"],
+  ["gool", "Carbon Gool", "کربن گول", "WireGuard inside MASQUE; good for Instagram and YouTube.", "وایرگارد داخل مسک؛ مناسب اینستاگرام و یوتیوب.", true, "pink"],
+  ["quic", "MASQUE QUIC", "مسک کوییک", "HTTP/3 for home internet; switches to TCP when UDP is blocked.", "HTTP/3 برای اینترنت خانگی؛ اگر UDP بسته باشد روی TCP می‌رود.", true, "sky"],
+  ["noise", "WireGuard Noise", "وایرگارد نویز", "WireGuard with noise packets; falls back to Gool when needed.", "وایرگارد با بسته‌های نویز؛ در صورت نیاز خودکار روی گول می‌رود.", true, "teal"],
+  ["falcon", "Carbon Falcon", "کربن فالکن", "The Lantern network, with the best server picked for you.", "شبکهٔ لنترن با انتخاب خودکار بهترین سرور.", true, "olive"],
+  ["radiance", "Carbon Radiance", "کربن رادیانس", "Lantern, with servers in Germany, the Netherlands, Sweden and Italy.", "لنترن؛ با سرورهای آلمان، هلند، سوئد و ایتالیا.", true, "green"],
+  ["global", "Carbon Global", "کربن گلوبال", "About 35 countries: Germany, the Netherlands, Finland, Japan, the US and more.", "حدود ۳۵ کشور: آلمان، هلند، فنلاند، ژاپن، آمریکا و…", true, "blue"],
+  ["serverless", "Serverless", "سرورلس", "No relay server; Serverless-for-Iran v68.", "بدون سرور واسط؛ Serverless-for-Iran نسخهٔ ۶۸.", false, "purple"],
+  ["sni", "SNI Split", "شکاف دامنه", "Gets past SNI inspection without a relay.", "عبور از بازرسی SNI بدون سرور واسط.", false, "red"],
+  ["dns", "Smart DNS", "دی‌ان‌اس هوشمند", "Unblocks sanctioned services and lowers game ping.", "رفع تحریم سرویس‌ها و کاهش پینگ بازی.", false, "slate"],
+];
+
+// Use cases for the engine picker: key, English label, Persian label, engines, English note, Persian note.
+const NEEDS = [
+  ["auto", "Not sure", "مطمئن نیستم", ["turbo"],
+    "Start with MASQUE Turbo. It is the default and works on most networks.",
+    "با «مسک توربو» شروع کنید؛ پیش‌فرض است و روی بیشتر شبکه‌ها کار می‌کند."],
+  ["ip", "Apps that block Iran", "اپ‌هایی که ایران را بسته‌اند", ["global", "radiance", "falcon", "turbo", "gool"],
+    "These engines change your IP, so services that block Iranian IPs open normally.",
+    "این موتورها IP شما را عوض می‌کنند تا سرویس‌هایی که IP ایران را بسته‌اند باز شوند."],
+  ["social", "Instagram & YouTube", "اینستاگرام و یوتیوب", ["gool", "turbo"],
+    "Carbon Gool is tuned for Instagram and YouTube; MASQUE Turbo is a good second choice.",
+    "«کربن گول» برای اینستاگرام و یوتیوب مناسب است؛ «مسک توربو» انتخاب دوم خوبی است."],
+  ["mobile", "Strict mobile data", "اینترنت همراه سخت‌گیر", ["python", "dual", "turbo"],
+    "A different TLS fingerprint or two nested tunnels help on carriers that block more.",
+    "اثرانگشت TLS متفاوت یا دو تونل تودرتو روی اپراتورهای سخت‌گیرتر کمک می‌کند."],
+  ["home", "Home Wi-Fi", "وای‌فای خانه", ["quic", "noise", "turbo"],
+    "HTTP/3 and WireGuard are fast on home internet, and switch to TCP when UDP is blocked.",
+    "HTTP/3 و وایرگارد روی اینترنت خانگی سریع‌اند و اگر UDP بسته باشد روی TCP می‌روند."],
+  ["country", "Pick a country", "انتخاب کشور", ["global", "radiance"],
+    "Carbon Global covers about 35 countries; Radiance has Germany, the Netherlands, Sweden and Italy.",
+    "«کربن گلوبال» حدود ۳۵ کشور دارد و «رادیانس» آلمان، هلند، سوئد و ایتالیا."],
+  ["light", "Filtered sites, fast", "فقط سایت‌های فیلترشده، سریع", ["serverless", "sni"],
+    "No relay server, so they are quick, but your IP stays the same.",
+    "بدون سرور واسط، پس سریع‌اند؛ اما IP شما عوض نمی‌شود."],
+  ["game", "Gaming & sanctions", "بازی و سرویس‌های تحریمی", ["dns"],
+    "Smart DNS unblocks sanctioned services and lowers game ping without a tunnel.",
+    "دی‌ان‌اس هوشمند بدون تونل، تحریم سرویس‌ها را رفع و پینگ بازی را کم می‌کند."],
 ];
 
 const ASSETS = {
@@ -127,6 +221,7 @@ try {
 } catch (_) {}
 
 let release = null;
+let need = null;
 
 const faDigits = (s) => String(s).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
 const num = (s) => (lang === "fa" ? faDigits(s) : String(s));
@@ -136,7 +231,7 @@ const num = (s) => (lang === "fa" ? faDigits(s) : String(s));
 function rich(text) {
   const esc = String(text).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
   if (lang !== "fa") return esc;
-  return esc.replace(/[A-Za-z][A-Za-z0-9.\-\/+_]*(?:[ ][A-Za-z0-9][A-Za-z0-9.\-\/+_]*)*/g, (m) => `<bdi class="lt">${m}</bdi>`);
+  return esc.replace(/[A-Za-z@][A-Za-z0-9.\-\/+_]*(?:[ ][A-Za-z0-9][A-Za-z0-9.\-\/+_]*)*/g, (m) => `<bdi class="lt">${m}</bdi>`);
 }
 
 function fmt(n) {
@@ -252,23 +347,6 @@ function renderMap() {
     (wide ? "" : `<ul class="map-legend">${LANES.filter((l) => l.name).map((l) => `<li><i style="--c: var(--l-${l.color})"></i>${l.name}</li>`).join("")}<li class="off"><i></i>${t.map_direct}</li></ul>`);
 }
 
-/* ---------- Engines ---------- */
-
-function renderEngines() {
-  const box = document.getElementById("engine-list");
-  box.innerHTML = "";
-  for (const [en, fa, dEn, dFa, changesIp, color] of ENGINES) {
-    const li = document.createElement("li");
-    li.className = "engine";
-    li.style.setProperty("--c", `var(--l-${color})`);
-    const sub = lang === "fa" ? `<small dir="ltr">${en}</small>` : "";
-    li.innerHTML = `<span class="bar" aria-hidden="true"></span>` +
-      `<div><b>${lang === "fa" ? fa : en}${sub}</b><p>${rich(lang === "fa" ? dFa : dEn)}</p></div>` +
-      `<i class="tick ${changesIp ? "full" : "light"}" title="${changesIp ? T[lang].legend_full : ""}"></i>`;
-    box.appendChild(li);
-  }
-}
-
 /* ---------- Release data ---------- */
 
 function applyRelease() {
@@ -311,7 +389,65 @@ async function loadRelease() {
   }
 }
 
-/* ---------- Language ---------- */
+/* ---------- Engines and picker ---------- */
+
+function renderPicker() {
+  const box = document.getElementById("picker");
+  const t = T[lang];
+  const opts = [["", t.pick_all]].concat(NEEDS.map((n) => [n[0], lang === "fa" ? n[2] : n[1]]));
+  box.innerHTML = opts
+    .map(([k, label]) => `<button type="button" role="tab" class="pick" data-need="${k}" aria-selected="${(need || "") === k}">${rich(label)}</button>`)
+    .join("");
+  const n = NEEDS.find((x) => x[0] === need);
+  document.getElementById("pick-note").innerHTML = rich(n ? (lang === "fa" ? n[5] : n[4]) : t.pick_note_all);
+}
+
+function renderEngines() {
+  const box = document.getElementById("engine-list");
+  const t = T[lang];
+  const picked = (NEEDS.find((x) => x[0] === need) || [])[3] || null;
+  box.innerHTML = "";
+  for (const [key, en, fa, dEn, dFa, changesIp, color] of ENGINES) {
+    const li = document.createElement("li");
+    const rank = picked ? picked.indexOf(key) : -1;
+    li.className = "engine" + (picked && rank < 0 ? " dim" : "") + (rank === 0 ? " best" : "");
+    li.style.setProperty("--c", `var(--l-${color})`);
+    const sub = lang === "fa" ? `<small dir="ltr">${en}</small>` : "";
+    li.innerHTML =
+      `<span class="bar" aria-hidden="true"></span>` +
+      `<div class="e-body"><b>${lang === "fa" ? fa : en}</b>${sub}<p>${rich(lang === "fa" ? dFa : dEn)}</p></div>` +
+      `<i class="badge ${changesIp ? "full" : "light"}">${rich(changesIp ? t.badge_full : t.badge_light)}</i>`;
+    box.appendChild(li);
+  }
+}
+
+document.getElementById("picker").addEventListener("click", (e) => {
+  const b = e.target.closest(".pick");
+  if (!b) return;
+  need = b.dataset.need || null;
+  renderPicker();
+  renderEngines();
+});
+
+/* ---------- Language and theme ---------- */
+
+function themeNow() {
+  const set = document.documentElement.getAttribute("data-theme");
+  if (set) return set;
+  return window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+}
+
+function applyThemeLabel() {
+  const btn = document.getElementById("theme");
+  btn.setAttribute("aria-label", themeNow() === "dark" ? T[lang].theme_light : T[lang].theme_dark);
+}
+
+document.getElementById("theme").addEventListener("click", () => {
+  const next = themeNow() === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("carbon-theme", next); } catch (_) {}
+  applyThemeLabel();
+});
 
 function apply() {
   const t = T[lang];
@@ -326,7 +462,11 @@ function apply() {
   btn.textContent = t.lang_btn;
   btn.setAttribute("aria-label", t.lang_label);
   btn.lang = lang === "fa" ? "en" : "fa";
+  document.querySelectorAll(".steps b").forEach((el, i) => (el.textContent = num(i + 1)));
+  document.getElementById("stat-engines").textContent = num(ENGINES.length);
   if (!release) document.getElementById("stat-version").textContent = num("3.0.0");
+  applyThemeLabel();
+  renderPicker();
   renderEngines();
   renderMap();
   applyRelease();
@@ -337,6 +477,12 @@ document.getElementById("lang").addEventListener("click", () => {
   try { localStorage.setItem("carbon-lang", lang); } catch (_) {}
   apply();
 });
+
+// Header gets a border once the page scrolls.
+const bar = document.getElementById("bar");
+const onScroll = () => bar.classList.toggle("scrolled", window.scrollY > 8);
+window.addEventListener("scroll", onScroll, { passive: true });
+onScroll();
 
 let lastWide = null;
 if ("ResizeObserver" in window) {
