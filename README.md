@@ -108,22 +108,15 @@ Carbon is licensed under **[GNU AGPL-3.0](LICENSE)**. The full Carbon 4 source i
 
 ## 📈 Stars and downloads
 
-<table>
-  <tr>
-    <td width="50%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/star-history-dark.svg" />
-        <img alt="Star history" src="docs/assets/star-history-light.svg" width="100%" />
-      </picture>
-    </td>
-    <td width="50%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/download-history-dark.svg" />
-        <img alt="Download history" src="docs/assets/download-history-light.svg" width="100%" />
-      </picture>
-    </td>
-  </tr>
-</table>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/star-history-dark.svg" />
+  <img alt="Star history" src="docs/assets/star-history-light.svg" width="100%" />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/download-history-dark.svg" />
+  <img alt="Download history" src="docs/assets/download-history-light.svg" width="100%" />
+</picture>
 
 Both charts are drawn from GitHub's own numbers by `docs/scripts/star_history.py` and `docs/scripts/download_history.py`.
 

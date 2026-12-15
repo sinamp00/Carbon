@@ -86,11 +86,16 @@ def catmull_rom_svg_path(points):
         hi_y = max(p1[1], p2[1])
         c1y = max(lo_y, min(hi_y, c1y))
         c2y = max(lo_y, min(hi_y, c2y))
+        # Keep the handles inside the segment sideways too, so two close points never make
+        # the line fold back in time.
+        lo_x, hi_x = min(p1[0], p2[0]), max(p1[0], p2[0])
+        c1x = max(lo_x, min(hi_x, c1x))
+        c2x = max(lo_x, min(hi_x, c2x))
         d.append(f"C {c1x:.2f} {c1y:.2f}, {c2x:.2f} {c2y:.2f}, {p2[0]:.2f} {p2[1]:.2f}")
     return " ".join(d)
 
 
-def render_xkcd_svg(pts, font_css, dark=True, label="GitHub Downloads"):
+def render_xkcd_svg(pts, font_css, dark=True, label="GitHub Downloads", title="Download History"):
     W, H = 800, 533.333
     ox, oy = 72, 62
     pw, ph = 696, 418
@@ -151,7 +156,7 @@ def render_xkcd_svg(pts, font_css, dark=True, label="GitHub Downloads"):
     # Title
     out.append(
         f'<text x="50%" y="34" style="font-family:xkcd,sans-serif;font-size:21px;font-weight:700;fill:{fg}" '
-        f'text-anchor="middle">Download History</text>'
+        f'text-anchor="middle">{title}</text>'
     )
 
     out.append(f'<g transform="translate({ox} {oy})">')

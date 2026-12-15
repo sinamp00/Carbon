@@ -37,7 +37,7 @@ def main():
     pts.append((datetime.now(timezone.utc), len(dates)))
     for path, dark in ((OUT_DARK, True), (OUT_LIGHT, False)):
         with open(path, "w", encoding="utf-8") as f:
-            f.write(render_xkcd_svg(pts, font_css, dark=dark, label="GitHub Stars"))
+            f.write(render_xkcd_svg(pts, font_css, dark=dark, label="GitHub Stars", title="Star History"))
     print(f"Rendered {OUT_DARK} & {OUT_LIGHT} ({len(dates)} stars)")
 
 
