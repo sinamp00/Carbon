@@ -106,20 +106,6 @@ Grab the APK for your device from the [latest release](https://github.com/sinamp
 
 Carbon is licensed under **[GNU AGPL-3.0](LICENSE)**. The full Carbon 4 source is attached to every release (`carbon-4.0.0-source.zip`); Carbon 3's source is in this repository. To build: JDK 17 and the Android SDK, `tools/get-cores.sh android` for the native cores, then `./gradlew :app:assembleRelease`. Anyone who publishes a modified version must publish its source under the same license.
 
-## 📈 Stars and downloads
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/star-history-dark.svg" />
-  <img alt="Star history" src="docs/assets/star-history-light.svg" width="100%" />
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/download-history-dark.svg" />
-  <img alt="Download history" src="docs/assets/download-history-light.svg" width="100%" />
-</picture>
-
-Both charts are drawn from GitHub's own numbers by `docs/scripts/star_history.py` and `docs/scripts/download_history.py`.
-
 ## 🙏 Credits
 
 Carbon builds on the work of many open-source projects, among them
