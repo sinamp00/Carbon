@@ -164,7 +164,7 @@ function chooseDateTicks(tStartMs, tEndMs) {
   return ticks;
 }
 
-function renderSvg(points, dark, nowMs = Date.now()) {
+function renderSvg(points, dark, nowMs = Date.now(), title = "Download History", label = "GitHub Downloads") {
   const bg = dark ? "#0d1117" : "#fff";
   const ink = dark ? "#fff" : "#000";
   const lineColor = dark ? "#00f5a0" : "#059669";
@@ -246,9 +246,9 @@ function renderSvg(points, dark, nowMs = Date.now()) {
     `<circle cx="11" cy="11" r="10" fill="${badgeBg}" stroke="${badgeStroke}" stroke-width="1.8"/>` +
     `<path d="M11 5.5v8m0 0l-3.2-3.2M11 13.5l3.2-3.2M6.8 16.2h8.4" fill="none" stroke="${badgeStroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` +
     `</g>` +
-    `<text x="413" y="30" style="font-family:xkcd;font-size:20px;font-weight:700;fill:${ink}" text-anchor="middle">Download History</text>` +
+    `<text x="413" y="30" style="font-family:xkcd;font-size:20px;font-weight:700;fill:${ink}" text-anchor="middle">${title}</text>` +
     `<text x="50%" y="523.333" style="font-family:xkcd;font-size:17px;fill:${ink}" text-anchor="middle">Date</text>` +
-    `<text x="-217" y="24" dy=".75em" style="font-family:xkcd;font-size:17px;fill:${ink}" text-anchor="end" transform="rotate(-90)">GitHub Downloads</text>` +
+    `<text x="-217" y="24" dy=".75em" style="font-family:xkcd;font-size:17px;fill:${ink}" text-anchor="end" transform="rotate(-90)">${label}</text>` +
     `</svg>`
   );
 }
@@ -268,6 +268,38 @@ async function loadState(env) {
     lastPublishedDownloads: 0,
     lastPublishedDay: "",
   };
+}
+
+/** GET from GitHub's API; a refused token (expired: 401/403) is dropped and the call repeated. */
+async function ghGet(env, url, extra = {}) {
+  const base = { Accept: "application/vnd.github+json", "User-Agent": "carbon-history-cf-worker/2.0", ...extra };
+  if (env.GITHUB_TOKEN) {
+    const r = await fetch(url, { headers: { ...base, Authorization: `Bearer ${env.GITHUB_TOKEN}` } });
+    if (r.status !== 401 && r.status !== 403) return r;
+  }
+  return fetch(url, { headers: base });
+}
+
+const STARS_KEY = "stars:v1";
+
+/** Every star with its date, cached in KV for REFRESH_TTL_MS. */
+async function syncStars(env, force = false) {
+  let cached = env.STATS_KV ? await env.STATS_KV.get(STARS_KEY, "json") : null;
+  if (cached && !force && Date.now() - (cached.lastCheckedAt || 0) < REFRESH_TTL_MS) return cached;
+  const dates = [];
+  for (let page = 1; page <= 20; page++) {
+    const r = await ghGet(env, `https://api.github.com/repos/${REPO}/stargazers?per_page=100&page=${page}`,
+      { Accept: "application/vnd.github.star+json" });
+    if (!r.ok) { if (cached) return cached; break; }
+    const list = await r.json();
+    for (const s of list) if (s.starred_at) dates.push(s.starred_at);
+    if (list.length < 100) break;
+  }
+  dates.sort();
+  const points = [{ t: CREATED_AT, downloads: 0 }, ...dates.map((t, i) => ({ t, downloads: i + 1 }))];
+  const state = { points, total: dates.length, lastCheckedAt: Date.now() };
+  if (env.STATS_KV) await env.STATS_KV.put(STARS_KEY, JSON.stringify(state));
+  return state;
 }
 
 async function ghRequest(env, method, endpoint, body) {
@@ -353,7 +385,7 @@ async function syncDownloads(env, force = false) {
   const todayPrefix = nowIso.slice(0, 10);
   let dataChanged = false;
 
-  const resp = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`, { headers });
+  const resp = await ghGet(env, `https://api.github.com/repos/${REPO}/releases?per_page=100`, state.etag && !force ? { "If-None-Match": state.etag } : {});
   if (resp.status === 304) {
     state.lastCheckedAt = nowMs;
   } else if (resp.ok) {
@@ -391,7 +423,8 @@ async function syncDownloads(env, force = false) {
     state.lastPublishedDownloads !== state.totalDownloads ||
     state.lastPublishedDay !== todayPrefix;
 
-  if (needsPublish && env.GITHUB_TOKEN) {
+  // The README now reads the charts from this Worker, so there is no stats branch to publish to.
+  if (false && needsPublish && env.GITHUB_TOKEN) {
     try {
       const published = await publishToStatsBranch(env, state, nowMs);
       if (published) {
@@ -411,20 +444,36 @@ async function syncDownloads(env, force = false) {
 
 export default {
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(syncDownloads(env, false));
+    ctx.waitUntil(Promise.all([syncDownloads(env, false), syncStars(env, true)]));
   },
 
   async fetch(request, env, ctx) {
     try {
       const url = new URL(request.url);
       const path = url.pathname.toLowerCase();
+      if (path === "/ping") return new Response("ok " + (env.STATS_KV ? "kv" : "nokv") + (env.GITHUB_TOKEN ? " token" : ""));
+
+      const themeParam0 = (url.searchParams.get("theme") || "").toLowerCase();
+      const light0 = themeParam0 === "light" || path.includes("light");
+      if (path.includes("star")) {
+        let stars = null;
+        try { stars = await syncStars(env, false); } catch (_) {}
+        const pts = stars && stars.points && stars.points.length ? stars.points : [{ t: CREATED_AT, downloads: 0 }];
+        return new Response(renderSvg(pts, !light0, Date.now(), "Star History", "GitHub Stars"), {
+          headers: {
+            "content-type": "image/svg+xml; charset=utf-8",
+            "cache-control": "public, max-age=900, s-maxage=900",
+            "access-control-allow-origin": "*",
+          },
+        });
+      }
 
       let state = await loadState(env);
       const stale = !state.lastCheckedAt || Date.now() - state.lastCheckedAt >= REFRESH_TTL_MS;
       if (!state.lastCheckedAt) {
-        state = await syncDownloads(env, false);
+        try { state = await syncDownloads(env, false); } catch (_) {}
       } else if (stale) {
-        ctx.waitUntil(syncDownloads(env, false));
+        ctx.waitUntil(syncDownloads(env, false).catch(() => {}));
       }
 
       if (path === "/json" || path === "/stats") {

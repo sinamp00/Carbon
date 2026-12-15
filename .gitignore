@@ -26,3 +26,4 @@ Thumbs.db
 ui/src/main/res/font/ios_color_emoji.ttf
 app/src/main/res/drawable-nodpi/theme_logo_*
 __pycache__/
+.wrangler/
