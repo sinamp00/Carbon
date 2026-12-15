@@ -4,8 +4,17 @@ Carbon — third-party notices
 Carbon is distributed under the GNU Affero General Public License v3.0 (see LICENSE),
 because it includes code from ZedSecure.
 
+Carbon 4 (releases v4.0.0 and later)
+------------------------------------
+Carbon 4 is a modified version of ZedSecure: https://github.com/CluvexStudio/ZedSecure (v3.3.0)
+Copyright (C) 2026 CluvexStudio — License: AGPL-3.0
+Modified by sinamp00 from December 2026 (Carbon's branding, engines, pages and designs; Tor
+removed). The complete corresponding source of each Carbon 4 release is attached to it as
+carbon-<version>-source.zip, with ZedSecure's own LICENSE and NOTICE inside.
+
+Carbon 3 (the source in this repository)
+----------------------------------------
 ZedSecure Liquid Glass design
------------------------------
 Source: https://github.com/CluvexStudio/ZedSecure (tag v3.2.0)
 Copyright (C) 2026 CluvexStudio
 License: AGPL-3.0
