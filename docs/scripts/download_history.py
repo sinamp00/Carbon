@@ -90,7 +90,7 @@ def catmull_rom_svg_path(points):
     return " ".join(d)
 
 
-def render_xkcd_svg(pts, font_css, dark=True):
+def render_xkcd_svg(pts, font_css, dark=True, label="GitHub Downloads"):
     W, H = 800, 533.333
     ox, oy = 72, 62
     pw, ph = 696, 418
@@ -216,7 +216,7 @@ def render_xkcd_svg(pts, font_css, dark=True):
     )
     out.append(
         f'<text x="-{H / 2:.1f}" y="22" style="font-family:xkcd,sans-serif;font-size:17px;fill:{fg}" '
-        f'text-anchor="middle" transform="rotate(-90)">GitHub Downloads</text>'
+        f'text-anchor="middle" transform="rotate(-90)">{label}</text>'
     )
     out.append("</svg>")
     return "".join(out)

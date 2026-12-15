@@ -2,304 +2,113 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Carbon — کلاینت رایگان ضدفیلتر اندروید</title>
-  <meta name="description" content="کربن: کلاینت رایگان و متن‌باز ضدفیلتر برای اندروید با ۱۲ موتور، حدود ۳۵ کشور و اشتراک VPN با هات‌اسپات و کابل. بدون حساب، بدون تبلیغ. Free, open-source anti-censorship VPN for Android." />
-  <meta name="theme-color" content="#f4f5f1" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0a0c0f" media="(prefers-color-scheme: dark)" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carbon 4 — کلاینت رایگان ضدفیلتر اندروید</title>
+  <meta name="description" content="کربن ۴: کلاینت رایگان و متن‌باز ضدفیلتر برای اندروید با طراحی تازهٔ نوآر، موتورهای اختصاصی، سرورهای موزیلا و اشتراک VPN. Carbon 4: free, open-source anti-censorship VPN for Android." />
+  <meta name="theme-color" content="#000000" />
   <link rel="icon" type="image/png" href="assets/favicon-64.png" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-  <link rel="canonical" href="https://sinamp00.github.io/Carbon/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Carbon — free anti-censorship VPN for Android" />
-  <meta property="og:description" content="12 engines, about 35 countries, VPN sharing over hotspot and USB. No account, no ads, open source." />
+  <meta property="og:title" content="Carbon 4 — free anti-censorship VPN for Android" />
+  <meta property="og:description" content="The new Noir design, Carbon's own engines, Mozilla servers, real ping and VPN sharing. No account, no ads, open source." />
   <meta property="og:image" content="https://sinamp00.github.io/Carbon/assets/og-image.png" />
   <meta property="og:url" content="https://sinamp00.github.io/Carbon/" />
   <meta name="twitter:card" content="summary_large_image" />
   <script>
-    // Theme: a saved choice wins over the system setting. Set before paint so there is no flash.
+    // Chrome's "Desktop site" lays the page out 980px wide on a phone; zoom back to the real width.
     (function () {
-      try {
-        var t = localStorage.getItem("carbon-theme");
-        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
-      } catch (e) {}
-      // Chrome's "Desktop site" ignores the viewport tag and lays the page out 980px wide on a phone.
-      // Zoom the page back to the phone's real width so it reads like the mobile layout.
       var sw = screen.width;
       if (sw && sw < 700 && window.innerWidth > sw * 1.5) {
         document.documentElement.style.zoom = String(window.innerWidth / sw);
-        document.documentElement.classList.add("desk-on-phone");
       }
     })();
   </script>
-  <!-- The font is served from this site, not from Google, so the page loads fast on filtered networks. -->
-  <link rel="preload" href="assets/fonts/Vazirmatn-wght.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&family=JetBrains+Mono:wght@400;600&family=Inter+Tight:wght@500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <a class="skip" href="#main" data-i18n="skip">رفتن به محتوا</a>
-
-  <header class="bar" id="bar">
-    <div class="bar-in">
-      <a class="brand" href="#top" aria-label="Carbon">
-        <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
-          <rect width="64" height="64" rx="15" />
-          <path transform="translate(-8.96 -8.96) scale(0.08)" d="M400.93 274.96H636.21L708.02 362.25H400.93V660H708.02L636.21 749.04H315.98V362.25Z" />
-        </svg>
-        <span>Carbon</span>
-      </a>
-      <nav class="nav" aria-label="Sections">
-        <a href="#how" data-i18n="nav_how">چطور کار می‌کند</a>
-        <a href="#engines" data-i18n="nav_engines">موتورها</a>
-        <a href="#new" data-i18n="nav_new">تازه‌ها</a>
-        <a href="#share" data-i18n="nav_share">اشتراک VPN</a>
-        <a href="#faq" data-i18n="nav_faq">سؤال‌ها</a>
-      </nav>
-      <div class="bar-tools">
-        <button class="icon-btn" id="theme" type="button" aria-label="Theme">
-          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" /></svg>
-          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z" /></svg>
-        </button>
-        <button class="lang" id="lang" type="button" aria-label="English">EN</button>
-        <a class="bar-dl" href="#download" data-i18n="nav_download">دانلود</a>
-      </div>
-    </div>
+  <header class="top">
+    <a class="brand" href="#top" aria-label="Carbon">
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="15" />
+        <path transform="translate(-8.96 -8.96) scale(0.08)" d="M400.93 274.96H636.21L708.02 362.25H400.93V660H708.02L636.21 749.04H315.98V362.25Z" />
+      </svg>
+      <span>Carbon</span>
+    </a>
+    <nav class="links">
+      <a href="#new" data-i18n="nav_new">تازه‌ها</a>
+      <a href="#engines" data-i18n="nav_engines">موتورها</a>
+      <a href="#download" data-i18n="nav_download">دانلود</a>
+      <a href="https://github.com/sinamp00/Carbon" rel="noopener">GitHub</a>
+    </nav>
+    <button id="lang" class="chip mono" type="button">EN</button>
   </header>
 
-  <main id="main">
-    <!-- Hero -->
-    <section class="hero" id="top">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="pulse" aria-hidden="true"></span><span data-i18n="hero_eyebrow">نسخهٔ ۳ منتشر شد</span></p>
-          <h1 data-i18n="hero_title">اینترنت آزاد، رایگان.</h1>
-          <p class="lead" data-i18n="hero_lead">کلاینت ضدفیلتر اندروید با ۱۲ موتور و حدود ۳۵ کشور. هر موتور یک راه جداست؛ اگر یکی فیلتر شد، راه‌های دیگر باز است.</p>
-          <div class="actions">
-            <a class="btn-go" id="cta-apk" href="https://github.com/sinamp00/Carbon/releases/latest">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" /></svg>
-              <span>
-                <span class="btn-go-label" data-i18n="cta_download">دانلود برای اندروید</span>
-                <span class="btn-go-meta" id="cta-meta" dir="ltr">ARM64 · v3.0.0 · 86.7 MB</span>
-              </span>
-            </a>
-            <a class="btn-ghost" href="#download" data-i18n="cta_all">نسخه‌های دیگر</a>
-          </div>
-          <ul class="trust">
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" /></svg><span data-i18n="trust_free">رایگان، برای همیشه</span></li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" /></svg><span data-i18n="trust_account">بدون حساب کاربری</span></li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" /></svg><span data-i18n="trust_ads">بدون تبلیغ</span></li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7" /></svg><span data-i18n="trust_open">متن‌باز</span></li>
-          </ul>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="glow"></div>
-          <div class="phone tilt">
-            <picture>
-              <source srcset="assets/screenshots/v3-home.webp" type="image/webp" />
-              <img src="assets/screenshots/v3-home.png" alt="" width="540" height="1176" fetchpriority="high" />
-            </picture>
-          </div>
-          <div class="float f1"><b class="dot" style="--c: var(--l-blue)"></b><span data-i18n="float_countries">۳۵ کشور</span></div>
-          <div class="float f2"><b class="dot" style="--c: var(--l-yellow)"></b><span data-i18n="float_engines">۱۲ موتور</span></div>
-          <div class="float f3"><b class="dot" style="--c: var(--l-green)"></b><span data-i18n="float_share">اشتراک با کامپیوتر</span></div>
-        </div>
+  <main id="top">
+    <section class="hero">
+      <div class="matrix" aria-hidden="true"></div>
+      <div class="board" aria-label="Carbon 4">
+        <span>C</span><span>A</span><span>R</span><span>B</span><span>O</span><span>N</span><span class="four">4</span>
       </div>
-      <div class="wrap">
-        <dl class="stats">
-          <div><dt data-i18n="stat_version">آخرین نسخه</dt><dd id="stat-version" dir="ltr">3.0.0</dd></div>
-          <div><dt data-i18n="stat_downloads">دانلود</dt><dd id="stat-downloads" dir="ltr">—</dd></div>
-          <div><dt data-i18n="stat_engines">موتور</dt><dd id="stat-engines" dir="ltr">12</dd></div>
-          <div><dt data-i18n="stat_license">مجوز</dt><dd dir="ltr">AGPL-3.0</dd></div>
-        </dl>
-      </div>
-    </section>
-
-    <!-- How it works -->
-    <section class="section" id="how">
-      <div class="wrap">
-        <header class="head">
-          <p class="kicker" data-i18n="how_kicker">چطور کار می‌کند</p>
-          <h2 data-i18n="how_title">یک راه بسته است؟ از راه دیگر برو.</h2>
-          <p class="sub" data-i18n="how_sub">فیلترینگ معمولاً یک روش را می‌بندد، نه همه را. کربن ۱۲ روش مختلف را در یک برنامه جمع کرده تا همیشه راهی باز بماند.</p>
-        </header>
-        <figure class="map-card">
-          <div class="map-box" id="map"></div>
-          <figcaption id="map-caption" data-i18n="map_caption">نقشهٔ نمادین: راه مستقیم فیلتر است؛ موتورهای کربن از خط‌های دیگر می‌رسند.</figcaption>
-        </figure>
-        <ol class="steps">
-          <li><b>۱</b><div><h3 data-i18n="step1_t">نصب کنید</h3><p data-i18n="step1_d">بدون ثبت‌نام، ایمیل یا شماره تلفن.</p></div></li>
-          <li><b>۲</b><div><h3 data-i18n="step2_t">یک موتور انتخاب کنید</h3><p data-i18n="step2_d">اگر مطمئن نیستید، «مسک توربو» را بزنید؛ همه‌کاره است.</p></div></li>
-          <li><b>۳</b><div><h3 data-i18n="step3_t">وصل شوید</h3><p data-i18n="step3_d">اگر وصل نشد، موتور بعدی را امتحان کنید؛ هر کدام راه دیگری است.</p></div></li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- Engines -->
-    <section class="section alt" id="engines">
-      <div class="wrap">
-        <header class="head">
-          <p class="kicker" data-i18n="engines_kicker">موتورها</p>
-          <h2 data-i18n="engines_title">۱۲ موتور، ۱۲ راه</h2>
-          <p class="sub" data-i18n="engines_sub">بگویید چه می‌خواهید تا موتور مناسب را نشانتان بدهیم.</p>
-        </header>
-        <div class="picker" role="tablist" id="picker" aria-label="Use case"></div>
-        <p class="pick-note" id="pick-note" aria-live="polite"></p>
-        <ol class="engines" id="engine-list"></ol>
-        <p class="legend">
-          <span><i class="badge full" data-i18n="badge_full">IP عوض می‌شود</i><span data-i18n="legend_full">با همهٔ سایت‌ها و اپ‌ها کار می‌کند، حتی آن‌هایی که IP ایران را بسته‌اند.</span></span>
-          <span><i class="badge light" data-i18n="badge_light">IP ثابت</i><span data-i18n="legend_light">برای سایت‌های فیلترشده خوب است، اما اپ‌هایی که IP ایران را مسدود کرده‌اند با آن باز نمی‌شوند.</span></span>
-        </p>
-        <p class="sub small" data-i18n="links_note">لینک‌های اشتراک VLESS، Reality، Hysteria2، TUIC، Trojan، VMess، Shadowsocks و WireGuard هم وارد می‌شوند.</p>
-      </div>
-    </section>
-
-    <!-- What's new -->
-    <section class="section" id="new">
-      <div class="wrap">
-        <header class="head">
-          <p class="kicker" data-i18n="new_kicker">کربن ۳</p>
-          <h2 data-i18n="new_title">چه چیزهایی تازه است</h2>
-        </header>
-        <div class="bento">
-          <article class="tile tile-lead">
-            <div>
-              <h3 data-i18n="f1_t">اشتراک VPN</h3>
-              <p data-i18n="f1_d">اینترنت VPN گوشی را با کامپیوتر، گوشی دیگر یا تلویزیون به اشتراک بگذارید؛ از راه هات‌اسپات، کابل USB یا بلوتوث.</p>
-              <a class="more" href="#share" data-i18n="f1_more">ببینید چطور</a>
-            </div>
-            <div class="phone small">
-              <picture>
-                <source srcset="assets/screenshots/v3-share.webp" type="image/webp" />
-                <img src="assets/screenshots/v3-share.png" alt="Share VPN screen" width="540" height="1176" loading="lazy" />
-              </picture>
-            </div>
-          </article>
-          <article class="tile" style="--c: var(--l-blue)"><span class="chip"></span><h3 data-i18n="f2_t">Carbon Share برای ویندوز</h3><p data-i18n="f2_d">مثل PdaNet: کابل را بزنید، یک برنامه را اجرا کنید و همهٔ اینترنت کامپیوتر از کربن رد می‌شود. بدون روت.</p></article>
-          <article class="tile" style="--c: var(--l-green)"><span class="chip"></span><h3 data-i18n="f3_t">سایت‌های ایرانی، نیم‌بها</h3><p data-i18n="f3_d">سایت‌ها و اپ‌های ایرانی بیرون از VPN باز می‌شوند: نیم‌بها حساب می‌شوند، سریع‌ترند و اپ‌های بانکی هم کار می‌کنند.</p></article>
-          <article class="tile" style="--c: var(--l-yellow)"><span class="chip"></span><h3 data-i18n="f4_t">سنجاق کردن سرورها</h3><p data-i18n="f4_d">سرورهای محبوبتان را بالای فهرست نگه دارید؛ در هر سه نمای فهرست.</p></article>
-          <article class="tile" style="--c: var(--l-purple)"><span class="chip"></span><h3 data-i18n="f5_t">سرورلس نسخهٔ ۶۸</h3><p data-i18n="f5_d">پروفایل Serverless-for-Iran روی هستهٔ Xray نسخهٔ patterniha؛ سریع‌تر و پایدارتر.</p></article>
-          <article class="tile" style="--c: var(--l-red)"><span class="chip"></span><h3 data-i18n="f6_t">رادیانس کشوری و جایگزینی خودکار</h3><p data-i18n="f6_d">رادیانس با سرورهای آلمان، هلند، سوئد و ایتالیا. اگر UDP بسته باشد، مسک کوییک و وایرگارد خودکار روی TCP می‌روند.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Screenshots -->
-    <section class="section alt shots" aria-labelledby="shots-title">
-      <div class="wrap">
-        <header class="head">
-          <p class="kicker" data-i18n="shots_kicker">نمای برنامه</p>
-          <h2 id="shots-title" data-i18n="shots_title">ساده در ظاهر، کامل در عمل</h2>
-        </header>
-      </div>
-      <div class="rail" tabindex="0" aria-label="Screenshots">
-        <figure><div class="phone"><picture><source srcset="assets/screenshots/v3-home.webp" type="image/webp" /><img src="assets/screenshots/v3-home.png" alt="Home" width="540" height="1176" loading="lazy" /></picture></div><figcaption data-i18n="s1">صفحهٔ اصلی</figcaption></figure>
-        <figure><div class="phone"><picture><source srcset="assets/screenshots/v3-servers.webp" type="image/webp" /><img src="assets/screenshots/v3-servers.png" alt="Servers" width="540" height="1176" loading="lazy" /></picture></div><figcaption data-i18n="s2">سرورها و سنجاق</figcaption></figure>
-        <figure><div class="phone"><picture><source srcset="assets/screenshots/v3-share.webp" type="image/webp" /><img src="assets/screenshots/v3-share.png" alt="Share VPN" width="540" height="1176" loading="lazy" /></picture></div><figcaption data-i18n="s3">اشتراک VPN</figcaption></figure>
-        <figure><div class="phone"><picture><source srcset="assets/screenshots/v3-settings.webp" type="image/webp" /><img src="assets/screenshots/v3-settings.png" alt="Settings" width="540" height="1176" loading="lazy" /></picture></div><figcaption data-i18n="s4">تنظیمات</figcaption></figure>
-      </div>
-    </section>
-
-    <!-- Share -->
-    <section class="section" id="share">
-      <div class="wrap">
-        <header class="head">
-          <p class="kicker" data-i18n="share_kicker">اشتراک VPN</p>
-          <h2 data-i18n="share_title">یک گوشی، همهٔ دستگاه‌ها</h2>
-          <p class="sub" data-i18n="share_sub">در کربن به «تنظیمات ← اشتراک VPN» بروید، کلید را روشن کنید و VPN را وصل کنید. بعد یکی از این سه راه:</p>
-        </header>
-        <div class="ways">
-          <article class="way" style="--c: var(--l-blue)">
-            <h3 data-i18n="m1_t">کامپیوتر ویندوز با کابل</h3>
-            <ol>
-              <li data-i18n="m1_1">در تنظیمات اندروید، «اشتراک‌گذاری اینترنت با USB» را روشن کنید.</li>
-              <li data-i18n="m1_2">Carbon Share را دانلود و از حالت فشرده خارج کنید.</li>
-              <li data-i18n="m1_3">روی CarbonShare.cmd دو بار کلیک کنید و Yes را بزنید.</li>
-            </ol>
-            <a class="btn-line" id="share-zip" href="https://github.com/sinamp00/Carbon/releases/latest" data-i18n="m1_btn">دانلود Carbon Share</a>
-          </article>
-          <article class="way" style="--c: var(--l-green)">
-            <h3 data-i18n="m2_t">دستگاه‌های روی هات‌اسپات</h3>
-            <ol>
-              <li data-i18n="m2_1">هات‌اسپات گوشی را روشن کنید و دستگاه دیگر را به آن وصل کنید.</li>
-              <li data-i18n="m2_2">در تنظیمات همان وای‌فای روی دستگاه دیگر، پروکسی را «دستی» کنید.</li>
-              <li data-i18n="m2_3">آدرس و پورتی را که کربن نشان می‌دهد وارد کنید (در تلگرام: SOCKS5).</li>
-            </ol>
-          </article>
-          <article class="way" style="--c: var(--l-red)">
-            <h3 data-i18n="m3_t">گوشی روت‌شده</h3>
-            <ol>
-              <li data-i18n="m3_1">در KernelSU یا Magisk به کربن دسترسی روت بدهید.</li>
-              <li data-i18n="m3_2">هات‌اسپات، کابل یا بلوتوث را روشن کنید.</li>
-              <li data-i18n="m3_3">دستگاه‌های وصل‌شده بدون هیچ تنظیمی از VPN رد می‌شوند.</li>
-            </ol>
-          </article>
-        </div>
-        <p class="sub small warn" data-i18n="share_warn">تا وقتی اشتراک روشن است، هر دستگاهی روی همان شبکه می‌تواند از VPN شما استفاده کند؛ وقتی لازم ندارید خاموشش کنید.</p>
-      </div>
-    </section>
-
-    <!-- FAQ -->
-    <section class="section alt" id="faq">
-      <div class="wrap">
-        <header class="head">
-          <p class="kicker" data-i18n="faq_kicker">سؤال‌ها</p>
-          <h2 data-i18n="faq_title">پرسش‌های پرتکرار</h2>
-        </header>
-        <div class="faq">
-          <details><summary data-i18n="q1">کربن واقعاً رایگان است؟</summary><p data-i18n="a1">بله. نه حساب کاربری دارد، نه تبلیغ، نه اشتراک. کد کامل برنامه هم با مجوز AGPL-3.0 در گیت‌هاب است و هر کسی می‌تواند آن را بخواند و بسازد.</p></details>
-          <details><summary data-i18n="q2">کدام فایل را دانلود کنم؟</summary><p data-i18n="a2">تقریباً همهٔ گوشی‌های امروزی ARM64 می‌خواهند. اگر نصب نشد، Universal را بگیرید که روی همه کار می‌کند. ARMv7 برای گوشی‌ها و تی‌وی‌باکس‌های قدیمی ۳۲ بیتی است.</p></details>
-          <details><summary data-i18n="q3">روی نسخهٔ قبلی نصب می‌شود؟</summary><p data-i18n="a3">بله. نسخهٔ ۳ روی نسخهٔ ۲ نصب می‌شود و تنظیمات و سرورهایتان می‌ماند. کربن خودش هم نسخهٔ جدید را خبر می‌دهد.</p></details>
-          <details><summary data-i18n="q4">وصل نمی‌شود؛ چه کنم؟</summary><p data-i18n="a4">موتور دیگری را امتحان کنید. هر موتور از راه دیگری می‌رود و روی هر اپراتور یکی بهتر کار می‌کند. روی اینترنت همراه سخت‌گیر «مسک پایتون» یا «تونل دولایه»، و روی وای‌فای خانه «مسک کوییک» را امتحان کنید.</p></details>
-          <details><summary data-i18n="q5">چرا بعضی اپ‌ها با سرورلس یا دی‌ان‌اس هوشمند باز نمی‌شوند؟</summary><p data-i18n="a5">این موتورها IP شما را عوض نمی‌کنند. برای سایت‌های فیلترشده خوب و سریع‌اند، اما اپ‌هایی که IP ایران را مسدود کرده‌اند با آن‌ها باز نمی‌شوند. برای این اپ‌ها یکی از موتورهایی را بزنید که IP را عوض می‌کنند.</p></details>
-          <details><summary data-i18n="q6">می‌توانم سرور خودم را اضافه کنم؟</summary><p data-i18n="a6">بله. لینک‌ها و اشتراک‌های VLESS، Reality، Hysteria2، TUIC، Trojan، VMess، Shadowsocks و WireGuard را وارد کنید؛ کربن آن‌ها را کنار موتورهای خودش نشان می‌دهد.</p></details>
-          <details><summary data-i18n="q7">مشکل یا پیشنهاد دارم؛ کجا بگویم؟</summary><p data-i18n="a7">خبرها و پشتیبانی در کانال تلگرام @Carbon_git است. باگ‌ها را می‌توانید در بخش Issues گیت‌هاب هم ثبت کنید.</p></details>
-        </div>
-      </div>
-    </section>
-
-    <!-- Download -->
-    <section class="section" id="download">
-      <div class="wrap">
-        <header class="head">
-          <p class="kicker" data-i18n="dl_kicker">دانلود</p>
-          <h2 data-i18n="dl_title">کربن را بگیرید</h2>
-          <p class="sub" data-i18n="dl_sub">اگر مطمئن نیستید، ARM64 را بگیرید. هش SHA-256 هر فایل در صفحهٔ انتشار آمده است.</p>
-        </header>
-        <ul class="tickets" id="downloads">
-          <li><a class="ticket main" data-asset="arm64" href="https://github.com/sinamp00/Carbon/releases/latest"><span class="t-tag" data-i18n="dl_rec">پیشنهادی</span><b dir="ltr">ARM64</b><span data-i18n="dl_arm64">تقریباً همهٔ گوشی‌ها، اندروید ۸ به بالا</span><small dir="ltr">86.7 MB</small></a></li>
-          <li><a class="ticket" data-asset="universal" href="https://github.com/sinamp00/Carbon/releases/latest"><b dir="ltr">Universal</b><span data-i18n="dl_universal">همهٔ معماری‌ها؛ حجم بیشتر</span><small dir="ltr">192.8 MB</small></a></li>
-          <li><a class="ticket" data-asset="armv7" href="https://github.com/sinamp00/Carbon/releases/latest"><b dir="ltr">ARMv7</b><span data-i18n="dl_armv7">گوشی‌ها و تی‌وی‌باکس‌های قدیمی ۳۲ بیتی</span><small dir="ltr">59.7 MB</small></a></li>
-          <li><a class="ticket" data-asset="x86" href="https://github.com/sinamp00/Carbon/releases/latest"><b dir="ltr">x86_64</b><span data-i18n="dl_x86">شبیه‌ساز و کروم‌بوک</span><small dir="ltr">65.2 MB</small></a></li>
-          <li><a class="ticket" data-asset="share" href="https://github.com/sinamp00/Carbon/releases/latest"><b dir="ltr">Windows</b><span data-i18n="dl_share">Carbon Share برای اشتراک با کابل</span><small dir="ltr">27 MB</small></a></li>
-        </ul>
-        <p class="note" id="release-note"></p>
-        <a class="tg" href="https://t.me/Carbon_git">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.2 2.9 11.4c-1 .4-1 1.6.1 1.9l4.6 1.5 1.8 5.6c.3.8 1.3 1 1.9.4l2.6-2.5 4.9 3.6c.7.5 1.7.1 1.9-.7l3-14.6c.2-1-.8-1.8-1.7-1.4ZM9.6 14.3l8.2-7.4-9.9 6.1" /></svg>
-          <span><b data-i18n="tg_t">کانال تلگرام کربن</b><small data-i18n="tg_d">خبر نسخه‌های جدید، راهنما و پشتیبانی</small></span>
+      <h1 data-i18n="hero_title">کلاینت رایگان ضدفیلتر اندروید</h1>
+      <p class="lead" data-i18n="hero_lead">طراحی تازهٔ نوآر، موتورهای اختصاصی کربن، سرورهای موزیلا و پینگ واقعی. بدون حساب، بدون تبلیغ، متن‌باز.</p>
+      <div class="cta">
+        <a id="cta-apk" class="btn primary" href="https://github.com/sinamp00/Carbon/releases/latest">
+          <span data-i18n="cta_download">دانلود کربن ۴</span>
         </a>
+        <a class="btn" href="https://t.me/Carbon_git" rel="noopener" data-i18n="cta_telegram">کانال تلگرام</a>
       </div>
+      <p id="cta-meta" class="meta mono">ARM64 · v4.0.0</p>
+      <dl class="stats">
+        <div><dt class="mono" data-i18n="stat_version">نسخه</dt><dd id="stat-version" dir="ltr">4.0.0</dd></div>
+        <div><dt class="mono" data-i18n="stat_downloads">دانلود</dt><dd id="stat-downloads" dir="ltr">150+</dd></div>
+        <div><dt class="mono" data-i18n="stat_stars">ستاره</dt><dd id="stat-stars" dir="ltr">5</dd></div>
+        <div><dt class="mono" data-i18n="stat_license">مجوز</dt><dd dir="ltr">AGPL-3.0</dd></div>
+      </dl>
+    </section>
+
+    <section class="shots" aria-label="Screenshots">
+      <figure><img src="assets/screenshots/v4-home.webp" alt="Home" loading="lazy" /><figcaption class="mono" data-i18n="shot_home">خانه</figcaption></figure>
+      <figure><img src="assets/screenshots/v4-servers.webp" alt="Servers" loading="lazy" /><figcaption class="mono" data-i18n="shot_servers">سرورها</figcaption></figure>
+      <figure><img src="assets/screenshots/v4-map.webp" alt="Map" loading="lazy" /><figcaption class="mono" data-i18n="shot_map">نقشه</figcaption></figure>
+      <figure><img src="assets/screenshots/v4-settings.webp" alt="Settings" loading="lazy" /><figcaption class="mono" data-i18n="shot_settings">تنظیمات</figcaption></figure>
+    </section>
+
+    <section id="new" class="block">
+      <h2 class="label mono" data-i18n="new_title">تازه‌های کربن ۴</h2>
+      <div class="grid" id="news"></div>
+    </section>
+
+    <section id="engines" class="block">
+      <h2 class="label mono" data-i18n="engines_title">موتورها</h2>
+      <p class="sub" data-i18n="engines_sub">هر موتور راه دیگری برای عبور از فیلتر است. «آی‌پی خارج» یعنی سایت‌ها شما را در کشور دیگری می‌بینند؛ «آی‌پی ثابت» یعنی فقط فیلتر دور زده می‌شود.</p>
+      <ul class="engines" id="engine-list"></ul>
+    </section>
+
+    <section id="share" class="block">
+      <h2 class="label mono" data-i18n="share_title">اشتراک VPN</h2>
+      <p class="sub" data-i18n="share_body">دستگاه‌های وصل به هات‌اسپات یا کابل USB از همین VPN استفاده می‌کنند. با روت بدون هیچ تنظیمی؛ بدون روت با پراکسی روی پورت 8899.</p>
+    </section>
+
+    <section id="download" class="block">
+      <h2 class="label mono" data-i18n="download_title">دانلود</h2>
+      <p class="sub" data-i18n="download_sub">کربن ۴ روی کربن ۳ نصب می‌شود؛ لازم نیست اول آن را پاک کنید.</p>
+      <div class="tickets">
+        <a class="ticket" data-asset="arm64" href="https://github.com/sinamp00/Carbon/releases/latest"><b>ARM64-v8a</b><span data-i18n="t_arm64">بیشتر گوشی‌های امروزی</span><small class="mono">—</small></a>
+        <a class="ticket" data-asset="universal" href="https://github.com/sinamp00/Carbon/releases/latest"><b>Universal</b><span data-i18n="t_universal">همهٔ معماری‌ها در یک فایل</span><small class="mono">—</small></a>
+        <a class="ticket" data-asset="v7" href="https://github.com/sinamp00/Carbon/releases/latest"><b>ARMv7</b><span data-i18n="t_v7">گوشی‌ها و تی‌وی‌باکس‌های قدیمی</span><small class="mono">—</small></a>
+        <a class="ticket" data-asset="x64" href="https://github.com/sinamp00/Carbon/releases/latest"><b>x86_64</b><span data-i18n="t_x64">شبیه‌سازها و کروم‌بوک</span><small class="mono">—</small></a>
+      </div>
+      <p id="release-note" class="meta mono"></p>
     </section>
   </main>
 
   <footer class="foot">
-    <div class="wrap foot-in">
-      <div class="foot-brand">
-        <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
-          <rect width="64" height="64" rx="15" />
-          <path transform="translate(-8.96 -8.96) scale(0.08)" d="M400.93 274.96H636.21L708.02 362.25H400.93V660H708.02L636.21 749.04H315.98V362.25Z" />
-        </svg>
-        <p data-i18n="foot">کربن رایگان و متن‌باز است؛ بدون حساب، بدون تبلیغ.</p>
-      </div>
-      <ul class="foot-links">
-        <li><a href="https://t.me/Carbon_git" dir="ltr">Telegram @Carbon_git</a></li>
-        <li><a href="https://github.com/sinamp00/Carbon" data-i18n="foot_source">کد منبع در گیت‌هاب</a></li>
-        <li><a href="https://github.com/sinamp00/Carbon/releases" data-i18n="foot_releases">همهٔ نسخه‌ها</a></li>
-        <li><a href="https://github.com/sinamp00/Carbon/blob/main/LICENSE" dir="ltr">AGPL-3.0</a></li>
-        <li><a href="https://github.com/sinamp00/Carbon/blob/main/THIRD_PARTY_NOTICES.md" data-i18n="foot_credits">قدردانی و مجوزها</a></li>
-      </ul>
-    </div>
+    <p data-i18n="foot_free">کربن رایگان است و همیشه رایگان می‌ماند. اگر به کارتان آمد، در گیت‌هاب به آن ستاره بدهید.</p>
+    <p class="mono"><a href="https://github.com/sinamp00/Carbon">github.com/sinamp00/Carbon</a> · <a href="https://t.me/Carbon_git">t.me/Carbon_git</a> · AGPL-3.0</p>
   </footer>
-
   <script src="app.js"></script>
 </body>
 </html>

@@ -1,12 +1,12 @@
 {
   "active": true,
-  "id": "2026-12-10-carbon-3",
+  "id": "2026-12-16-carbon-4",
   "level": "info",
-  "title_fa": "کربن ۳ منتشر شد",
-  "message_fa": "اشتراک VPN با هات‌اسپات و کابل، Carbon Share برای کامپیوتر، سایت‌های ایرانی نیم‌بها، سنجاق سرورها و سرورلس جدید. از دکمهٔ زیر به‌روزرسانی کنید.",
-  "title_en": "Carbon 3 is out",
-  "message_en": "VPN sharing over hotspot and USB, Carbon Share for PC, half-price Iranian sites, pinned servers and the new Serverless. Update with the button below.",
-  "action_label_fa": "دانلود کربن ۳",
-  "action_label_en": "Get Carbon 3",
-  "action_url": "https://github.com/sinamp00/Carbon/releases/tag/v3.0.0"
+  "title_fa": "کربن ۴ منتشر شد",
+  "message_fa": "طراحی کاملاً تازهٔ «نوآر»، سرورهای موزیلا، اتصال اتوماتیک به سریع‌ترین سرور، پینگ واقعی و اشتراک VPN. روی همین نسخه نصب می‌شود؛ بعد از نصب، طراحی نوآر را در صفحهٔ «ظاهر» انتخاب کنید.",
+  "title_en": "Carbon 4 is out",
+  "message_en": "The all-new Noir design, Mozilla servers, Automatic (connects to the fastest server), real ping and VPN sharing. It installs over this version; pick the Noir design on the Appearance step.",
+  "action_label_fa": "دانلود کربن ۴",
+  "action_label_en": "Get Carbon 4",
+  "action_url": "https://github.com/sinamp00/Carbon/releases/tag/v4.0.0"
 }
