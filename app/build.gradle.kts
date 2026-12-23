@@ -1,222 +1,211 @@
-import com.android.build.api.variant.FilterConfiguration
+import java.io.FileInputStream
 import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import com.android.build.api.variant.FilterConfiguration
 
 plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.plugin.compose")
-    id("com.google.devtools.ksp")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
-// Release signing: keystore.properties lives next to settings.gradle.kts and is gitignored.
-val keystorePropsFile = rootProject.file("keystore.properties")
-val keystoreProps = Properties().apply {
-    if (keystorePropsFile.exists()) keystorePropsFile.inputStream().use { load(it) }
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        FileInputStream(keystorePropertiesFile).use { load(it) }
+    }
 }
-val hasReleaseKeystore = keystoreProps.getProperty("storeFile") != null
-
-// The sing-box extended core (libsingbox.so) and libhev-socks5-tunnel.so are committed under
-// src/main/jniLibs for these ABIs only. Shipping any other ABI produces an APK that installs
-// but can never start a tunnel, so the split and the packaged ABIs are pinned to this list.
-val supportedAbis = listOf("armeabi-v7a", "arm64-v8a", "x86_64")
-val baseVersionCode = 300
-val lumenVersionName = "3.0.0"
-// AGP does not derive per-output version codes; without an offset every split APK would share one.
-val abiVersionCodeOffsets = mapOf(
-    "armeabi-v7a" to 1,
-    "x86" to 2,
-    "arm64-v8a" to 3,
-    "x86_64" to 4
-)
+val hasReleaseKeystore = keystorePropertiesFile.exists()
 
 android {
-    namespace = "net.kramb.lumen"
-    compileSdk = 37
+    namespace = "com.carbonvpn.app"
 
-    defaultConfig {
-        applicationId = "com.carbonvpn.app"
-        minSdk = 26
-        targetSdk = 34
-        versionCode = baseVersionCode
-        versionName = lumenVersionName
-        // Keep release artifacts product-named instead of AGP's generic
-        // app-<variant>.apk names.
-
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        vectorDrawables {
-            useSupportLibrary = true
-        }
-        ndk {
-            abiFilters += supportedAbis
-        }
+    compileSdk {
+        version = release(37)
     }
 
-    splits {
-        abi {
-            isEnable = true
-            reset()
-            include(*supportedAbis.toTypedArray())
-            isUniversalApk = true
-        }
+    defaultConfig {
+        // Side by side with the current Carbon while the rebuild is tested; becomes
+        // com.carbonvpn.app when it replaces it.
+        applicationId = "com.carbonvpn.app" // Carbon 3's package: v4 installs over it (same key)
+        minSdk = 24
+        targetSdk = 36
+        versionCode = (project.property("carbon.versionCode") as String).toInt()
+        // Test builds beside the installed Carbon: ./gradlew assembleRelease -Pcarbon.appIdSuffix=.next
+        (project.findProperty("carbon.appIdSuffix") as String?)?.let { applicationIdSuffix = it }
+        versionName = project.property("carbon.versionName") as String
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        vectorDrawables { useSupportLibrary = true }
     }
 
     signingConfigs {
-        getByName("debug") {
-            enableV1Signing = true
-            enableV2Signing = true
-        }
-        create("release") {
-            if (hasReleaseKeystore) {
-                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
-                storePassword = keystoreProps.getProperty("storePassword")
-                keyAlias = keystoreProps.getProperty("keyAlias")
-                keyPassword = keystoreProps.getProperty("keyPassword")
-            } else {
-                val debugKeystore = File(System.getProperty("user.home"), ".android/debug.keystore")
-                if (debugKeystore.exists()) {
-                    storeFile = debugKeystore
-                    storePassword = "android"
-                    keyAlias = "androiddebugkey"
-                    keyPassword = "android"
-                }
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
             }
-            enableV1Signing = true
-            enableV2Signing = true
         }
     }
 
     buildTypes {
         debug {
+            isDebuggable = true
             applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
-            resValue("string", "app_name", "Carbon")
         }
         release {
-            signingConfig = if (hasReleaseKeystore) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
+            // Carbon has always been signed with this PC's debug key; keep it so updates install.
+            signingConfig = if (hasReleaseKeystore) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
     }
-    androidResources {
-        localeFilters += listOf("en", "fa", "ru", "zh")
-    }
+
     buildFeatures {
         compose = true
         buildConfig = true
-        resValues = true
     }
+
+    sourceSets.getByName("main").assets.directories.add(
+        rootProject.file("shared/build/composeResForAndroid").path,
+    )
+    sourceSets.getByName("main").assets.directories.add(file("geo").path)
+
+    val buildingBundle = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
+    splits {
+        abi {
+            isEnable = !buildingBundle
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = true // Carbon 3 shipped a universal APK too
+        }
+    }
+
+    // Carbon: Tor and its bridges were ZedSecure's and are not used; the engine reads the geo
+    // files from the app's assets, so their second copy as libxraygeo*.so is left out too.
+    androidResources { ignoreAssetsPatterns += listOf("tor") }
+
     packaging {
+        jniLibs {
+            excludes += listOf("**/libtor.so", "**/libobfs4proxy.so", "**/libsnowflake.so", "**/libconjure.so",
+                "**/libxraygeoip.so", "**/libxraygeosite.so")
+        }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
-            excludes += "/META-INF/versions/**/OSGI-INF/MANIFEST.MF"
-            pickFirsts += "/META-INF/LICENSE.md"
         }
         jniLibs {
             useLegacyPackaging = true
-            // Xray's geo data files ship as .so only to land on disk; they are not ELF.
-            keepDebugSymbols += listOf("**/libxraygeosite.so", "**/libxraygeoip.so")
+            keepDebugSymbols += "**/*.so"
         }
     }
 }
 
-// Portable JDK pin: works off JAVA_HOME or any detected/provisioned JDK 17, so no build
-// script has to name a machine-specific JDK path.
 kotlin {
-    jvmToolchain(17)
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_17
+    }
 }
 
+// Carbon's per-ABI codes (base * 10 + ABI), so a build installs over Carbon 3.x (3000 + ABI).
+val abiVersionCodeOffsets = mapOf("armeabi-v7a" to 1, "x86" to 2, "arm64-v8a" to 3, "x86_64" to 4)
 androidComponents {
     onVariants { variant ->
+        val base = (project.property("carbon.versionCode") as String).toInt()
         variant.outputs.forEach { output ->
-            val abi = output.filters.firstOrNull {
-                it.filterType == FilterConfiguration.FilterType.ABI
-            }?.identifier
-            output.versionCode.set(baseVersionCode * 10 + (abiVersionCodeOffsets[abi] ?: 0))
+            val abi = output.filters.firstOrNull { it.filterType == FilterConfiguration.FilterType.ABI }?.identifier
+            output.versionCode.set(base * 10 + (abiVersionCodeOffsets[abi] ?: 0))
         }
     }
 }
 
-composeCompiler {
-    if (providers.gradleProperty("lumen.composeReports").orNull == "true") {
-        reportsDestination.set(layout.buildDirectory.dir("compose_reports"))
-        metricsDestination.set(layout.buildDirectory.dir("compose_metrics"))
+configurations.configureEach {
+    resolutionStrategy {
+        force(
+            "org.jetbrains.kotlin:kotlin-stdlib:${libs.versions.kotlin.get()}",
+            "org.jetbrains.kotlin:kotlin-stdlib-jdk7:${libs.versions.kotlin.get()}",
+            "org.jetbrains.kotlin:kotlin-stdlib-jdk8:${libs.versions.kotlin.get()}",
+        )
     }
+}
+
+tasks.matching {
+    it.name.matches(Regex("merge.*Assets")) || it.name.contains("lint", ignoreCase = true)
+}.configureEach {
+    dependsOn(":shared:copyComposeResForAndroid")
 }
 
 dependencies {
-    // Project modules
-    implementation(project(":ui"))
-    implementation("io.github.kyant0:backdrop:2.0.1")
-    implementation(project(":core:config"))
-    implementation(project(":core:database"))
-    implementation(project(":core:engine"))
-    implementation(project(":core:vpn"))
-
-    // AndroidX Core & Lifecycle
-    implementation("androidx.core:core-ktx:1.13.1")
-    implementation("androidx.core:core-splashscreen:1.0.1")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.4")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.4")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.4")
-    implementation("androidx.activity:activity-compose:1.9.1")
-
-    // Jetpack Compose & Material 3
-    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-graphics")
-    implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("androidx.compose.material3:material3:1.5.0-beta01")
-    implementation("androidx.compose.material:material-icons-extended")
-    implementation("androidx.navigation:navigation-compose:2.7.7")
-
-    // Coroutines
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
-
-    // Room
-    val roomVersion = "2.8.4"
-    implementation("androidx.room:room-runtime:$roomVersion")
-    implementation("androidx.room:room-ktx:$roomVersion")
-    ksp("androidx.room:room-compiler:$roomVersion")
-
-    // DataStore
-    implementation("androidx.datastore:datastore-preferences:1.1.1")
-
-    // FoxyVPN HTTP / DoH / HTTP3 QUIC & Encrypted token storage
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    implementation(project(":shared"))
+    implementation(project(":carbon-engine"))
+    // Carbon Global (Foxy): Mozilla's control plane, encrypted token storage, HTTP/3 relay.
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.squareup.okhttp3:okhttp-dnsoverhttps:4.12.0")
-    implementation("tech.kwik:kwik:0.12.3")
     implementation("androidx.security:security-crypto:1.1.0")
+    implementation("tech.kwik:kwik:0.12.3")
 
-    // Native camera UI with a bundled offline QR detector.
-    val cameraXVersion = "1.5.3"
-    implementation("androidx.camera:camera-camera2:$cameraXVersion")
-    implementation("androidx.camera:camera-lifecycle:$cameraXVersion")
-    implementation("androidx.camera:camera-view:$cameraXVersion")
-    implementation("androidx.camera:camera-mlkit-vision:$cameraXVersion")
-    implementation("com.google.mlkit:barcode-scanning:17.3.0")
-    implementation("com.google.zxing:core:3.5.3")
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.compose.animation)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
+    implementation(libs.androidx.graphics.shapes)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.svg)
 
-    // Testing
-    testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20240303")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
-    androidTestImplementation("androidx.test.ext:junit:1.3.0")
-    androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
-    androidTestImplementation(platform("androidx.compose:compose-bom:2026.09.00"))
-    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
-    debugImplementation("androidx.compose.ui:ui-tooling")
-    debugImplementation("androidx.compose.ui:ui-test-manifest")
-}
+    implementation(libs.zxing.core)
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
 
-// Product-named release artifacts (archivesBaseName is gone in Gradle 9).
-base {
-    archivesName.set("carbon-$lumenVersionName")
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.service)
+
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.bouncycastle)
+    // Its Bouncy Castle is the same library under another name.
+    implementation(libs.libadb) { exclude(group = "org.bouncycastle") }
+    implementation(libs.conscrypt)
+
+    implementation(files("libs/zedcore.aar"))
+
+    debugImplementation(libs.androidx.compose.ui.tooling)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.rules)
 }

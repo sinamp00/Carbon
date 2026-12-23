@@ -1,0 +1,11 @@
+package com.carbonvpn.app.ui.servers
+
+object Ikev2CertBridge {
+    var pickClientCertAlias: (suspend () -> String?)? = null
+
+    var validateProposal: ((spec: String, child: Boolean) -> Boolean)? = null
+
+    var supportsAdvancedIke: (() -> Boolean)? = null
+
+    var systemEngineAvailable: (() -> Boolean)? = null
+}

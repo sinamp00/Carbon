@@ -1,29 +1,58 @@
-# Gradle / Kotlin / IDE
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+keystore.properties
+key.properties
+local.properties
+google-services.json
+play-service-account*.json
+*-service-account*.json
+secrets.properties
+.env
+.env.*
+
+/build
+build/
 .gradle/
 .kotlin/
-build/
-**/build/
-.idea/
-*.iml
-captures/
-.externalNativeBuild/
 .cxx/
+.externalNativeBuild/
+/captures
+*.apk
+*.aab
+*.apks
+*.aar
+*.so
+*.dex
+obj/
+out/
 
-# Machine-specific and secrets
-local.properties
-keystore.properties
-*.jks
-*.keystore
+/vendor/
+/reference/
 
-# Prebuilt network cores: fetch them with tools/fetch-native-libs.ps1 (or .sh)
-app/src/main/jniLibs/
-
-# OS
+*.iml
+.idea/
+.vscode/
+.kiro/
 .DS_Store
 Thumbs.db
 
-# Third-party art kept out of the public tree (fetched by tools/fetch-native-libs.*)
-ui/src/main/res/font/ios_color_emoji.ttf
-app/src/main/res/drawable-nodpi/theme_logo_*
+*.log
+*.hprof
+ref*.png
+
+/desktop/src/main/resources/bin/
+/app/libs/*.aar
+/app/libs/*-sources.jar
+/app/src/main/jniLibs/
+/app/geo/
+
 __pycache__/
-.wrangler/
+*.pyc
+
+/app/src/test/
+/app/src/androidTest/
+/desktop/src/test/
+/shared/src/*Test/

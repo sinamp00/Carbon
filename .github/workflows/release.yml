@@ -1,0 +1,56 @@
+name: release
+
+# Started by hand, on a tag: it needs the signing key among the repository's secrets.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      name: ${{ steps.v.outputs.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: The tag matches the version
+        id: v
+        run: |
+          v=$(grep '^carbon.versionName=' gradle.properties | cut -d= -f2)
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "::error::tag $GITHUB_REF_NAME does not match carbon.versionName=$v"; exit 1; }
+          echo "name=$v" >> "$GITHUB_OUTPUT"
+
+  android:
+    needs: version
+    uses: ./.github/workflows/android-release.yml
+    secrets: inherit
+
+  desktop:
+    needs: version
+    uses: ./.github/workflows/desktop-release.yml
+    secrets: inherit
+
+  publish:
+    needs: [version, android, desktop]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: android-apks, path: dist }
+      - uses: actions/download-artifact@v8
+        with: { pattern: "desktop-*", path: dist, merge-multiple: true }
+      - name: One draft with every platform
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          V='${{ needs.version.outputs.name }}'
+          ls -l dist
+          for f in "carbon-$V-arm64-v8a-release.apk" "carbon-$V-universal-release.apk" "carbon-$V-x86_64-release.apk" \
+                   "Carbon-$V-x86_64.msi" "Carbon-$V-arm64.msi" \
+                   "Carbon-$V-linux-x86_64.tar.gz" "Carbon-$V-linux-aarch64.tar.gz" \
+                   "Carbon-$V-macos-arm64.dmg" "Carbon-$V-macos-x86_64.dmg"; do
+            [ -f "dist/$f" ] || { echo "::error::$f is missing"; exit 1; }
+          done
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
+            --title "Carbon $V" --notes "" --draft

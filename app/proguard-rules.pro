@@ -1,37 +1,92 @@
-# Referenced from app/build.gradle.kts. Preserve entry points resolved by reflection.
+-dontobfuscate
 
-# Room resolves <Database>_Impl by name at runtime.
--keep class * extends androidx.room.RoomDatabase { *; }
--keep class **_Impl { *; }
--keepclassmembers class com.lumen.core.database.model.** { *; }
+-keepattributes RuntimeVisibleAnnotations,AnnotationDefault
+-if @kotlinx.serialization.Serializable class **
+-keepclassmembers class <1> {
+    static <1>$Companion Companion;
+}
+-if @kotlinx.serialization.Serializable class ** {
+    static **$* *;
+}
+-keepclassmembers class <2>$<3> {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keepclasseswithmembers class ** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
 
-# Entity/DAO signatures are read through generated code that R8 cannot follow back.
--keep class com.lumen.core.database.dao.** { *; }
+-keep class hev.htproxy.TProxyService { *; }
+-keepclasseswithmembers,includedescriptorclasses class hev.htproxy.TProxyService {
+    native <methods>;
+}
+-keep class dev.amirzr.flutter_v2ray_client.v2ray.core.HevTunCore { *; }
 
-# QR encoding uses direct references to QRCodeWriter (ZXing scanner was replaced by CameraX + MLKit).
--keep class com.google.zxing.qrcode.QRCodeWriter { *; }
+# Started by its name from a shell, outside the app.
+-keep class com.carbonvpn.core.vpn.ShareHelper { *; }
 
-# SnakeYAML reads Clash subscriptions as Map/List/scalars. Its optional desktop
-# JavaBeans introspection path references APIs absent on Android; no bean binding
-# is used. Keep the suppression limited to R8's five missing desktop classes.
--dontwarn java.beans.BeanInfo
--dontwarn java.beans.FeatureDescriptor
--dontwarn java.beans.IntrospectionException
--dontwarn java.beans.Introspector
--dontwarn java.beans.PropertyDescriptor
+-keep class dev.zeptun.Zeptun { *; }
+-keepclasseswithmembers,includedescriptorclasses class dev.zeptun.Zeptun {
+    native <methods>;
+}
+-keep class libv2ray.** { *; }
+-keep class go.** { *; }
 
-# The OpenVPN PEM/PKCS#8 decryptors use an explicit Bouncy Castle provider.
-# Provider registrations load these algorithm classes by constructed names;
-# reachability from the decryptor alone cannot preserve them or their names.
--keep class org.bouncycastle.jcajce.provider.symmetric.** { *; }
--keep class org.bouncycastle.jcajce.provider.digest.** { *; }
+-keep class org.bouncycastle.crypto.** { *; }
+-dontwarn org.bouncycastle.**
+-dontwarn javax.naming.**
 
-# FoxyVPN WebView JavascriptInterface bridge, Tink/OkHttp, and Kwik QUIC rules
--keepclassmembers class com.lumen.app.foxy.** {
+-keepclassmembers class com.carbonvpn.app.** {
+    *** Companion;
+}
+-keep @kotlinx.serialization.Serializable class com.carbonvpn.app.** { *; }
+
+-allowaccessmodification
+
+-keep class ca.psiphon.** { *; }
+-keep class psi.** { *; }
+
+-keep class zeddns.** { *; }
+
+-keep class libbox.** { *; }
+
+-keep class masterdns.** { *; }
+
+-keep class com.jcraft.jsch.** { *; }
+-dontwarn com.jcraft.jsch.**
+
+-keep class org.infradead.libopenconnect.** { *; }
+-keep class com.carbonvpn.app.core.OpenConnectController { *; }
+-keep class com.carbonvpn.app.core.OpenConnectController$* { *; }
+
+-dontwarn com.google.zxing.**
+-keep class com.google.zxing.qrcode.** { *; }
+-keep class com.google.zxing.MultiFormatReader { *; }
+-keep class com.google.zxing.PlanarYUVLuminanceSource { *; }
+-keep class com.google.zxing.RGBLuminanceSource { *; }
+-keep class com.google.zxing.common.HybridBinarizer { *; }
+
+# Carbon Global (Foxy): the WebView sign-in bridge, Tink, OkHttp and Kwik.
+-keepclassmembers class com.carbonvpn.app.foxy.** {
     @android.webkit.JavascriptInterface <methods>;
 }
+-dontwarn com.google.errorprone.annotations.**
 -dontwarn org.conscrypt.**
 -dontwarn org.bouncycastle.jsse.**
 -dontwarn org.openjsse.**
 -dontwarn java.lang.management.**
 -dontwarn javax.naming.**
+-keep class tech.kwik.core.impl.Version { *; }
+-keep class tech.kwik.core.impl.VersionHolder { *; }
+-keepclassmembers class tech.kwik.core.impl.QuicClientConnectionImpl {
+    tech.kwik.core.impl.Version *;
+}
+-keepclassmembers class tech.kwik.core.impl.QuicConnectionImpl {
+    tech.kwik.core.impl.VersionHolder quicVersion;
+}
+
+# Found by name: the pairing library looks for it, and its native half calls back.
+-keep class org.conscrypt.** { *; }
+-keep class io.github.muntashirakon.** { *; }
+-dontwarn org.conscrypt.**
+-dontwarn com.android.org.conscrypt.**
+-dontwarn org.apache.harmony.xnet.provider.jsse.**

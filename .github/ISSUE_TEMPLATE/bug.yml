@@ -1,0 +1,40 @@
+name: Something is broken · گزارش مشکل
+description: A server that does not connect, a crash, or anything that does not do what it says
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happened, and what did you expect? · چه شد و باید چه می‌شد؟"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Carbon version · نسخهٔ کربن"
+      placeholder: "4.1.0"
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: "Phone and Android version · گوشی و نسخهٔ اندروید"
+      placeholder: "Galaxy A51, Android 13"
+    validations:
+      required: true
+  - type: input
+    id: network
+    attributes:
+      label: "Operator and network · اپراتور و نوع اینترنت"
+      placeholder: "Irancell 5G · ایرانسل"
+  - type: input
+    id: server
+    attributes:
+      label: "Server you chose · سروری که انتخاب کردید"
+      placeholder: "Turbo · توربو"
+  - type: textarea
+    id: log
+    attributes:
+      label: "Log · گزارش برنامه"
+      description: "From Settings. Read it first and take out anything private. · قبل از فرستادن، چیزهای شخصی را پاک کنید."
+      render: text

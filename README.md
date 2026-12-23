@@ -1,127 +1,106 @@
-<div align="center">
-
-<a href="https://sinamp00.github.io/Carbon/">
-  <img src="docs/assets/icon-512.png" alt="Carbon" width="112" />
-</a>
-
-# Carbon 4
-
-**کلاینت رایگان و متن‌باز ضدفیلتر برای اندروید**<br/>
-**Free, open-source anti-censorship VPN for Android**
-
-<p>
-  <a href="https://github.com/sinamp00/Carbon/releases/latest"><img src="https://img.shields.io/github/v/release/sinamp00/Carbon?style=for-the-badge&logo=android&logoColor=white&label=Release&color=111111" alt="Latest release" /></a>
-  <a href="https://github.com/sinamp00/Carbon/releases"><img src="https://img.shields.io/github/downloads/sinamp00/Carbon/total?style=for-the-badge&logo=github&label=Downloads&color=111111&cacheSeconds=3600" alt="Downloads" /></a>
-  <a href="https://github.com/sinamp00/Carbon/stargazers"><img src="https://img.shields.io/github/stars/sinamp00/Carbon?style=for-the-badge&logo=github&label=Stars&color=111111&cacheSeconds=3600" alt="Stars" /></a>
-  <a href="https://t.me/Carbon_git"><img src="https://img.shields.io/badge/Telegram-@Carbon__git-111111?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram" /></a>
+<p align="center">
+  <img src="docs/assets/icon.png" width="104" alt="Carbon">
 </p>
 
-<p>
-  <a href="#-دانلود"><b>دانلود</b></a> ·
-  <a href="#-تازه‌های-کربن-۴"><b>تازه‌ها</b></a> ·
-  <a href="#-موتورها"><b>موتورها</b></a> ·
-  <a href="#-english"><b>English</b></a> ·
-  <a href="https://sinamp00.github.io/Carbon/"><b>وب‌سایت</b></a>
+<h1 align="center">Carbon</h1>
+
+<p align="center">A free VPN for networks that fight back.</p>
+
+<p align="center">
+  <a href="https://github.com/sinamp00/Carbon/releases/latest"><img src="https://img.shields.io/github/v/release/sinamp00/Carbon?style=flat-square&color=F2F2EE&labelColor=0B0B0C&label=release" alt="Latest release"></a>
+  <a href="https://github.com/sinamp00/Carbon/releases"><img src="https://img.shields.io/github/downloads/sinamp00/Carbon/total?style=flat-square&color=F2F2EE&labelColor=0B0B0C&label=downloads" alt="downloads"></a>
+  <a href="https://t.me/Carbon_git"><img src="https://img.shields.io/badge/Telegram-Carbon__git-F2F2EE?style=flat-square&labelColor=0B0B0C&logo=telegram&logoColor=white" alt="Telegram"></a>
+  <img src="https://img.shields.io/badge/Android-7%2B-F2F2EE?style=flat-square&labelColor=0B0B0C&logo=android&logoColor=white" alt="Android 7 or newer">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-F2F2EE?style=flat-square&labelColor=0B0B0C" alt="AGPL-3.0"></a>
 </p>
 
-<table>
-  <tr>
-    <td width="25%"><img src="docs/assets/screenshots/v4-home.webp" alt="Home" /></td>
-    <td width="25%"><img src="docs/assets/screenshots/v4-servers.webp" alt="Servers" /></td>
-    <td width="25%"><img src="docs/assets/screenshots/v4-map.webp" alt="Map" /></td>
-    <td width="25%"><img src="docs/assets/screenshots/v4-settings.webp" alt="Settings" /></td>
-  </tr>
-</table>
+<p align="center"><b>English</b> · <a href="README.fa.md">فارسی</a> · <a href="README.ja.md">日本語</a></p>
 
-</div>
+## What is Carbon?
 
-<div dir="rtl">
+Carbon is a free, open-source VPN for Android, made for heavily filtered networks. It comes with
+servers and several ways to reach them, so there is nothing to buy or set up: no account, no ads, no
+subscription. When one way is blocked, another one is already installed. You can also add servers of your own.
 
-> کربن کاملاً رایگان است: بدون حساب کاربری، بدون تبلیغ، بدون اشتراک. اگر به کارتان آمد، با ⭐ **Star** کمک کنید بیشتر دیده شود.
+<p align="center">
+  <img src="docs/assets/showcase.png" width="100%" alt="Carbon: home, servers, settings and support">
+</p>
 
-## 📥 دانلود
+<p align="center">
+  <img src="docs/assets/demo.webp" width="300" alt="Carbon connecting, its servers and its settings">
+</p>
 
-| نسخه | مناسب برای | دانلود |
-|:---|:---|:---:|
-| **ARM64-v8a** (پیشنهادی) | تقریباً همهٔ گوشی‌های امروزی، اندروید ۷ به بالا | [⬇ دانلود](https://github.com/sinamp00/Carbon/releases/download/v4.0.0/carbon-4.0.0-arm64-v8a-release.apk) |
-| **ARMv7** | گوشی‌ها و تی‌وی‌باکس‌های قدیمی | [⬇ دانلود](https://github.com/sinamp00/Carbon/releases/download/v4.0.0/carbon-4.0.0-armeabi-v7a-release.apk) |
-| **x86_64** | شبیه‌سازها و کروم‌بوک | [⬇ دانلود](https://github.com/sinamp00/Carbon/releases/download/v4.0.0/carbon-4.0.0-x86_64-release.apk) |
-| **Universal** | همهٔ معماری‌ها در یک فایل (حجم زیاد) | [⬇ دانلود](https://github.com/sinamp00/Carbon/releases/download/v4.0.0/carbon-4.0.0-universal-release.apk) |
+## Built-in servers
 
-**از کربن ۳ می‌آیید؟** کربن ۴ روی همان برنامه نصب می‌شود و لازم نیست اول آن را پاک کنید. بعد از نصب، در مرحلهٔ «ظاهر» طراحی تازهٔ **نوآر** را انتخاب کنید.
+| Server | How it connects | Your IP |
+|---|---|---|
+| Automatic | tests the servers and takes the fastest | changes |
+| Turbo, Python, Dual Tunnel, QUIC | Cloudflare MASQUE over HTTP/2 or HTTP/3 | changes |
+| Gool, WireGuard | WireGuard, on its own or inside MASQUE | changes |
+| Lantern | the best country, or one of ten you pick | changes |
+| Mozilla, Mozilla MASQUE | cities on Mozilla's network; needs a free Firefox account | changes |
+| Psiphon | Psiphon's own network, reached from inside Turbo; no account | changes |
+| Serverless | splits the first packet, so blocked sites open directly | stays |
+| SNI Spoof | shows the filter an allowed site's name | stays |
+| DNS | encrypted or plain DNS of your choice | stays |
 
-## ✨ تازه‌های کربن ۴
+Some Cloudflare servers come out in the country you connect from. For a foreign IP, take Psiphon, Gool,
+Lantern or Mozilla; QUIC does it too once you are signed in to Mozilla.
 
-- **طراحی نوآر:** سیاه، دقیق و سریع؛ تازه‌ترین طراحی کربن با شش رنگ. طراحی‌های لیکویید گلس و بنتو (با هفت سبک صفحهٔ اصلی کربن ۳) هم هستند.
-- **اتوماتیک:** هنگام اتصال، سرورهایی که آی‌پی را عوض می‌کنند هم‌زمان پینگ می‌شوند و سریع‌ترین وصل می‌شود.
-- **سرورهای موزیلا:** ده‌ها شهر از شبکهٔ موزیلا، با ورود امن به حساب فایرفاکس (رمز فقط به خود موزیلا می‌رسد).
-- **پینگ واقعی:** تأخیر از داخل تونل و روی اتصال باز اندازه گرفته می‌شود؛ همان چیزی که موقع استفاده حس می‌کنید.
-- **سنجاق و مرتب‌سازی:** سرورها را سنجاق کنید؛ فهرست بر اساس پینگ مرتب می‌شود و تایم‌اوت‌ها پایین می‌روند.
-- **اشتراک VPN:** دستگاه‌های وصل به هات‌اسپات یا کابل USB از همین VPN استفاده می‌کنند؛ با روت خودکار، بدون روت با پراکسی روی پورت 8899.
-- **هستهٔ به‌روز:** Xray نسخهٔ patterniha، سه نسخهٔ سرورلس با به‌روزرسانی خودکار و موتور SNI بدون روت.
+## Features
 
-## ⚙️ موتورها
+- **Your own servers:** share links, subscriptions, QR codes, Xray and sing-box JSON, `.ovpn`, WireGuard, AmneziaWG, OpenConnect and SSH
+- **Share the VPN** with other devices over hotspot or USB. No root needed, and nothing to set on them after a one-time setup on Android 12 and later
+- **AI assistant** that finds and fixes problems, with your own key from any AI service
+- **Iranian apps** can stay outside the tunnel, and routing can be set for every app
+- Speed test, real ping through the tunnel, live notification, widgets and a map of your route
+- Three designs (Noir, Glass and Bento) in English, Persian, Spanish, Russian and Chinese
 
-| موتور | روش | آی‌پی |
-|:---|:---|:---:|
-| ⚡ Turbo · 🐍 Python · 🔄 Dual Tunnel | MASQUE روی HTTP/2 و TLS | خارج |
-| 🌐 Gool · 🛡️ WireGuard · 🛰️ QUIC | WireGuard و MASQUE روی HTTP/3 (در صورت بسته بودن UDP خودکار به TCP) | خارج |
-| 💫 Lantern | بهترین کشور، یا آلمان، هلند، سوئد و ایتالیا | خارج |
-| 🦊 Mozilla | شهرهای شبکهٔ موزیلا | خارج |
-| ☁️ Serverless A / B / OOB · 🔀 SNI Split | سرورلس patterniha | ثابت |
-| 🎭 SNI Decoy | ChatGPT، Google، Speedtest یا نام دلخواه | ثابت |
-| 📡 Smart DNS | DNS هوشمند | ثابت |
+## Download
 
-«آی‌پی خارج» یعنی سایت‌ها شما را در کشور دیگری می‌بینند؛ «آی‌پی ثابت» یعنی فقط فیلتر دور زده می‌شود.
+Get the APK from [Releases](https://github.com/sinamp00/Carbon/releases/latest):
 
-## 💻 کد منبع و ساخت
+| File | For |
+|---|---|
+| `arm64-v8a` | almost every phone |
+| `armeabi-v7a` | older phones and TV boxes |
+| `x86_64` | emulators and Chromebooks |
+| `universal` | any device, larger file |
 
-کربن با مجوز **[AGPL-3.0](LICENSE)** منتشر می‌شود. کد کامل کربن ۴ به هر انتشار پیوست است (`carbon-4.0.0-source.zip`) و کد کربن ۳ در همین مخزن است. برای ساخت، JDK 17 و Android SDK لازم است؛ هسته‌های بومی با `tools/get-cores.sh android` دریافت می‌شوند و سپس `./gradlew :app:assembleRelease`.
+Carbon 4 installs over Carbon 3 and keeps your servers. The desktop app is in this repository, but there
+is no ready-made download for it yet.
 
-</div>
+## Building
 
----
+You need JDK 17 and the Android SDK.
 
-## 🇬🇧 English
+```sh
+./tools/get-cores.sh android     # the ready-made native engines
+./gradlew :app:assembleRelease   # one APK per ABI, and a universal one
+./gradlew :desktop:run           # the desktop app, from source
+```
 
-**Carbon 4** is a free, open-source anti-censorship VPN for Android. No account, no ads, no subscription.
+[`tools/cores.txt`](tools/cores.txt) lists the exact engine builds that are used.
 
-**Coming from Carbon 3?** Carbon 4 installs over it; there is no need to remove it first. After installing, pick the new **Noir** design on the Appearance step.
+## Support
 
-### What's new
+Carbon takes no money. A star on this page, a friend you send it to, or an
+[issue](https://github.com/sinamp00/Carbon/issues) about what broke is what helps. News is on [Telegram](https://t.me/Carbon_git).
 
-- **Noir design.** Black, precise and quick, with six accents. Liquid Glass and Bento (with Carbon 3's seven home styles) are still there.
-- **Automatic.** On connect, the servers that change your IP are pinged at once and the fastest is used.
-- **Mozilla servers.** Dozens of cities on Mozilla's network, with a safe Firefox account sign-in; your password only ever goes to Mozilla.
-- **Real ping.** Measured through the tunnel on an open connection: the delay you actually feel.
-- **Pins and order.** Pin servers; the list sorts by ping and timeouts sink to the bottom.
-- **Share VPN.** Devices on your hotspot or USB cable use the VPN: automatic with root, a proxy on port 8899 without.
-- **Fresh cores.** patterniha's Xray, three self-updating Serverless variants and a rootless SNI engine.
+## Contributing
 
-### Download
+Questions and ideas go to [Discussions](https://github.com/sinamp00/Carbon/discussions), bugs to
+[Issues](https://github.com/sinamp00/Carbon/issues). [CONTRIBUTING.md](CONTRIBUTING.md) has the rest, in English and Persian.
 
-Grab the APK for your device from the [latest release](https://github.com/sinamp00/Carbon/releases/latest). ARM64 fits nearly every phone today.
+## Credits
 
-### Source and license
+Carbon 4 is a modified version of [ZedSecure](https://github.com/CluvexStudio/ZedSecure) by CluvexStudio,
+which also builds most of the engines it uses. Serverless and the SNI methods are based on the work of
+[patterniha](https://github.com/patterniha). The DNS tunnel's main ideas come from
+[SlipNet](https://github.com/anonvector/SlipNet) by anonvector.
 
-Carbon is licensed under **[GNU AGPL-3.0](LICENSE)**. The full Carbon 4 source is attached to every release (`carbon-4.0.0-source.zip`); Carbon 3's source is in this repository. To build: JDK 17 and the Android SDK, `tools/get-cores.sh android` for the native cores, then `./gradlew :app:assembleRelease`. Anyone who publishes a modified version must publish its source under the same license.
+It also stands on [Xray-core](https://github.com/XTLS/Xray-core), [sing-box](https://github.com/SagerNet/sing-box), [Lantern](https://github.com/getlantern), [VayDNS](https://github.com/net2share/vaydns), [dnstt](https://www.bamsoftware.com/software/dnstt/), [MasterDnsVPN](https://github.com/masterking32/MasterDnsVPN), [AmneziaWG](https://github.com/amnezia-vpn/amneziawg-go), [OpenConnect](https://www.infradead.org/openconnect/), [hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel), [zeptun](https://github.com/Noisemux/zeptun). Their licences are in [NOTICE](NOTICE).
 
-## 🙏 Credits
+## License
 
-Carbon builds on the work of many open-source projects, among them
-[ZedSecure](https://github.com/CluvexStudio/ZedSecure) (the app this version is built on),
-[Xray-core](https://github.com/XTLS/Xray-core) and [patterniha's fork](https://github.com/patterniha/Xray-core),
-[Serverless-for-Iran](https://github.com/patterniha/Serverless-for-Iran),
-[Lantern Radiance](https://github.com/getlantern/radiance),
-[sing-box](https://github.com/SagerNet/sing-box),
-[hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel),
-[FoxyConfig](https://github.com/Vauth/FoxyConfig),
-[Iran-sing-box-rules](https://github.com/Chocolate4U/Iran-sing-box-rules) and
-[v2ray-rules-dat](https://github.com/Loyalsoldier/v2ray-rules-dat).
-The full list with licenses is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [NOTICE](NOTICE).
-
-<div align="center">
-
-**[Download Carbon 4](https://github.com/sinamp00/Carbon/releases/latest) · [Website](https://sinamp00.github.io/Carbon/) · [Telegram @Carbon_git](https://t.me/Carbon_git)**
-
-</div>
+[AGPL-3.0](LICENSE). Parts under other licences keep their own; [NOTICE](NOTICE) lists them.

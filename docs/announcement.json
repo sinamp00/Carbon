@@ -1,12 +1,12 @@
 {
   "active": true,
-  "id": "2026-12-16-carbon-4",
+  "id": "2026-12-23-carbon-4-1",
   "level": "info",
-  "title_fa": "کربن ۴ منتشر شد",
-  "message_fa": "طراحی کاملاً تازهٔ «نوآر»، سرورهای موزیلا، اتصال اتوماتیک به سریع‌ترین سرور، پینگ واقعی و اشتراک VPN. روی همین نسخه نصب می‌شود؛ بعد از نصب، طراحی نوآر را در صفحهٔ «ظاهر» انتخاب کنید.",
-  "title_en": "Carbon 4 is out",
-  "message_en": "The all-new Noir design, Mozilla servers, Automatic (connects to the fastest server), real ping and VPN sharing. It installs over this version; pick the Noir design on the Appearance step.",
-  "action_label_fa": "دانلود کربن ۴",
-  "action_label_en": "Get Carbon 4",
-  "action_url": "https://github.com/sinamp00/Carbon/releases/tag/v4.0.0"
+  "title_fa": "کربن ۴.۱ منتشر شد",
+  "message_fa": "سرورهای موزیلا خیلی سریع‌تر، اشتراک VPN با هات‌اسپات بدون روت، سایفون و شش کشور تازه در لنترن، و اتصال بهتر روی ایرانسل و همراه اول. روی همین نسخه نصب می‌شود.",
+  "title_en": "Carbon 4.1 is out",
+  "message_en": "Much faster Mozilla servers, VPN sharing over hotspot without root, Psiphon and six more Lantern countries, and better connections on Irancell and Hamrah-e Aval. It installs over this version.",
+  "action_label_fa": "دانلود کربن ۴.۱",
+  "action_label_en": "Get Carbon 4.1",
+  "action_url": "https://github.com/sinamp00/Carbon/releases/tag/v4.1.0"
 }
