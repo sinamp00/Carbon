@@ -14,7 +14,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-F2F2EE?style=flat-square&labelColor=0B0B0C" alt="AGPL-3.0"></a>
 </p>
 
-<p align="center"><b>English</b> · <a href="README.fa.md">فارسی</a> · <a href="README.ja.md">日本語</a></p>
+<p align="center"><b>English</b> · <a href="README.fa.md">فارسی</a> · <a href="README.ja.md">日本語</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh.md">中文</a> · <a href="README.es.md">Español</a></p>
 
 ## What is Carbon?
 
@@ -66,6 +66,8 @@ Get the APK from [Releases](https://github.com/sinamp00/Carbon/releases/latest):
 | `armeabi-v7a` | older phones and TV boxes |
 | `x86_64` | emulators and Chromebooks |
 | `universal` | any device, larger file |
+
+Checksums for each release are published in `SHA256SUMS.txt` alongside the APKs. For automatic updates with **Obtainium**, add `https://github.com/sinamp00/Carbon` (or import [`docs/obtainium.json`](docs/obtainium.json)).
 
 Carbon 4 installs over Carbon 3 and keeps your servers. The desktop app is in this repository, but there
 is no ready-made download for it yet.

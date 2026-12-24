@@ -14,7 +14,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-F2F2EE?style=flat-square&labelColor=0B0B0C" alt="AGPL-3.0"></a>
 </p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.fa.md">فارسی</a> · <b>日本語</b></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.fa.md">فارسی</a> · <b>日本語</b> · <a href="README.ru.md">Русский</a> · <a href="README.zh.md">中文</a> · <a href="README.es.md">Español</a></p>
 
 ## Carbon とは？
 
@@ -63,6 +63,8 @@ APK は [Releases](https://github.com/sinamp00/Carbon/releases/latest) から入
 | `armeabi-v7a` | 古い機種と TV ボックス |
 | `x86_64` | エミュレーターと Chromebook |
 | `universal` | すべてのデバイス（サイズ大） |
+
+各リリースのチェックサムは APK と並んで `SHA256SUMS.txt` に公開されています。**Obtainium** で自動更新するには `https://github.com/sinamp00/Carbon` を追加するか、[`docs/obtainium.json`](docs/obtainium.json) をインポートしてください。
 
 Carbon 4 は Carbon 3 に上書きインストールでき、サーバーは引き継がれます。デスクトップ版のソースはこのリポジトリにありますが、配布用ファイルはまだありません。
 

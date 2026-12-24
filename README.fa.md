@@ -16,7 +16,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-F2F2EE?style=flat-square&labelColor=0B0B0C" alt="مجوز AGPL-3.0"></a>
 </p>
 
-<p align="center"><a href="README.md">English</a> · <b>فارسی</b> · <a href="README.ja.md">日本語</a></p>
+<p align="center"><a href="README.md">English</a> · <b>فارسی</b> · <a href="README.ja.md">日本語</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh.md">中文</a> · <a href="README.es.md">Español</a></p>
 
 ## کربن چیست؟
 
@@ -69,6 +69,8 @@
 | `armeabi-v7a` | گوشی‌ها و تی‌وی‌باکس‌های قدیمی |
 | `x86_64` | شبیه‌سازها و کروم‌بوک |
 | `universal` | همهٔ دستگاه‌ها، با حجم بیشتر |
+
+کد هش فایل‌های هر نسخه در `SHA256SUMS.txt` کنار APKها قرار دارد. برای آپدیت خودکار با **Obtainium** آدرس `https://github.com/sinamp00/Carbon` را اضافه کنید (یا فایل [`docs/obtainium.json`](docs/obtainium.json) را وارد کنید).
 
 کربن ۴ روی کربن ۳ نصب می‌شود و سرورها می‌مانند. کد نسخهٔ دسکتاپ در همین مخزن هست، ولی هنوز فایل آماده‌ای
 برای دانلود ندارد.
