@@ -1,0 +1,3 @@
+- App size reduced by ~10 MB with nothing removed
+- Ten UI themes (including 8-bit, Blocks, ASCII, XP, and white Noir) and 48 app icons
+- Mozilla Google sign-in fixed, HTTP/3 default, and fresh installs connect without any account

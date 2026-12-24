@@ -1,0 +1,23 @@
+Carbon is a free, open-source (AGPL-3.0) VPN for Android built for heavily filtered networks. It ships with built-in servers and multiple transport methods, so there is nothing to buy or set up: no account, no ads, and no subscription. When one method is blocked, another one is already installed. You can also bring your own servers.
+
+Built-in servers:
+- Automatic: tests servers and picks the fastest one
+- Turbo, Python, Dual Tunnel, QUIC: Cloudflare MASQUE over HTTP/2 or HTTP/3
+- Gool & WireGuard: WireGuard standalone or inside MASQUE
+- Lantern: best country, or choose from 10 countries (arm64)
+- Mozilla & Mozilla MASQUE: Mozilla network cities (free Firefox account required)
+- Psiphon: Psiphon network via Turbo, no account needed
+- Serverless: splits the first packet so blocked sites open directly
+- SNI Spoof: presents an allowed domain name to the filter
+- DNS: encrypted or plain DNS of your choice
+
+Key features:
+- Bring your own servers: share links, subscriptions, QR codes, Xray & sing-box JSON, .ovpn, WireGuard, AmneziaWG, OpenConnect, and SSH
+- Rootless VPN sharing over hotspot or USB (no config needed on connected devices on Android 12+ after one-time setup)
+- Per-app split tunneling (domestic Iranian apps can bypass the tunnel by default)
+- Optional BYO-key AI troubleshooting assistant (auto-detects 20 services)
+- Speed test, real in-tunnel ping, live speed notification, widgets, and route map
+- Ten UI themes (Noir black & white, 8-bit, Blocks, ASCII, XP, Liquid Glass, Bento, Pixel, Classic) and 48 app icons
+- Available in English, Persian, Spanish, Russian, and Chinese
+
+Source code, SHA256SUMS.txt, and issue tracker: https://github.com/sinamp00/Carbon
