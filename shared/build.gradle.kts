@@ -94,8 +94,11 @@ compose.resources {
     generateResClass = always
 }
 
-tasks.register<Copy>("copyComposeResForAndroid") {
+// Sync, not Copy: what is no longer a resource must not stay behind and ship with the app.
+tasks.register<Sync>("copyComposeResForAndroid") {
     dependsOn("prepareComposeResourcesTaskForCommonMain")
     from(layout.buildDirectory.dir("generated/compose/resourceGenerator/preparedResources/commonMain/composeResources"))
-    into(layout.buildDirectory.dir("composeResForAndroid/composeResources/com.carbonvpn.app.shared.resources"))
+    into(layout.buildDirectory.dir("composeResForAndroid"))
+    eachFile { path = "composeResources/com.carbonvpn.app.shared.resources/$path" }
+    includeEmptyDirs = false
 }

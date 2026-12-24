@@ -10,7 +10,7 @@
     flake-utils.lib.eachSystem [ "x86_64-linux" "aarch64-linux" ] (system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
-        version = "4.2.0";
+        version = "4.2.1";
         # No Linux build of Carbon is published yet. When one is, put its hashes here.
         tarball = {
           x86_64-linux = { arch = "x86_64"; hash = pkgs.lib.fakeHash; };

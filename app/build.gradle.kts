@@ -104,6 +104,8 @@ android {
         }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            // Tables of Picnic, a signature scheme that nothing here uses.
+            excludes += "org/bouncycastle/pqc/**"
         }
         jniLibs {
             useLegacyPackaging = true
