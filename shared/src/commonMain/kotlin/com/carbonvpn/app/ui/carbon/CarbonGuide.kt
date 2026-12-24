@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import com.carbonvpn.app.ui.theme.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -59,13 +59,14 @@ internal fun GuideSteps(steps: List<GuideStep>) {
 
 /** Tells a new user, once the VPN has worked, what the free Mozilla account adds. */
 @Composable
-internal fun MozillaOffer(onDismiss: () -> Unit) {
+internal fun MozillaOffer(abroad: Boolean, onDismiss: () -> Unit) {
     val t = CarbonGlobalText.current()
     val look = AiLook.current()
-    com.carbonvpn.app.ui.settings.AiSheet(t.offerTitle, onDismiss) {
-        Text(t.offerBody, style = look.body, color = look.soft, modifier = Modifier.padding(horizontal = 22.dp))
+    com.carbonvpn.app.ui.settings.AiSheet(if (abroad) t.fasterTitle else t.offerTitle, onDismiss) {
+        Text(if (abroad) t.fasterBody else t.offerBody, style = look.body, color = look.soft, modifier = Modifier.padding(horizontal = 22.dp))
         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            AiButton(t.offerYes, primary = true, enabled = true, modifier = Modifier.fillMaxWidth()) { onDismiss(); CarbonGlobal.openPage() }
+            if (!abroad) AiButton(t.offerFree, primary = true, enabled = true, modifier = Modifier.fillMaxWidth()) { onDismiss(); CarbonGlobal.useFree() }
+            AiButton(t.offerYes, primary = abroad, enabled = true, modifier = Modifier.fillMaxWidth()) { onDismiss(); CarbonGlobal.openPage() }
             AiButton(t.offerLater, primary = false, enabled = true, modifier = Modifier.fillMaxWidth(), onClick = onDismiss)
         }
     }

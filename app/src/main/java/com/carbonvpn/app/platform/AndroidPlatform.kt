@@ -1,5 +1,6 @@
 package com.carbonvpn.app.platform
 
+import android.os.Build
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -32,6 +33,18 @@ class AndroidPlatform(
 
     private val imagePicker: suspend () -> ByteArray? = { null },
 ) : Platform {
+    override val appIcon: String? get() = com.carbonvpn.app.core.AppIcons.current(context)
+
+    override fun setAppIcon(id: String): Boolean = com.carbonvpn.app.core.AppIcons.set(context.applicationContext, id)
+
+    private val widgets get() = context.getSystemService(android.appwidget.AppWidgetManager::class.java)
+
+    override val canPinWidgets: Boolean get() = Build.VERSION.SDK_INT >= 26 && runCatching { widgets?.isRequestPinAppWidgetSupported }.getOrNull() == true
+
+    override fun pinWidget(kind: String): Boolean = Build.VERSION.SDK_INT >= 26 && runCatching {
+        widgets.requestPinAppWidget(android.content.ComponentName(context, com.carbonvpn.app.core.CarbonPictureWidget.of(kind)), null, null)
+    }.getOrDefault(false)
+
     override fun scanQrCode(onResult: (String?) -> Unit) = qrScanner(onResult)
 
     override fun liveStats(): com.carbonvpn.app.ui.platform.LiveStats {

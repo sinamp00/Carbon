@@ -53,8 +53,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.carbonvpn.app.ui.theme.CircleShape
+import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -259,26 +259,42 @@ fun HomeScreen(
                 val carbonMore = if (fa) com.carbonvpn.app.ui.carbon.CarbonDashboardLabels(
                     tapToConnect = "برای اتصال لمس کنید", tapToCancel = "برای لغو لمس کنید",
                     tapToChange = "برای تغییر سرور لمس کنید", download = "دانلود", upload = "آپلود",
-                    connect = "اتصال", disconnect = "قطع اتصال",
+                    connect = "اتصال", disconnect = "قطع اتصال", cancel = "لغو",
+                    slideOn = "برای اتصال بکشید", slideOff = "برای قطع، برگردانید",
                 ) else com.carbonvpn.app.ui.carbon.CarbonDashboardLabels()
                 // Carbon 3's dashboard styles; Carbon Crest is the default.
+                val openLogs = { logsOnSites = false; showLogs = true }
+                val extra = com.carbonvpn.app.ui.bento.HomeMore(
+                    info, bentoPicks, onPickServer, onOpenSpeedTest, onOpenMap, openLogs, lockedNote, localProxyAddress,
+                )
                 when (val style = com.carbonvpn.app.ui.bento.Bento.prefs.carbonHome) {
                     com.carbonvpn.app.domain.model.CarbonHomeStyle.Crest -> com.carbonvpn.app.ui.carbon.CarbonHome(
                         ui = ui, active = bentoActive, pingMs = info.pingMs, contentPadding = contentPadding,
                         onToggleConnection = onToggleConnection, onBrowseConfigs = onBrowseConfigs, labels = carbonLabels,
+                        headerAction = { com.carbonvpn.app.ui.bento.BentoIconButton(Res.drawable.ic_description, stringResource(Res.string.logs_title), openLogs) },
+                        trouble = { com.carbonvpn.app.ui.bento.BentoHomeTrouble(ui, info, onToggleConnection, onBrowseConfigs, openLogs) },
+                    )
+                    com.carbonvpn.app.domain.model.CarbonHomeStyle.Tiles -> com.carbonvpn.app.ui.bento.BentoHome(
+                        ui = ui, info = info, active = bentoActive, picks = bentoPicks, lockedNote = lockedNote,
+                        localProxyAddress = localProxyAddress, showConnectionInfo = showConnectionInfo,
+                        animate = !reduceMotion && com.carbonvpn.app.ui.theme.LocalMotionBudget.current != com.carbonvpn.app.ui.theme.MotionBudget.Paused,
+                        contentPadding = contentPadding, onToggleConnection = onToggleConnection, onBrowseConfigs = onBrowseConfigs,
+                        onPickServer = onPickServer, onOpenSpeedTest = onOpenSpeedTest, onOpenMap = onOpenMap,
+                        onRefreshInfo = { homeVm.refresh(force = true) }, onSecretUnlocked = onSecretUnlocked, onShowLogs = openLogs,
+                        onBurst = { burst++; haptics.performHapticFeedback(HapticFeedbackType.LongPress) }, onStatusTap = {},
                     )
                     com.carbonvpn.app.domain.model.CarbonHomeStyle.Pixel -> com.carbonvpn.app.ui.carbon.CarbonDashboard(
                         ui = ui, active = bentoActive, pingMs = info.pingMs, contentPadding = contentPadding,
                         onToggleConnection = onToggleConnection, onBrowseConfigs = onBrowseConfigs,
-                        labels = carbonLabels, more = carbonMore,
+                        labels = carbonLabels, more = carbonMore, extra = extra,
                     )
                     else -> com.carbonvpn.app.ui.carbon.CarbonStyledHome(
                         style = style, ui = ui, active = bentoActive, pingMs = info.pingMs, contentPadding = contentPadding,
                         onToggleConnection = onToggleConnection, onBrowseConfigs = onBrowseConfigs,
-                        labels = carbonLabels, more = carbonMore,
+                        labels = carbonLabels, more = carbonMore, extra = extra,
                     )
                 }
-            } else if (design == AppDesign.Noir) {
+            } else if (design.noirLayout) {
                 val budget = com.carbonvpn.app.ui.theme.LocalMotionBudget.current
                 com.carbonvpn.app.ui.noir.NoirHome(
                     ui = ui,

@@ -210,13 +210,7 @@ internal fun BentoHome(
                     Modifier.fillMaxWidth().widthIn(max = 640.dp).padding(horizontal = BentoMetrics.gutter).align(Alignment.CenterHorizontally),
                     verticalArrangement = Arrangement.spacedBy(BentoMetrics.gap()),
                 ) {
-                    val health = if (live) info.fault else null
-                    AnimatedVisibility(visible = health != null) {
-                        health?.let { BentoFaultStrip(it, onShowLogs) }
-                    }
-                    if (ui.state == ConnectionState.Error) {
-                        BentoErrorCard(ui.error, onRetry = onToggleConnection, onOtherServer = onBrowseConfigs, onShowLogs = onShowLogs)
-                    }
+                    BentoHomeTrouble(ui, info, onToggleConnection, onBrowseConfigs, onShowLogs)
 
                     ServerCard(
                         active = active,
@@ -256,85 +250,7 @@ internal fun BentoHome(
                         }
                     }
 
-                    if (prefs.homeSession) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(BentoMetrics.gap())) {
-                            FactTile(
-                                label = stringResource(Res.string.bento_connected_for),
-                                value = if (live) formatElapsed(ui.elapsedSeconds) else "--:--",
-                                onClick = onStatusTap,
-                                tone = c.homeTone,
-                                modifier = Modifier.weight(1f),
-                            )
-                            FactTile(
-                                label = stringResource(Res.string.bento_data_session),
-                                value = formatBytes(ui.totalDownload + ui.totalUpload),
-                                tone = c.homeTone,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-
-                    if (prefs.homeChips && (onOpenSpeedTest != null || onOpenMap != null)) {
-                        FlowRow(
-                            Modifier.fillMaxWidth().tourTarget(TourTargets.HOME_TOOLS),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            if (onOpenSpeedTest != null && live) {
-                                ActionChip(stringResource(Res.string.title_speedtest), Res.drawable.ic_fill_speed, onOpenSpeedTest, c.homeTone)
-                            }
-                            if (onOpenMap != null) {
-                                ActionChip(stringResource(Res.string.map_title), Res.drawable.ic_fill_map, onOpenMap, c.homeTone)
-                            }
-                        }
-                    }
-
-                    if (localProxyAddress != null && live) {
-                        val platform = LocalPlatform.current
-                        val copied = stringResource(Res.string.copied)
-                        Row(
-                            Modifier
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(c.homeTone.container)
-                                .clickable(role = Role.Button) {
-                                    platform.copyToClipboard(localProxyAddress)
-                                    platform.toast(copied)
-                                }
-                                .padding(horizontal = 16.dp, vertical = 10.dp),
-                        ) {
-                            Text(
-                                stringResource(Res.string.home_local_proxy, localProxyAddress),
-                                style = BentoType.number(13.sp, FontWeight.Medium),
-                                color = c.muted,
-                                maxLines = 1,
-                            )
-                        }
-                    }
-
-                    if (lockedNote != null) {
-                        val noteScroll = rememberScrollState()
-                        Box(Modifier.fillMaxWidth().clip(BentoShapes.small()).background(c.homeTone.container)) {
-                            NoteText(
-                                text = lockedNote,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = c.muted,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(max = 140.dp)
-                                    .appVerticalScroll(noteScroll)
-                                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                            )
-                        }
-                    }
-
-                    if (prefs.homeQuick && picks.isNotEmpty()) {
-                        BentoCaption(stringResource(Res.string.bento_fastest))
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            picks.forEachIndexed { i, pick ->
-                                PickRow(pick, i, picks.size) { onPickServer(pick.id) }
-                            }
-                        }
-                    }
+                    BentoHomeRest(ui, HomeMore(info, picks, onPickServer, onOpenSpeedTest, onOpenMap, onShowLogs, lockedNote, localProxyAddress), onStatusTap)
                     Spacer(Modifier.height(8.dp))
                 }
             }
@@ -350,6 +266,119 @@ internal fun BentoHome(
                     .padding(start = BentoMetrics.gutter, end = BentoMetrics.gutter, top = 6.dp, bottom = 14.dp)
                     .tourTarget(TourTargets.CORE),
             )
+        }
+    }
+}
+
+/** What every Bento home can show besides its own connect block. */
+@Immutable
+internal class HomeMore(
+    val info: NetworkInfo,
+    val picks: List<BentoServerPick>,
+    val onPick: (String) -> Unit,
+    val onSpeedTest: (() -> Unit)?,
+    val onMap: (() -> Unit)?,
+    val onLogs: () -> Unit,
+    val lockedNote: String?,
+    val proxy: String?,
+)
+
+/** What went wrong and the way out of it, above everything else. */
+@Composable
+internal fun BentoHomeTrouble(ui: ConnectionUiState, info: NetworkInfo, onRetry: () -> Unit, onOtherServer: () -> Unit, onShowLogs: () -> Unit) {
+    val health = if (ui.state == ConnectionState.Connected) info.fault else null
+    AnimatedVisibility(visible = health != null) {
+        health?.let { BentoFaultStrip(it, onShowLogs) }
+    }
+    if (ui.state == ConnectionState.Error) {
+        BentoErrorCard(ui.error, onRetry = onRetry, onOtherServer = onOtherServer, onShowLogs = onShowLogs)
+    }
+}
+
+/** The session, the tools and the fastest servers: the lower half of a Bento home. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun BentoHomeRest(ui: ConnectionUiState, more: HomeMore, onStatusTap: () -> Unit = {}) {
+    val c = Bento.colors
+    val prefs = Bento.prefs
+    val live = ui.state == ConnectionState.Connected
+    if (prefs.homeSession) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(BentoMetrics.gap())) {
+            FactTile(
+                label = stringResource(Res.string.bento_connected_for),
+                value = if (live) formatElapsed(ui.elapsedSeconds) else "--:--",
+                onClick = onStatusTap,
+                tone = c.homeTone,
+                modifier = Modifier.weight(1f),
+            )
+            FactTile(
+                label = stringResource(Res.string.bento_data_session),
+                value = formatBytes(ui.totalDownload + ui.totalUpload),
+                tone = c.homeTone,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+
+    if (prefs.homeChips && ((more.onSpeedTest != null && live) || more.onMap != null)) {
+        FlowRow(
+            Modifier.fillMaxWidth().tourTarget(TourTargets.HOME_TOOLS),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (more.onSpeedTest != null && live) {
+                ActionChip(stringResource(Res.string.title_speedtest), Res.drawable.ic_fill_speed, more.onSpeedTest, c.homeTone)
+            }
+            if (more.onMap != null) {
+                ActionChip(stringResource(Res.string.map_title), Res.drawable.ic_fill_map, more.onMap, c.homeTone)
+            }
+        }
+    }
+
+    if (more.proxy != null && live) {
+        val platform = LocalPlatform.current
+        val copied = stringResource(Res.string.copied)
+        Row(
+            Modifier
+                .clip(RoundedCornerShape(20.dp))
+                .background(c.homeTone.container)
+                .clickable(role = Role.Button) {
+                    platform.copyToClipboard(more.proxy)
+                    platform.toast(copied)
+                }
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+        ) {
+            Text(
+                stringResource(Res.string.home_local_proxy, more.proxy),
+                style = BentoType.number(13.sp, FontWeight.Medium),
+                color = c.muted,
+                maxLines = 1,
+            )
+        }
+    }
+
+    if (more.lockedNote != null) {
+        val noteScroll = rememberScrollState()
+        Box(Modifier.fillMaxWidth().clip(BentoShapes.small()).background(c.homeTone.container)) {
+            NoteText(
+                text = more.lockedNote,
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.muted,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 140.dp)
+                    .appVerticalScroll(noteScroll)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+            )
+        }
+    }
+
+    if (prefs.homeQuick && more.picks.isNotEmpty()) {
+        BentoCaption(stringResource(Res.string.bento_fastest))
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            more.picks.forEachIndexed { i, pick ->
+                PickRow(pick, i, more.picks.size) { more.onPick(pick.id) }
+            }
         }
     }
 }
@@ -436,7 +465,7 @@ private fun ServerCard(
                         )
                     }
                 }
-                BentoPill(active.engine, c.lime, c.onLime)
+                if (active.engine.isNotBlank()) BentoPill(active.engine, c.lime, c.onLime)
                 val ip = if (live && showInfo) info.ipv4 ?: info.ipv6 else null
                 if (ip != null) {
                     BentoPill(ip, c.chipOnStage, tone.content, numeric = true)

@@ -1072,7 +1072,12 @@ class ConfigRepository(private val store: KeyValueStore) {
         persistProfiles()
     }
 
-    fun removeDuplicates(): Int {
+    /** Whether "delete all" would take this one: what the user added, and is not locked. */
+    fun isUsersOwn(profile: VpnProfile): Boolean = !profile.isLocked && !com.carbonvpn.app.domain.config.CarbonBuiltIns.isBuiltIn(profile)
+
+    fun duplicateCount(): Int = _profiles.value.size - withoutDuplicates().size
+
+    private fun withoutDuplicates(): List<VpnProfile> {
         val list = _profiles.value
         val keys = list.map { ServerIdentity.of(it) ?: "id:${it.id}" }
         val active = _activeId.value
@@ -1082,7 +1087,12 @@ class ConfigRepository(private val store: KeyValueStore) {
             val held = keeper[keys[index]]
             if (held == null || (profile.id == active && list[held].id != active)) keeper[keys[index]] = index
         }
-        val kept = list.filterIndexed { index, profile -> profile.isLocked || keeper[keys[index]] == index }
+        return list.filterIndexed { index, profile -> profile.isLocked || keeper[keys[index]] == index }
+    }
+
+    fun removeDuplicates(): Int {
+        val list = _profiles.value
+        val kept = withoutDuplicates()
         val removed = list.size - kept.size
         if (removed > 0) {
             _profiles.value = kept
@@ -1108,6 +1118,8 @@ class ConfigRepository(private val store: KeyValueStore) {
     fun invalidCount(): Int = _profiles.value.count { !keepAsValid(it) }
 
     private fun keepAsValid(profile: VpnProfile): Boolean {
+        // Carbon's own servers have no address to check, and are not the user's to lose.
+        if (com.carbonvpn.app.domain.config.CarbonBuiltIns.isBuiltIn(profile)) return true
         if (profile.isLocked || profile.isManagedTunnel || profile.isProxyChain) return true
 
         if (!profile.isCustom && !profile.isSingBoxConfig &&

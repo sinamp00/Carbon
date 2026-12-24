@@ -95,7 +95,7 @@ fun MainScaffold(
     }
     val bento = settings.appDesign == com.carbonvpn.app.domain.model.AppDesign.Bento
     val glass = settings.appDesign == com.carbonvpn.app.domain.model.AppDesign.Glass
-    val noir = settings.appDesign == com.carbonvpn.app.domain.model.AppDesign.Noir
+    val noir = settings.appDesign.noirLayout
     val tabs = androidx.compose.runtime.remember(settings.navTabs, platform.supportsPerAppProxy) {
         val available = com.carbonvpn.app.domain.model.NavTab.entries
             .filter { it != com.carbonvpn.app.domain.model.NavTab.Apps || platform.supportsPerAppProxy }
@@ -222,6 +222,17 @@ fun MainScaffold(
             onUpdate = onUpdateSettings,
             onLanguage = onLanguage,
             replay = replaySetup || settings.onboardingVersion > 0,
+            onWish = { wish ->
+                val builtIns = com.carbonvpn.app.domain.config.CarbonBuiltIns
+                when (wish) {
+                    com.carbonvpn.app.ui.onboarding.Wish.Abroad -> configRepository.setActive(builtIns.freeAbroad())
+                    com.carbonvpn.app.ui.onboarding.Wish.Bypass -> configRepository.setActive(builtIns.ID_PREFIX + "masque-h2")
+                    com.carbonvpn.app.ui.onboarding.Wish.Mozilla -> {
+                        pendingSettingsPage = com.carbonvpn.app.ui.settings.SettingsPage.Global
+                        current = TopDestination.Settings
+                    }
+                }
+            },
             onStartTour = {
                 onUpdateSettings {
                     it.copy(onboardingVersion = com.carbonvpn.app.ui.onboarding.ONBOARDING_VERSION)
@@ -229,6 +240,7 @@ fun MainScaffold(
                 setupDone = true
                 replaySetup = false
                 current = TopDestination.Home
+                pendingSettingsPage = com.carbonvpn.app.ui.settings.SettingsPage.Root
                 tourStep = 0
             },
             onFinish = {
@@ -259,12 +271,12 @@ fun MainScaffold(
     } else {
         null
     }
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().then(if (com.carbonvpn.app.ui.theme.PixelMode.craft) with(com.carbonvpn.app.ui.noir.CraftGround) { Modifier.dirt() } else if (com.carbonvpn.app.ui.theme.SkinShape.xp) with(com.carbonvpn.app.ui.noir.XpPalette) { Modifier.drawPane(com.carbonvpn.app.ui.noir.Noir.colors.accent) } else Modifier)) {
     if (glassChrome != null) {
         com.carbonvpn.app.ui.glass.GlassWallpaperLayer(glassChrome.wall)
     }
     Scaffold(
-        containerColor = if (glass) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.background,
+        containerColor = if (glass || com.carbonvpn.app.ui.theme.PixelMode.craft || com.carbonvpn.app.ui.theme.SkinShape.xp) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.background,
         contentColor = MaterialTheme.colorScheme.onBackground,
         bottomBar = {
             if (!dock && !glass && !noir) {
@@ -575,6 +587,12 @@ fun MainScaffold(
             onActiveServerChanged()
         }
         com.carbonvpn.app.ui.carbon.CarbonMethodUi.onActiveChanged = onActiveServerChanged
+        com.carbonvpn.app.ui.carbon.CarbonGlobal.useFree = {
+            configRepository.setActive(com.carbonvpn.app.domain.config.CarbonBuiltIns.freeAbroad())
+            deepLinkOrigin = null
+            current = TopDestination.Home
+            onActiveServerChanged()
+        }
         com.carbonvpn.app.ui.carbon.CarbonGlobal.useAuto = {
             configRepository.setActive(com.carbonvpn.app.domain.config.CarbonBuiltIns.ID_PREFIX + "foxy")
             deepLinkOrigin = null
@@ -686,6 +704,7 @@ fun MainScaffold(
         }
         val advance = { if (tourStep >= tourSteps.lastIndex) finish() else tourStep += 1 }
         androidx.compose.runtime.LaunchedEffect(tourStep) {
+            dockShown = true
             current = when (step.destination) {
                 com.carbonvpn.app.ui.onboarding.TourDestination.Home -> TopDestination.Home
                 com.carbonvpn.app.ui.onboarding.TourDestination.Servers -> TopDestination.Servers

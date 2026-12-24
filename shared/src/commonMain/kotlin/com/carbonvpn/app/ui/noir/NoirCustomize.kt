@@ -26,8 +26,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.carbonvpn.app.ui.theme.CircleShape
+import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -145,7 +145,10 @@ internal fun NoirCustomizePage(
                 stringResource(Res.string.noir_customize_glow_strength),
                 stringResource(Res.string.noir_customize_flag_glow),
             ) + NoirAccent.entries.map { noirSettingsAccentName(it) },
-        ) { NoirCustomizeColour(p, set) },
+        ) {
+            NoirThemeRow(settings.themeMode) { mode -> onUpdate { it.copy(themeMode = mode) } }
+            NoirCustomizeColour(p, set)
+        },
         NoirCustomizeSection(
             key = "shape",
             title = stringResource(Res.string.noir_customize_shape),
@@ -453,6 +456,35 @@ private fun RowScope.NoirCustomizeOption(
     }
 }
 
+/** Black, white, or whichever the phone is in. */
+@Composable
+internal fun NoirThemeRow(mode: com.carbonvpn.app.domain.model.ThemeMode, onChange: (com.carbonvpn.app.domain.model.ThemeMode) -> Unit) {
+    val fa = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+    com.carbonvpn.app.ui.settings.SettingsChoiceRow(
+        title = if (fa) "سیاه یا سفید" else "Black or white",
+        summary = null,
+        options = listOf(
+            com.carbonvpn.app.domain.model.ThemeMode.System to (if (fa) "مثل گوشی" else "Like the phone"),
+            com.carbonvpn.app.domain.model.ThemeMode.Dark to (if (fa) "سیاه" else "Black"),
+            com.carbonvpn.app.domain.model.ThemeMode.Light to (if (fa) "سفید" else "White"),
+        ),
+        selected = mode,
+        onSelected = onChange,
+    )
+}
+
+/** The grounds have other names by day: what is black by night is white. */
+@Composable
+private fun groundLabel(ground: NoirGround): String {
+    if (Noir.colors.dark) return stringResource(noirCustomizeGroundName(ground))
+    val fa = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+    return when (ground) {
+        NoirGround.Black -> if (fa) "سفید" else "White"
+        NoirGround.Carbon -> if (fa) "کاغذی" else "Paper"
+        NoirGround.Ink -> if (fa) "مه" else "Mist"
+    }
+}
+
 @Composable
 private fun NoirCustomizeColour(p: NoirPrefs, set: NoirCustomizeSet) {
     var picking by rememberSaveable { mutableStateOf(false) }
@@ -466,7 +498,7 @@ private fun NoirCustomizeColour(p: NoirPrefs, set: NoirCustomizeSet) {
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            NoirPalette.accents.forEach { (accent, color) ->
+            NoirPalette.accents(Noir.colors.dark).forEach { (accent, color) ->
                 Box(contentAlignment = Alignment.Center) {
                     NoirSettingsSwatch(
                         color = color,
@@ -477,7 +509,7 @@ private fun NoirCustomizeColour(p: NoirPrefs, set: NoirCustomizeSet) {
                         dot = 30.dp,
                     )
                     // ZedSecure's green carries ZedSecure's own Z.
-                    if (accent == NoirAccent.Lime) ZedSecureZ(Color(0xFF15170B), Modifier.size(16.dp))
+                    if (accent == NoirAccent.Lime) ZedSecureZ(NoirPalette.onColor(color), Modifier.size(16.dp))
                 }
             }
             val custom = p.accent == NoirAccent.Custom
@@ -498,7 +530,7 @@ private fun NoirCustomizeColour(p: NoirPrefs, set: NoirCustomizeSet) {
         Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             NoirGround.entries.forEach { ground ->
                 NoirCustomizeOption(
-                    label = stringResource(noirCustomizeGroundName(ground)),
+                    label = groundLabel(ground),
                     selected = p.ground == ground,
                     onClick = { set { it.copy(ground = ground) } },
                     previewHeight = 64.dp,

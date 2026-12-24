@@ -34,7 +34,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
+import com.carbonvpn.app.ui.theme.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -128,8 +128,9 @@ internal fun NoirDockChrome(
     val prefs = Noir.prefs
     val blurred = if (backdrop != null && prefs.blur && isRenderEffectSupported()) backdrop else null
     Box(modifier) {
-        DockScrim(dockVisible, Modifier.align(Alignment.BottomCenter))
-        NoirDockTopEdge(blurred, Modifier.align(Alignment.TopCenter))
+        if (!com.carbonvpn.app.ui.theme.SkinShape.xp) DockScrim(dockVisible, Modifier.align(Alignment.BottomCenter))
+        // Under the clock the page fades into its own colour, which on the XP home is the sky.
+        NoirDockTopEdge(blurred, if (com.carbonvpn.app.ui.theme.SkinShape.xp && current == TopDestination.Home) Color(0xFF2A5FC8) else Noir.colors.ground, Modifier.align(Alignment.TopCenter))
         if (prefs.statusPill) {
             NoirStatusPill(
                 visible = dockVisible && current != TopDestination.Home,
@@ -145,14 +146,16 @@ internal fun NoirDockChrome(
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
-        NoirDock(
+        val dockPlace = Modifier.align(Alignment.BottomCenter)
+        // Its glass keeps the first corners it was given, so a design with other corners gets a dock of its own.
+        androidx.compose.runtime.key(com.carbonvpn.app.ui.theme.LocalAppDesign.current) { NoirDock(
             tabs = tabs,
             current = current,
             onSelect = onSelect,
             visible = dockVisible,
             backdrop = blurred,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
+            modifier = dockPlace,
+        ) }
     }
 }
 
@@ -163,10 +166,10 @@ private fun Modifier.noirDockSurface(
     blurStrength: Float,
 ): Modifier {
     val line = colors.line2
-    val shade = Color.Black.copy(alpha = 0.55f)
+    val shade = Color.Black.copy(alpha = if (colors.dark) 0.55f else 0.16f)
     return if (backdrop != null) {
         val radius = (6f + 26f * blurStrength.coerceIn(0f, 1f)).dp
-        val surface = colors.raised.copy(alpha = 0.76f)
+        val surface = colors.raised.copy(alpha = if (colors.dark) 0.76f else 0.84f)
         this
             .drawBackdrop(
                 backdrop = backdrop,
@@ -177,12 +180,12 @@ private fun Modifier.noirDockSurface(
                 onDrawSurface = { drawRect(surface) },
             )
             .clip(shape)
-            .border(1.dp, line, shape)
+            .border(noirHair, line, shape)
     } else {
         this
             .shadow(16.dp, shape, ambientColor = shade, spotColor = shade)
             .background(colors.raised.copy(alpha = 0.97f), shape)
-            .border(1.dp, line, shape)
+            .border(noirHair, line, shape)
     }
 }
 
@@ -210,8 +213,7 @@ private fun DockScrim(visible: Boolean, modifier: Modifier) {
 }
 
 @Composable
-private fun NoirDockTopEdge(backdrop: Backdrop?, modifier: Modifier) {
-    val ground = Noir.colors.ground
+private fun NoirDockTopEdge(backdrop: Backdrop?, ground: Color, modifier: Modifier) {
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     if (top <= 0.dp) return
     val height = top + 16.dp
@@ -391,6 +393,12 @@ private fun NoirDock(
     val prefs = look.prefs
     val motion = look.motion
     val haptics = rememberNoirHaptics()
+    if (com.carbonvpn.app.ui.theme.SkinShape.xp) {
+        AnimatedVisibility(visible, modifier, slideInVertically(motion.tween(260)) { it }, slideOutVertically(motion.tween(260)) { it }) {
+            XpTaskbar(tabs, current) { dest: TopDestination -> if (dest != current) haptics.tick(); onSelect(dest) }
+        }
+        return
+    }
     AnimatedVisibility(
         visible = visible,
         enter = slideInVertically(motion.spring(0.72f, 320f, IntOffset.VisibilityThreshold)) { it } +
@@ -472,7 +480,8 @@ private fun DockTabs(
                     val e = end.value
                     val width = max(e - s, size.height)
                     val left = if (rtl) size.width - s - width else s
-                    drawRoundRect(
+                    if (com.carbonvpn.app.ui.theme.PixelMode.craft) { hotbar(count, left, width, a); return@drawBehind }
+                    drawCorners(
                         chalk.copy(alpha = a),
                         topLeft = Offset(left, 0f),
                         size = Size(width, size.height),
@@ -505,7 +514,7 @@ private fun DockItem(
     val look = LocalNoirLook.current
     val c = look.colors
     val tint by animateColorAsState(
-        if (selected) c.onChalk else c.text2,
+        if (selected && !com.carbonvpn.app.ui.theme.PixelMode.craft) c.onChalk else if (selected) c.text else c.text2,
         look.motion.tween(260),
         label = "noir-dock-tint",
     )

@@ -67,3 +67,13 @@ internal fun AiButton(text: String, primary: Boolean, enabled: Boolean, modifier
         else -> FilledTonalButton(onClick, modifier.height(52.dp), enabled = enabled) { Text(text, maxLines = 1) }
     }
 }
+
+/** The design's own switch, for a row that is itself the touch target. */
+@Composable
+internal fun SheetSwitch(on: Boolean) {
+    when {
+        Noir.active -> com.carbonvpn.app.ui.noir.NoirSwitch(on, null)
+        Glass.active -> com.carbonvpn.app.ui.glass.GlassSwitch(on, null)
+        else -> androidx.compose.material3.Switch(on, null)
+    }
+}

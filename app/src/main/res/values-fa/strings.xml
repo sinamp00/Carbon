@@ -680,4 +680,12 @@
     <string name="widget_upload">آپلود</string>
     <string name="widget_toggle_label">کلید Carbon</string>
     <string name="widget_toggle_description">با یک لمس وصل یا قطع کنید.</string>
+    <string name="widget_map_label">نقشهٔ کربن</string>
+    <string name="widget_map_description">مسیر شما روی نقشهٔ جهان، با کلید اتصال.</string>
+    <string name="widget_flag_label">پرچم کربن</string>
+    <string name="widget_flag_description">پرچم کشور خروجی با نقطه‌ها.</string>
+    <string name="widget_graph_label">سرعت کربن</string>
+    <string name="widget_graph_description">نمودار زندهٔ دانلود و آپلود.</string>
+    <string name="widget_servers_label">سرورهای کربن</string>
+    <string name="widget_servers_description">چهار سرور روی صفحهٔ گوشی؛ با یک لمس عوض کنید.</string>
 </resources>

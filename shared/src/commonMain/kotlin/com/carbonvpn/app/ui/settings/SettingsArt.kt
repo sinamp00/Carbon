@@ -49,6 +49,7 @@ class SettingsArt(
 object SettingsArts {
     val Support = SettingsArt("support", Res.drawable.ic_fill_favorite, MaterialShapes.Heart, 1)
     val Appearance = SettingsArt("appearance", Res.drawable.ic_fill_palette, MaterialShapes.Flower, 0)
+    val Icon = SettingsArt("app-icon", Res.drawable.ic_fill_apps, MaterialShapes.Cookie6Sided, 1)
     val Mode = SettingsArt("mode", Res.drawable.ic_fill_toggle_on, MaterialShapes.Pill, 2)
     val Monitor = SettingsArt("monitor", Res.drawable.ic_fill_monitor_heart, MaterialShapes.Sunny, 3)
     val Ai = SettingsArt("ai", Res.drawable.ic_fill_auto_awesome, MaterialShapes.SoftBurst, 4)

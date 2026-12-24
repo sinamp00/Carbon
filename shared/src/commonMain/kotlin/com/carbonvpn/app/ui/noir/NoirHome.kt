@@ -42,7 +42,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import com.carbonvpn.app.ui.theme.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -318,13 +318,22 @@ internal fun NoirHome(
     }
     val lifted by animateFloatAsState(if (sheetOpen) 1f else 0f, motion.spring(0.8f, 380f), label = "noir-home-lift")
 
-    Box(modifier.fillMaxSize().background(c.ground)) {
-        PageGlow(
+    Box(modifier.fillMaxSize().background(c.ground).skinPage()) {
+        if (com.carbonvpn.app.ui.theme.SkinShape.xp) XpDesktop(
+            ui, info, showInfo, active, picks, place?.let(NoirBoardText::plain) ?: boardText, statusTitle, exitCode, originCode ?: homeCountry, animate, contentPadding,
+            onToggle = { haptics.toggle(!live); onToggleConnection() }, onBrowse = onBrowseConfigs, onPick = onPickServer, onDetails = openSheet, onPing = onRefreshPing, onMap = onOpenMap, onSpeed = onOpenSpeedTest, onLogs = onShowLogs, onTitle = onTitle,
+        ) {
+            (if (live) info.fault else null)?.let { FaultStrip(it, onShowLogs) }
+            if (state == ConnectionState.Error) ErrorCard(ui.error, active?.locked == true, onToggleConnection, onBrowseConfigs, onShowLogs)
+            if (localProxyAddress != null && live) ProxyChip(localProxyAddress, Modifier.align(Alignment.CenterHorizontally))
+            if (!lockedNote.isNullOrBlank()) LockedNote(lockedNote)
+        }
+        else PageGlow(
             colors = glowColors,
             level = if (live) 1f else if (connecting) 0.45f else 0f,
             modifier = Modifier.fillMaxWidth().height(440.dp),
         )
-        BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (!com.carbonvpn.app.ui.theme.SkinShape.xp) BoxWithConstraints(Modifier.fillMaxSize()) {
             val top = contentPadding.calculateTopPadding()
             val bottom = contentPadding.calculateBottomPadding()
             val blocks = prefs.shownBlocks
@@ -531,7 +540,7 @@ private fun PageGlow(colors: List<Color>, level: Float, modifier: Modifier) {
     val prefs = look.prefs
     if (!prefs.glow) return
     val shown by animateFloatAsState(level, look.motion.tween(1200), label = "noir-home-glow")
-    val base = (prefs.glowStrength / 0.6f).coerceIn(0f, 1.6f) * 0.5f
+    val base = (prefs.glowStrength / 0.6f).coerceIn(0f, 1.6f) * (if (Noir.colors.dark) 0.5f else 0.42f)
     val lift = with(LocalDensity.current) { (-80).dp.toPx() }
     Box(modifier.noirGlow(colors, base * shown, centerY = lift, spread = 1.05f))
 }
@@ -544,7 +553,7 @@ private fun HomeMarkBadge(size: Dp) {
     Canvas(Modifier.size(size)) {
         val w = this.size.width
         val h = this.size.height
-        drawRoundRect(accent, cornerRadius = CornerRadius(w * 0.24f))
+        drawCorners(accent, cornerRadius = CornerRadius(w * 0.24f))
         val s = w * 0.62f / 315f
         val dx = w / 2f - 256f * s
         val dy = h / 2f - 256f * s
@@ -564,6 +573,7 @@ private fun Header(
     onDetails: () -> Unit,
     modifier: Modifier,
 ) {
+    if (com.carbonvpn.app.ui.theme.PixelMode.craft) { CraftHeader(onTitle, modifier); return }
     val c = Noir.colors
     // Carbon: just the name, in the big title type the Settings tab uses; no mark, no buttons.
     Row(modifier.fillMaxWidth().height(HeaderHeight), verticalAlignment = Alignment.CenterVertically) {
@@ -605,7 +615,8 @@ private fun BoxScope.HeroOverlay(
         Modifier
             .align(Alignment.TopStart)
             .fillMaxWidth()
-            .padding(14.dp),
+            // In the window the title bar comes first.
+            .padding(start = 14.dp, end = if (com.carbonvpn.app.ui.theme.SkinShape.xp) 8.dp else 14.dp, top = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Spacer(Modifier.weight(1f))
@@ -665,8 +676,8 @@ private fun HeroChip(onClick: (() -> Unit)? = null, clickLabel: String? = null, 
         Modifier
             .height(28.dp)
             .clip(NoirShapes.pill)
-            .background(Color.Black.copy(alpha = 0.45f))
-            .border(1.dp, Color.White.copy(alpha = 0.08f), NoirShapes.pill)
+            .background(if (Noir.colors.dark) Color.Black.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.78f))
+            .border(noirHair, if (Noir.colors.dark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.07f), NoirShapes.pill)
             .then(if (onClick != null) Modifier.clickable(onClickLabel = clickLabel, role = Role.Button, onClick = onClick) else Modifier)
             .padding(start = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -808,8 +819,9 @@ private fun ServerLine(
             .heightIn(min = ServerLineHeight)
             .noirPress(interaction, 0.98f)
             .clip(NoirShapes.row())
+            .skinField()
             .clickable(interactionSource = interaction, indication = noirHighlight(), role = Role.Button, onClick = onClick)
-            .padding(horizontal = 6.dp, vertical = 8.dp),
+            .padding(horizontal = if (skinHasField) 14.dp else 6.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -880,7 +892,7 @@ private fun ProxyChip(address: String, modifier: Modifier) {
         modifier
             .clip(NoirShapes.pill)
             .background(c.raised)
-            .border(1.dp, c.line, NoirShapes.pill)
+            .border(noirHair, c.line, NoirShapes.pill)
             .clickable(
                 role = Role.Button,
                 onClickLabel = stringResource(Res.string.tray_copy_proxy),
@@ -912,7 +924,7 @@ private fun LockedNote(note: String) {
             .fillMaxWidth()
             .clip(NoirShapes.small())
             .background(c.raised)
-            .border(1.dp, c.line, NoirShapes.small()),
+            .border(noirHair, c.line, NoirShapes.small()),
     ) {
         NoteText(
             text = note,
@@ -1069,7 +1081,7 @@ private fun QuickBlock(
     val haptics = rememberNoirHaptics()
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (picks.isNotEmpty()) {
-            NoirEyebrow(stringResource(Res.string.noir_home_quick), Modifier.padding(horizontal = 4.dp))
+            NoirEyebrow(stringResource(Res.string.noir_home_quick), Modifier.padding(horizontal = 4.dp), color = if (com.carbonvpn.app.ui.theme.SkinShape.xp) Color.White else Noir.colors.text2)
         }
         picks.forEach { pick ->
             QuickRow(pick, showLocation) {
@@ -1099,7 +1111,7 @@ private fun QuickRow(pick: BentoServerPick, showLocation: Boolean, onClick: () -
             .noirPress(interaction, 0.98f)
             .clip(shape)
             .background(c.raised)
-            .border(1.dp, c.line, shape)
+            .border(noirHair, c.line, shape)
             .clickable(interactionSource = interaction, indication = noirHighlight(), role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1155,7 +1167,8 @@ private fun BrowseRow(onClick: () -> Unit) {
             .height(54.dp)
             .noirPress(interaction, 0.98f)
             .clip(shape)
-            .border(1.dp, c.line, shape)
+            .skinField()
+            .border(noirHair, c.line, shape)
             .clickable(interactionSource = interaction, indication = noirHighlight(), role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1432,8 +1445,8 @@ private fun PassCard(
         if (sheen.value < 1f) sheen.animateTo(1f, motion.tween(1400, FastOutSlowInEasing, delay = 260))
     }
     val outline = with(density) { Stroke(width = 1.2.dp.toPx()) }
-    val top = lerp(c.raised, Color.Black, 0.3f)
-    val bottom = lerp(c.ground, Color.Black, 0.55f)
+    val top = if (c.dark) lerp(c.raised, Color.Black, 0.3f) else c.raised
+    val bottom = if (c.dark) lerp(c.ground, Color.Black, 0.55f) else c.raised3
     val ipLabel = stringResource(Res.string.glass_ip_address)
     val ispLabel = stringResource(Res.string.info_isp)
     val sessionLabel = stringResource(Res.string.bento_connected_for)
@@ -1446,7 +1459,7 @@ private fun PassCard(
                 .noirTilt(6f)
                 .clip(shape)
                 .background(Brush.linearGradient(listOf(top, bottom)))
-                .border(1.dp, c.line2, shape)
+                .border(noirHair, c.line2, shape)
                 .drawWithContent {
                     drawContent()
                     val p = sheen.value

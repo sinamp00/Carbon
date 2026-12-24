@@ -51,8 +51,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.carbonvpn.app.ui.theme.CircleShape
+import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -137,13 +137,6 @@ private class NoirServersTool(
     val danger: Boolean = false,
 )
 
-private class NoirServersAddEntry(
-    val icon: ImageVector,
-    val label: StringResource,
-    val onClick: () -> Unit,
-    val free: Boolean = false,
-)
-
 @Composable
 fun rememberNoirServersConnection(): ConnectionState {
     val flow = remember { VpnManager.status.map { it.state }.distinctUntilChanged() }
@@ -198,10 +191,7 @@ fun NoirServersTopBar(
     pingMenu: @Composable ColumnScope.() -> Unit,
     onAdd: () -> Unit,
     onAddLongPress: () -> Unit,
-    moreMenuOpen: Boolean,
     onMore: () -> Unit,
-    onMoreMenuDismiss: () -> Unit,
-    moreMenu: @Composable ColumnScope.() -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val c = Noir.colors
@@ -237,13 +227,6 @@ fun NoirServersTopBar(
                     label = stringResource(Res.string.servers_actions),
                     onClick = onMore,
                     modifier = Modifier.tourTarget(TourTargets.SERVERS_MORE),
-                )
-                DropdownMenu(
-                    expanded = moreMenuOpen,
-                    onDismissRequest = onMoreMenuDismiss,
-                    shape = menuShape,
-                    containerColor = c.menu,
-                    content = moreMenu,
                 )
             }
             NoirIconButton(
@@ -354,7 +337,7 @@ fun NoirServersSelectionBar(
                 .height(56.dp)
                 .clip(NoirShapes.pill)
                 .background(c.raised2)
-                .border(1.dp, c.line2, NoirShapes.pill)
+                .border(noirHair, c.line2, NoirShapes.pill)
                 .padding(start = 20.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -488,7 +471,7 @@ fun NoirServersRow(
                     Modifier
                 },
             )
-            .border(1.dp, edge, shape)
+            .border(noirHair, edge, shape)
             .onSecondaryClick { if (!selecting) menuOpen = true },
     ) {
         Column(Modifier.fillMaxWidth()) {
@@ -517,6 +500,7 @@ fun NoirServersRow(
                 ) {
                     ServersSelectMark(selected)
                 }
+                if (com.carbonvpn.app.ui.theme.SkinShape.xp && !selecting) XpIconView(if (active) XpIcon.Net else XpIcon.Computer, 32.dp)
                 if (prefs.rowFlag && country != null) {
                     ServersFlag(country, metrics.flag, active, live, fill)
                 }
@@ -775,7 +759,7 @@ fun NoirServersAutoCard(
             .noirPress(interaction, 0.975f)
             .clip(shape)
             .background(fill)
-            .border(1.dp, edge, shape)
+            .border(noirHair, edge, shape)
             .clickable(interactionSource = interaction, indication = noirHighlight(), role = Role.Button) {
                 haptics.confirm()
                 onSelect()
@@ -879,91 +863,6 @@ fun NoirServersNoMatch(onClear: () -> Unit, modifier: Modifier = Modifier) {
             kind = NoirButtonKind.Primary,
             height = 44.dp,
         )
-    }
-}
-
-@Composable
-fun NoirServersAddSheet(
-    onDismiss: () -> Unit,
-    onPasteLink: () -> Unit,
-    onImportFile: () -> Unit,
-    onScanQr: () -> Unit,
-    onScanQrImage: () -> Unit,
-    onManual: () -> Unit,
-    onCustom: () -> Unit,
-    onPsiphon: () -> Unit,
-    onDnsTunnel: () -> Unit,
-    onMasterDns: () -> Unit,
-    onOpenConnect: () -> Unit,
-    onIkev2: () -> Unit,
-    onTor: () -> Unit,
-    onSsh: () -> Unit,
-    onWarp: () -> Unit,
-    onSniSpoof: () -> Unit,
-    onProxyChain: () -> Unit,
-    onCrossChain: () -> Unit,
-    onSubscription: () -> Unit,
-) {
-    val platform = LocalPlatform.current
-    val free = stringResource(Res.string.add_free_badge)
-    NoirSheet(
-        onDismiss = onDismiss,
-        title = stringResource(Res.string.servers_add),
-        sheetState = rememberAppSheetState(),
-    ) {
-        ServersFreeHint(free)
-        ServersAddGroup(
-            Res.string.add_group_import,
-            free,
-            buildList {
-                add(NoirServersAddEntry(GlassIcons.Clipboard, Res.string.servers_add_clipboard, onPasteLink))
-                add(NoirServersAddEntry(GlassIcons.Folder, Res.string.servers_add_file, onImportFile))
-                if (platform.supportsQrScan) add(NoirServersAddEntry(GlassIcons.QrFill, Res.string.servers_add_scan_qr, onScanQr))
-                add(NoirServersAddEntry(GlassIcons.Qr, Res.string.servers_add_scan_image, onScanQrImage))
-                add(NoirServersAddEntry(GlassIcons.Pencil, Res.string.servers_add_manual, onManual))
-                add(NoirServersAddEntry(GlassIcons.Code, Res.string.servers_add_custom, onCustom))
-            },
-        )
-        ServersAddGroup(
-            Res.string.add_group_tunnels,
-            free,
-            buildList {
-                add(NoirServersAddEntry(GlassIcons.Bolt, Res.string.psiphon_add_title, onPsiphon, free = true))
-                add(NoirServersAddEntry(GlassIcons.Code, Res.string.ssh_add_title, onSsh))
-                add(NoirServersAddEntry(GlassIcons.Cloud, Res.string.warp_add_title, onWarp, free = true))
-                if (platform.supportsSniSpoof) add(NoirServersAddEntry(GlassIcons.Wand, Res.string.snispoof_add_title, onSniSpoof))
-            },
-        )
-        ServersAddGroup(
-            Res.string.add_group_dns,
-            free,
-            listOf(
-                NoirServersAddEntry(GlassIcons.Globe, Res.string.dns_tunnel_add_title, onDnsTunnel),
-                NoirServersAddEntry(GlassIcons.Antenna, Res.string.master_dns_add_title, onMasterDns),
-            ),
-        )
-        ServersAddGroup(
-            Res.string.add_group_vpn,
-            free,
-            listOf(
-                NoirServersAddEntry(GlassIcons.LockShield, Res.string.openconnect_add_title, onOpenConnect),
-                NoirServersAddEntry(GlassIcons.Lock, Res.string.ikev2_add_title, onIkev2),
-            ),
-        )
-        ServersAddGroup(
-            Res.string.add_group_chains,
-            free,
-            listOf(
-                NoirServersAddEntry(GlassIcons.Link, Res.string.proxychain_add_title, onProxyChain),
-                NoirServersAddEntry(GlassIcons.Merge, Res.string.crosschain_add_title, onCrossChain),
-            ),
-        )
-        ServersAddGroup(
-            Res.string.add_group_subscription,
-            free,
-            listOf(NoirServersAddEntry(GlassIcons.Subscriptions, Res.string.subs_add, onSubscription)),
-        )
-        Spacer(Modifier.height(8.dp))
     }
 }
 
@@ -1436,88 +1335,10 @@ private fun ServersRadar(modifier: Modifier = Modifier) {
                 .size(58.dp)
                 .clip(CircleShape)
                 .background(c.raised2)
-                .border(1.dp, c.line2, CircleShape),
+                .border(noirHair, c.line2, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(GlassIcons.Server, contentDescription = null, tint = c.text, modifier = Modifier.size(24.dp))
         }
-    }
-}
-
-@Composable
-private fun ServersFreeHint(free: String) {
-    val c = Noir.colors
-    val shape = NoirShapes.small()
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .clip(shape)
-            .background(c.accent.copy(alpha = 0.08f))
-            .border(1.dp, c.accent.copy(alpha = 0.22f), shape)
-            .padding(14.dp),
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        ServersTag(free, color = c.onAccent, container = c.accent, modifier = Modifier.padding(top = 2.dp))
-        Text(stringResource(Res.string.add_free_hint), style = NoirType.body(14.sp), color = c.text, modifier = Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun ServersAddGroup(title: StringResource, free: String, entries: List<NoirServersAddEntry>) {
-    NoirEyebrow(stringResource(title), Modifier.padding(start = 22.dp, end = 22.dp, top = 20.dp, bottom = 8.dp))
-    NoirCard(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(0.dp),
-    ) {
-        entries.forEachIndexed { i, entry ->
-            if (i > 0) NoirHairline(Modifier.padding(start = 66.dp))
-            ServersAddRow(entry, free)
-        }
-    }
-}
-
-@Composable
-private fun ServersAddRow(entry: NoirServersAddEntry, free: String) {
-    val c = Noir.colors
-    val haptics = rememberNoirHaptics()
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = noirHighlight(),
-                role = Role.Button,
-            ) {
-                haptics.tick()
-                entry.onClick()
-            }
-            .heightIn(min = 58.dp)
-            .padding(horizontal = 14.dp, vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Box(
-            Modifier
-                .size(38.dp)
-                .clip(CircleShape)
-                .background(if (entry.free) c.accent.copy(alpha = 0.16f) else c.raised3),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(entry.icon, contentDescription = null, tint = if (entry.free) c.accent else c.text, modifier = Modifier.size(18.dp))
-        }
-        Text(
-            stringResource(entry.label),
-            style = NoirType.body(16.sp, FontWeight.Medium),
-            color = c.text,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        if (entry.free) {
-            ServersTag(free, color = c.onAccent, container = c.accent)
-        }
-        Icon(GlassIcons.ChevronRight, contentDescription = null, tint = c.text3, modifier = Modifier.size(13.dp))
     }
 }

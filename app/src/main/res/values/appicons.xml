@@ -1,0 +1,8 @@
+<resources>
+    <string name="appicon_calculator">Calculator</string>
+    <string name="appicon_notes">Notes</string>
+    <string name="appicon_clock">Clock</string>
+    <string name="appicon_weather">Weather</string>
+    <string name="appicon_music">Music</string>
+    <string name="appicon_book">Dictionary</string>
+</resources>

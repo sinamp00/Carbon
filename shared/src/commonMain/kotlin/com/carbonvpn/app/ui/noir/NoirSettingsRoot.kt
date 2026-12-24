@@ -82,6 +82,10 @@ internal fun NoirSettingsRoot(
 ) {
     val c = Noir.colors
     val platform = LocalPlatform.current
+    val fa = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+    // The dressed designs have one choice, their colour.
+    val pixel = com.carbonvpn.app.ui.theme.PixelMode.on || com.carbonvpn.app.ui.theme.LocalAppDesign.current.skin
+    val pixelColor = if (pixel) (if (fa) "انتخاب رنگ" else "Choose a colour") else null
     var checkTrigger by remember { mutableIntStateOf(0) }
     var checking by remember { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -116,10 +120,21 @@ internal fun NoirSettingsRoot(
                 add(
                     NoirSettingsEntry(
                         stringResource(Res.string.title_ui_settings),
-                        stringResource(Res.string.noir_settings_design_name),
+                        stringResource(
+                            com.carbonvpn.app.ui.settings.SkinNames.firstOrNull { it.first == settings.appDesign }?.second
+                                ?: if (pixel) Res.string.arcade_design_name else Res.string.noir_settings_design_name,
+                        ),
                         SettingsArts.Appearance,
                         listOf(stringResource(Res.string.summary_ui_settings), stringResource(Res.string.title_pref_live_notif), stringResource(Res.string.settings_group_notification), stringResource(Res.string.home_design_title)),
                     ) { onOpen(SettingsPage.Ui) },
+                )
+                if (platform.appIcon != null) add(
+                    NoirSettingsEntry(
+                        com.carbonvpn.app.ui.settings.AppIconText.current().title,
+                        null,
+                        SettingsArts.Icon,
+                        listOf(com.carbonvpn.app.ui.settings.AppIconText.current().summary, "icon logo لوگو widget ویجت"),
+                    ) { onOpen(SettingsPage.AppIcon) },
                 )
                 add(
                     NoirSettingsEntry(
@@ -362,7 +377,7 @@ internal fun NoirSettingsRoot(
     )
     val extras = listOf(
         NoirSettingsEntry(
-            stringResource(Res.string.noir_settings_customize_title),
+            pixelColor ?: stringResource(Res.string.noir_settings_customize_title),
             null,
             SettingsArts.Appearance,
             listOf(stringResource(Res.string.noir_settings_customize_sub)),
@@ -399,8 +414,8 @@ internal fun NoirSettingsRoot(
             )
             NoirSettingsGroup(title = null, modifier = Modifier.noirSettingsRise(1)) {
                 NoirSettingsBannerRow(
-                    stringResource(Res.string.noir_settings_customize_title),
-                    stringResource(Res.string.noir_settings_customize_sub),
+                    pixelColor ?: stringResource(Res.string.noir_settings_customize_title),
+                    if (pixelColor != null) (if (fa) "رنگ روشن این طراحی" else "The bright colour of this design") else stringResource(Res.string.noir_settings_customize_sub),
                     SettingsArts.Appearance,
                 ) { onCustomize() }
             }
@@ -523,6 +538,6 @@ private fun NoirSettingsAppCard(onClick: () -> Unit, modifier: Modifier) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        NoirSettingsChevron()
+        NoirSettingsGo()
     }
 }

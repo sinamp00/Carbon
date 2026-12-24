@@ -1,11 +1,5 @@
 package com.carbonvpn.app.ui.settings
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,21 +7,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -56,13 +44,12 @@ import com.carbonvpn.app.shared.resources.support_telegram
 import com.carbonvpn.app.shared.resources.support_telegram_sub
 import com.carbonvpn.app.shared.resources.support_title
 import com.carbonvpn.app.shared.resources.support_ways
+import com.carbonvpn.app.domain.model.AppDesign
+import com.carbonvpn.app.ui.bento.BentoShapes
 import com.carbonvpn.app.ui.components.QrCode
 import com.carbonvpn.app.ui.platform.LocalPlatform
+import com.carbonvpn.app.ui.theme.LocalAppDesign
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.PI
-import kotlin.math.hypot
-import kotlin.math.min
-import kotlin.math.sin
 
 private const val TELEGRAM = "https://t.me/Carbon_git"
 
@@ -80,18 +67,32 @@ fun SupportPage(contentPadding: PaddingValues, modifier: Modifier, reduceMotion:
         modifier = modifier,
         art = SettingsArts.Support,
     ) {
-        val card = RoundedCornerShape(28.dp)
+        val bento = LocalAppDesign.current == AppDesign.Bento
+        val card = when (LocalAppDesign.current) {
+            AppDesign.Bento -> BentoShapes.card()
+            AppDesign.Old -> RoundedCornerShape(16.dp)
+            else -> RoundedCornerShape(28.dp)
+        }
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(card).background(look.fill).border(1.dp, look.line, card).padding(20.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(card).background(if (bento) look.accent else look.fill).border(1.dp, if (bento) look.accent else look.line, card).padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            DotHeart(look.text, still = reduceMotion, Modifier.fillMaxWidth().padding(horizontal = 12.dp))
+            if (LocalAppDesign.current == AppDesign.Ascii) Text("$ carbon --support", style = look.body.copy(fontSize = 12.sp, textDirection = androidx.compose.ui.text.style.TextDirection.Ltr), color = look.soft, modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp), textAlign = TextAlign.Left)
+            SupportHero(look, still = reduceMotion, Modifier.fillMaxWidth())
             Text(
-                stringResource(Res.string.support_intro), style = look.body, color = look.soft, textAlign = TextAlign.Center,
+                stringResource(Res.string.support_intro), style = look.body, color = if (bento) look.onAccent else look.soft, textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 20.dp, bottom = 20.dp),
             )
-            AiButton(stringResource(Res.string.support_star), primary = true, enabled = true, modifier = Modifier.fillMaxWidth()) {
-                platform.openUri(GitHubReleases.PROJECT_URL)
+            if (bento) {
+                // The tile itself is the accent, so its button is the ink.
+                Text(
+                    stringResource(Res.string.support_star), style = look.body.copy(fontWeight = FontWeight.SemiBold), color = look.accent, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().clip(card).background(look.onAccent).clickable(role = Role.Button) { platform.openUri(GitHubReleases.PROJECT_URL) }.padding(vertical = 16.dp),
+                )
+            } else {
+                AiButton(stringResource(Res.string.support_star), primary = true, enabled = true, modifier = Modifier.fillMaxWidth()) {
+                    platform.openUri(GitHubReleases.PROJECT_URL)
+                }
             }
         }
 
@@ -116,23 +117,6 @@ fun SupportPage(contentPadding: PaddingValues, modifier: Modifier, reduceMotion:
     }
 }
 
-private const val COLS = 25
-private const val ROWS = 15
-private val HEART = listOf(
-    "..###...###..",
-    ".#####.#####.",
-    "#############",
-    "#############",
-    "#############",
-    ".###########.",
-    "..#########..",
-    "...#######...",
-    "....#####....",
-    ".....###.....",
-    "......#......",
-)
-private val Rose = Color(0xFFFF6F9F)
-
 /** The one request for a star, after a few connections that worked. */
 @Composable
 internal fun StarRequest(onDismiss: () -> Unit) {
@@ -143,23 +127,6 @@ internal fun StarRequest(onDismiss: () -> Unit) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             AiButton(stringResource(Res.string.support_star), primary = true, enabled = true, modifier = Modifier.fillMaxWidth()) { onDismiss(); platform.openUri(GitHubReleases.PROJECT_URL) }
             AiButton(stringResource(Res.string.rate_action_later), primary = false, enabled = true, modifier = Modifier.fillMaxWidth(), onClick = onDismiss)
-        }
-    }
-}
-
-/** A heart in the home screen's dots, with a beat that runs outwards from its middle. */
-@Composable
-private fun DotHeart(dot: Color, still: Boolean, modifier: Modifier) {
-    val beat: State<Float> = if (still) remember { mutableFloatStateOf(0f) }
-        else rememberInfiniteTransition(label = "heart").animateFloat(0f, 1f, infiniteRepeatable(tween(2_400, easing = LinearEasing)), label = "beat")
-    Canvas(modifier.aspectRatio(COLS / ROWS.toFloat())) {
-        val step = min(size.width / COLS, size.height / ROWS)
-        for (row in 0 until ROWS) for (col in 0 until COLS) {
-            val inside = HEART.getOrNull(row - (ROWS - HEART.size) / 2)?.getOrNull(col - (COLS - HEART[0].length) / 2) == '#'
-            val center = Offset((col + 0.5f) * size.width / COLS, (row + 0.5f) * size.height / ROWS)
-            if (!inside) { drawCircle(dot.copy(alpha = 0.09f), step * 0.30f, center); continue }
-            val wave = if (still) 0.6f else (sin((beat.value * 2 - hypot(col - (COLS - 1) / 2f, row - (ROWS - 1) / 2f) / 8f) * PI.toFloat()) + 1f) / 2f
-            drawCircle(Rose.copy(alpha = 0.45f + 0.55f * wave), step * (0.31f + 0.09f * wave), center)
         }
     }
 }

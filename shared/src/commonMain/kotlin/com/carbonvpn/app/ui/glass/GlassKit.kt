@@ -225,14 +225,13 @@ fun glassRowIndication(): Indication {
 @Composable
 fun Modifier.glassPress(source: InteractionSource, scale: Float = 1.07f): Modifier {
     val pressed by source.collectIsPressedAsState()
-    val s by animateFloatAsState(
-        if (pressed) scale else 1f,
-        spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium),
-        label = "glass-press",
-    )
+    // Width and height swing at their own pace and pass each other, so the glass wobbles like a drop. The
+    // two springs are those of liquid-glass by bilalgursen (MIT, github.com/bilalgursen/liquid-glass).
+    val wide = animateFloatAsState(if (pressed) scale else 1f, spring(dampingRatio = 0.42f, stiffness = 289f * 2f), label = "glass-press-x")
+    val tall = animateFloatAsState(if (pressed) scale else 1f, spring(dampingRatio = 0.34f, stiffness = 144f * 2f), label = "glass-press-y")
     return graphicsLayer {
-        scaleX = s
-        scaleY = s
+        scaleX = wide.value
+        scaleY = tall.value
     }
 }
 

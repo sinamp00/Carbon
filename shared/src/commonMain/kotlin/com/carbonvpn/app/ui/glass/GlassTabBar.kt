@@ -1,5 +1,6 @@
 package com.carbonvpn.app.ui.glass
 
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -305,11 +306,10 @@ private fun TabPill(
             spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium),
             label = "glass-bar-scale",
         )
-        val platterX by animateDpAsState(
-            tabWidth * currentIndex,
-            spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow),
-            label = "glass-platter",
-        )
+        // The front edge leaves first and the back one follows, so the plate stretches on its way like a drop.
+        val home = tabWidth * currentIndex
+        val edgeA = animateDpAsState(home, spring(dampingRatio = 0.7f, stiffness = 420f), label = "glass-platter-a")
+        val edgeB = animateDpAsState(home, spring(dampingRatio = 0.8f, stiffness = 190f), label = "glass-platter-b")
         val platterAlpha by animateFloatAsState(if (holding) 0f else 1f, label = "glass-platter-alpha")
         val shape = GlassShapes.capsule
         val surface = if (backdrop != null && isRenderEffectSupported()) c.chrome else c.chromeSolid.copy(alpha = 0.95f)
@@ -328,7 +328,8 @@ private fun TabPill(
                             effects = {
                                 vibrancy()
                                 blur(12.dp.toPx())
-                                lens(14.dp.toPx(), 26.dp.toPx())
+                                // The rim splits the light a little, as thick glass does.
+                                lens(14.dp.toPx(), 26.dp.toPx(), chromaticAberration = true)
                             },
                             highlight = { glassHighlightOf(tilt) },
                             shadow = { Shadow(radius = 24.dp, color = c.shadow) },
@@ -375,13 +376,24 @@ private fun TabPill(
         ) {
             Box(
                 Modifier
-                    .offset(x = pad + platterX, y = pad)
-                    .width(tabWidth)
+                    .offset(y = pad)
+                    .fillMaxWidth()
                     .fillMaxHeight()
                     .padding(bottom = pad * 2)
                     .graphicsLayer { alpha = platterAlpha }
-                    .clip(shape)
-                    .background(c.platter),
+                    .drawBehind {
+                        val a = edgeA.value.toPx(); val b = edgeB.value.toPx()
+                        val long = kotlin.math.abs(a - b)
+                        val from = pad.toPx() + kotlin.math.min(a, b)
+                        val w = tabWidth.toPx() + long
+                        // What it gains in length it loses in height.
+                        val h = size.height * (1f - (long / size.width * 0.55f).coerceAtMost(0.22f))
+                        val x = if (layoutDirection == LayoutDirection.Rtl) size.width - from - w else from
+                        drawRoundRect(
+                            c.platter, androidx.compose.ui.geometry.Offset(x, (size.height - h) / 2f),
+                            androidx.compose.ui.geometry.Size(w, h), androidx.compose.ui.geometry.CornerRadius(h / 2f),
+                        )
+                    },
             )
             Row(Modifier.fillMaxSize().padding(pad)) {
                 tabs.forEachIndexed { index, dest ->

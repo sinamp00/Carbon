@@ -168,4 +168,12 @@
     <string name="widget_upload">上传</string>
     <string name="widget_toggle_label">Carbon 开关</string>
     <string name="widget_toggle_description">轻点一下即可连接或断开。</string>
+    <string name="widget_map_label">Carbon 地图</string>
+    <string name="widget_map_description">在世界地图上显示你的出口，并带开关。</string>
+    <string name="widget_flag_label">Carbon 国旗</string>
+    <string name="widget_flag_description">以圆点绘制的出口国家国旗。</string>
+    <string name="widget_graph_label">Carbon 速度</string>
+    <string name="widget_graph_description">下载与上传的实时图表。</string>
+    <string name="widget_servers_label">Carbon 服务器</string>
+    <string name="widget_servers_description">主屏幕上的四个服务器，轻点即可切换。</string>
 </resources>

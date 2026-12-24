@@ -168,4 +168,12 @@
     <string name="widget_upload">Отдача</string>
     <string name="widget_toggle_label">Переключатель Carbon</string>
     <string name="widget_toggle_description">Подключение и отключение одним касанием.</string>
+    <string name="widget_map_label">Карта Carbon</string>
+    <string name="widget_map_description">Ваш маршрут на карте мира и переключатель.</string>
+    <string name="widget_flag_label">Флаг Carbon</string>
+    <string name="widget_flag_description">Флаг страны выхода из точек.</string>
+    <string name="widget_graph_label">Скорость Carbon</string>
+    <string name="widget_graph_description">Живой график загрузки и отдачи.</string>
+    <string name="widget_servers_label">Серверы Carbon</string>
+    <string name="widget_servers_description">Четыре сервера на главном экране; коснитесь, чтобы сменить.</string>
 </resources>

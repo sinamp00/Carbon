@@ -87,7 +87,7 @@ import com.carbonvpn.app.ui.platform.appVerticalScroll
 enum class SettingsPage {
     Root, Ui, Vpn, Core, Routing, PerApp, Mux, Fragment, Observatory, Advanced, Mode, Assets, SingBox,
     DnsProtocols, Tor, TorBridges, Ssh, Support, SpeedTest, Map, Privacy, Monitor, Ai, AiChat, NavBar, DnsScanner, About,
-    NoirStyle, Global, Share, Method,
+    NoirStyle, Global, Share, Method, AppIcon,
 }
 
 @Composable
@@ -208,7 +208,7 @@ fun SettingsScreen(
     ) {
     stateHolder.SaveableStateProvider(shown) {
         when (shown) {
-            SettingsPage.Root -> if (settings.appDesign == AppDesign.Noir) {
+            SettingsPage.Root -> if (settings.appDesign.noirLayout) {
                 com.carbonvpn.app.ui.noir.NoirSettingsRoot(
                     settings = settings,
                     contentPadding = contentPadding,
@@ -217,7 +217,8 @@ fun SettingsScreen(
                     onAbout = { page = SettingsPage.About },
                     onCustomize = {
                         noirFrom = SettingsPage.Root
-                        page = SettingsPage.NoirStyle
+                        // The pixel-art design has only a colour to choose, and it is on the Appearance page.
+                        page = if (settings.appDesign == AppDesign.Arcade || settings.appDesign.skin) SettingsPage.Ui else SettingsPage.NoirStyle
                     },
                     onReplayTour = onReplayTour,
                     onReplaySetup = onReplaySetup,
@@ -291,6 +292,7 @@ fun SettingsScreen(
             SettingsPage.Ssh -> SshPage(settings, contentPadding, modifier, onUpdate)
             SettingsPage.Support -> SupportPage(contentPadding, modifier, settings.reduceMotion)
             SettingsPage.Privacy -> PrivacyPage(contentPadding, modifier)
+            SettingsPage.AppIcon -> AppIconPage(contentPadding, modifier)
             SettingsPage.Monitor -> LiveMonitorPage(contentPadding, modifier)
             SettingsPage.Ai -> ai?.let {
                 AiAssistantPage(
@@ -407,6 +409,7 @@ private fun RootPage(
                 stringResource(Res.string.summary_ui_settings),
                 art = SettingsArts.Appearance,
             ) { onOpen(SettingsPage.Ui) }
+            if (platform.appIcon != null) SettingsMenuRow(AppIconText.current().title, AppIconText.current().summary, art = SettingsArts.Icon) { onOpen(SettingsPage.AppIcon) }
             SettingsMenuRow(
                 stringResource(Res.string.title_mode_settings),
                 stringResource(Res.string.summary_mode_settings),
@@ -657,6 +660,7 @@ private fun GlassRoot(
             GlassEntry(stringResource(Res.string.title_advanced), null, SettingsArts.Advanced, listOf(stringResource(Res.string.summary_advanced))) { onOpen(SettingsPage.Advanced) },
         ),
         buildList {
+            if (platform.appIcon != null) add(GlassEntry(AppIconText.current().title, null, SettingsArts.Icon, listOf(AppIconText.current().summary, "icon logo لوگو widget ویجت")) { onOpen(SettingsPage.AppIcon) })
             add(GlassEntry(stringResource(Res.string.nav_style_title), null, SettingsArts.Mode, listOf(navTabsSummary(settings))) { onOpen(SettingsPage.NavBar) })
             add(GlassEntry(stringResource(Res.string.monitor_title), null, SettingsArts.Monitor, listOf(stringResource(Res.string.monitor_subtitle))) { onOpen(SettingsPage.Monitor) })
             if (hasAi) add(GlassEntry(stringResource(Res.string.ai_title), null, SettingsArts.Ai, listOf(stringResource(Res.string.ai_subtitle), "AI ChatGPT OpenAI Gemini Claude DeepSeek")) { onOpen(SettingsPage.Ai) })
@@ -702,10 +706,20 @@ private fun GlassRoot(
             com.carbonvpn.app.ui.glass.GlassGroup {
                 GlassAppCard(onAbout)
             }
+            // What the tour stops at here, by the picture each row carries.
+            val stops = mapOf(
+                SettingsArts.Appearance to TourTargets.SETTINGS_LOOK, SettingsArts.Core to TourTargets.SETTINGS_CORE,
+                SettingsArts.Routing to TourTargets.SETTINGS_ROUTING, SettingsArts.Dns to TourTargets.SETTINGS_TUNNELS,
+                SettingsArts.SpeedTest to TourTargets.SETTINGS_TOOLS, SettingsArts.Support to TourTargets.SETTINGS_SUPPORT,
+                SettingsArts.About to TourTargets.SETTINGS_ABOUT,
+            )
             groups.filter { it.isNotEmpty() }.forEach { group ->
                 Spacer(Modifier.height(28.dp))
                 com.carbonvpn.app.ui.glass.GlassGroup(inset = 58.dp) {
-                    group.forEach { GlassEntryRow(it) }
+                    group.forEach { entry ->
+                        val stop = stops[entry.art]
+                        androidx.compose.foundation.layout.Box(if (stop == null) Modifier else Modifier.tourTargetInPage(stop)) { GlassEntryRow(entry) }
+                    }
                 }
             }
         } else {
@@ -745,7 +759,7 @@ private fun GlassEntryRow(entry: GlassEntry) {
 @Composable
 private fun GlassAppCard(onClick: () -> Unit) {
     val c = com.carbonvpn.app.ui.glass.Glass.colors
-    val shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+    val shape = com.carbonvpn.app.ui.theme.RoundedCornerShape(14.dp)
     androidx.compose.foundation.layout.Row(
         Modifier
             .fillMaxWidth()
@@ -811,6 +825,9 @@ private fun BentoRoot(
             AppDesign.Old -> Res.string.home_design_old
             AppDesign.Glass -> Res.string.glass_design_name
             AppDesign.Noir -> Res.string.noir_settings_design_name
+            AppDesign.Arcade -> Res.string.arcade_design_name
+            AppDesign.Ascii -> Res.string.ascii_design_name
+            AppDesign.Xp -> Res.string.xp_design_name
         },
     )
     val paletteName = stringResource(
@@ -1050,6 +1067,13 @@ private fun BentoRoot(
             art = SettingsArts.Assets,
             keywords = listOf(stringResource(Res.string.title_pref_geo_files_source)),
         ) { onOpen(SettingsPage.Assets) })
+        if (platform.appIcon != null) add(com.carbonvpn.app.ui.bento.BentoHubEntry(
+            key = "app-icon",
+            title = AppIconText.current().title,
+            summary = AppIconText.current().summary,
+            art = SettingsArts.Icon,
+            keywords = listOf("icon", "logo", "لوگو"),
+        ) { onOpen(SettingsPage.AppIcon) })
         add(com.carbonvpn.app.ui.bento.BentoHubEntry(
             key = "support",
             title = stringResource(Res.string.support_title),
@@ -1499,7 +1523,7 @@ private fun UiPage(
         val bentoDesign = s.appDesign == AppDesign.Bento
         val pixelFamily = s.appDesign == AppDesign.Pixel || oldHome
         val bentoSeeded = bentoDesign && s.bento.palette in BentoSeededPalettes
-        val noirDesign = s.appDesign == AppDesign.Noir
+        val noirDesign = s.appDesign.noirLayout
         SettingsGroup(title = if (glassDesign || noirDesign) stringResource(Res.string.home_design_title) else null) {
             AppDesignPicker(
                 selected = s.appDesign,
@@ -1516,7 +1540,10 @@ private fun UiPage(
             com.carbonvpn.app.ui.glass.GlassFooter(stringResource(Res.string.design_settings_note))
             com.carbonvpn.app.ui.glass.GlassAppearanceSection(s, onUpdate)
             com.carbonvpn.app.ui.glass.GlassLookSection(s, onUpdate)
+        } else if (s.appDesign == AppDesign.Arcade || s.appDesign.skin) {
+            SettingsGroup { com.carbonvpn.app.ui.noir.ArcadeColorRow(s, onUpdate) }
         } else if (noirDesign) {
+            SettingsGroup { com.carbonvpn.app.ui.noir.NoirThemeRow(s.themeMode) { mode -> onUpdate { it.copy(themeMode = mode) } } }
             SettingsGroup {
                 SettingsMenuRow(
                     title = stringResource(Res.string.noir_settings_customize_title),

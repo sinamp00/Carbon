@@ -1,5 +1,28 @@
 package com.carbonvpn.app.ui.carbon
 
+import org.jetbrains.compose.resources.stringResource
+import kotlinx.coroutines.delay
+import com.carbonvpn.app.ui.onboarding.tourTarget
+import com.carbonvpn.app.ui.onboarding.TourTargets
+import com.carbonvpn.app.ui.format.ltrIsolate
+import com.carbonvpn.app.ui.format.formatBytes
+import com.carbonvpn.app.ui.bento.HomeMore
+import com.carbonvpn.app.ui.bento.BentoType
+import com.carbonvpn.app.ui.bento.BentoMetrics
+import com.carbonvpn.app.ui.bento.BentoIconButton
+import com.carbonvpn.app.ui.bento.BentoHomeTrouble
+import com.carbonvpn.app.ui.bento.BentoHomeRest
+import com.carbonvpn.app.shared.resources.logs_title
+import com.carbonvpn.app.shared.resources.ic_description
+import com.carbonvpn.app.shared.resources.Res
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -33,8 +56,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.carbonvpn.app.ui.theme.CircleShape
+import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -88,7 +111,7 @@ private fun statusOf(state: ConnectionState, labels: CarbonHomeLabels): String =
  * speed tiles. The page scrolls, so a short screen shows all of it.
  */
 @Composable
-fun CarbonStyledHome(
+internal fun CarbonStyledHome(
     style: CarbonHomeStyle,
     ui: ConnectionUiState,
     active: BentoActiveServer?,
@@ -98,37 +121,36 @@ fun CarbonStyledHome(
     onBrowseConfigs: () -> Unit,
     labels: CarbonHomeLabels = CarbonHomeLabels(),
     more: CarbonDashboardLabels = CarbonDashboardLabels(),
+    extra: HomeMore? = null,
 ) {
     val c = Bento.colors
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(contentPadding).padding(horizontal = 16.dp),
     ) {
-        Text(
-            "Carbon", fontSize = 44.sp, fontWeight = FontWeight.Bold, color = c.ink, maxLines = 1,
-            modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 12.dp),
-        )
+        CarbonHomeTitle(extra)
+        extra?.let { BentoHomeTrouble(ui, it.info, onToggleConnection, onBrowseConfigs, it.onLogs) }
         if (style == CarbonHomeStyle.Easy) {
             EasyHome(ui, active, pingMs, onToggleConnection, onBrowseConfigs, labels, more)
             Spacer(Modifier.height(24.dp))
             return@Column
         }
-        when (style) {
-            CarbonHomeStyle.Modern -> ModernCard(ui.state, labels, onToggleConnection)
+        Box(Modifier.tourTarget(TourTargets.CORE)) { when (style) {
+            CarbonHomeStyle.Modern -> ModernCard(ui.state, active, labels, onToggleConnection)
             CarbonHomeStyle.Slider -> SliderCard(ui.state, labels, more, onToggleConnection)
             CarbonHomeStyle.Centered -> CenteredCard(ui.state, active, labels, onToggleConnection)
             else -> DockCard(ui, labels, more, onToggleConnection)
-        }
+        } }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(labels.server, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = c.ink, modifier = Modifier.weight(1f))
             Text(labels.changeServer, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = c.ink,
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onBrowseConfigs).padding(6.dp))
         }
-        ServerRow(active, labels, more, onBrowseConfigs)
-        if (style != CarbonHomeStyle.Dock) {
+        Box(Modifier.tourTarget(TourTargets.CONFIG_CARD)) { ServerRow(active, labels, more, onBrowseConfigs, joined = style != CarbonHomeStyle.Dock && Bento.prefs.homeSpeed) }
+        if (style != CarbonHomeStyle.Dock && Bento.prefs.homeSpeed) {
             Spacer(Modifier.height(3.dp))
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).tourTarget(TourTargets.TRAFFIC), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 SpeedTile(more.download, ui.downloadBps, ui.totalDownload, true,
                     RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomEnd = 6.dp, bottomStart = 28.dp),
                     Modifier.weight(1f).fillMaxHeight())
@@ -137,8 +159,24 @@ fun CarbonStyledHome(
                     Modifier.weight(1f).fillMaxHeight())
             }
         }
+        extra?.let { HomeRest(ui, it) }
         Spacer(Modifier.height(24.dp))
     }
+}
+
+/** The wordmark in the size the person chose, with the log beside it. */
+@Composable
+internal fun CarbonHomeTitle(extra: HomeMore?) {
+    Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("Carbon", style = BentoType.display(), color = Bento.colors.ink, maxLines = 1, modifier = Modifier.weight(1f))
+        if (extra != null) BentoIconButton(Res.drawable.ic_description, stringResource(Res.string.logs_title), extra.onLogs)
+    }
+}
+
+/** The board's lower half, under the styles that leave the page half empty. */
+@Composable
+internal fun HomeRest(ui: ConnectionUiState, extra: HomeMore) {
+    Column(Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(BentoMetrics.gap())) { BentoHomeRest(ui, extra) }
 }
 
 /** The round power button the styles share; a spinner while busy. */
@@ -164,7 +202,7 @@ private fun PowerKnob(state: ConnectionState, size: androidx.compose.ui.unit.Dp,
 
 /** Modern card: the state large on the left, the power button on the right. */
 @Composable
-private fun ModernCard(state: ConnectionState, labels: CarbonHomeLabels, onToggle: () -> Unit) {
+private fun ModernCard(state: ConnectionState, active: BentoActiveServer?, labels: CarbonHomeLabels, onToggle: () -> Unit) {
     val c = Bento.colors
     val live = state == ConnectionState.Connected
     Column(
@@ -173,7 +211,7 @@ private fun ModernCard(state: ConnectionState, labels: CarbonHomeLabels, onToggl
             .background(c.stage).padding(18.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(labels.server.uppercase(), fontSize = 11.sp, letterSpacing = 1.sp, color = c.onStage.copy(alpha = 0.7f), modifier = Modifier.weight(1f))
+            Text(active?.name ?: labels.noServer, fontSize = 13.sp, color = c.onStage.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Box(Modifier.size(10.dp).clip(CircleShape).background(if (live) c.good else c.onStage.copy(alpha = 0.4f)))
         }
         Spacer(Modifier.height(12.dp))
@@ -200,10 +238,19 @@ private fun SliderCard(state: ConnectionState, labels: CarbonHomeLabels, more: C
             val density = LocalDensity.current
             val travel = with(density) { (maxWidth - knob - 8.dp).toPx() }
             val scope = rememberCoroutineScope()
+            val nowOn = rememberUpdatedState(live || state.busy())
             val offset = remember { Animatable(0f) }
-            LaunchedEffect(live) { offset.snapTo(if (live) travel else 0f) }
+            val on = live || state == ConnectionState.Connecting || state == ConnectionState.Reconnecting
+            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+            var placed by remember { mutableStateOf(false) }
+            // The knob rests where the state is; it slides there, except the first time and when the width changes.
+            LaunchedEffect(on, travel) {
+                val end = if (on) travel else 0f
+                if (placed) offset.animateTo(end, spring(dampingRatio = 0.75f, stiffness = 380f)) else offset.snapTo(end)
+                placed = true
+            }
             Text(
-                if (live) "‹  ${labels.connected}" else "${more.tapToConnect}  ›",
+                if (on) more.slideOff else more.slideOn,
                 color = c.onLime, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.align(Alignment.Center),
             )
@@ -212,11 +259,15 @@ private fun SliderCard(state: ConnectionState, labels: CarbonHomeLabels, more: C
                     .size(knob).clip(CircleShape).background(c.onLime)
                     .draggable(
                         orientation = Orientation.Horizontal,
+                        // The rail starts on the right in Persian, so a pull to the left is forward.
+                        reverseDirection = rtl,
                         state = rememberDraggableState { d -> scope.launch { offset.snapTo((offset.value + d).coerceIn(0f, travel)) } },
                         onDragStopped = {
-                            val end = if (live) offset.value < travel * 0.15f else offset.value > travel * 0.85f
-                            if (end) onToggle()
-                            offset.animateTo(if (end != live) travel else 0f, spring())
+                            val crossed = if (on) offset.value < travel * 0.3f else offset.value > travel * 0.7f
+                            if (crossed) onToggle()
+                            offset.animateTo(if (crossed != on) travel else 0f, spring(dampingRatio = 0.75f))
+                            // Refused or failed at once: go back to where things stand.
+                            if (crossed) { delay(1_800); offset.animateTo(if (nowOn.value) travel else 0f, spring(dampingRatio = 0.75f)) }
                         },
                     )
                     .clickable(role = Role.Button, onClick = onToggle),
@@ -234,8 +285,8 @@ private fun SliderCard(state: ConnectionState, labels: CarbonHomeLabels, more: C
 private fun CenteredCard(state: ConnectionState, active: BentoActiveServer?, labels: CarbonHomeLabels, onToggle: () -> Unit) {
     val c = Bento.colors
     val live = state == ConnectionState.Connected
-    val spin = rememberInfiniteTransition(label = "orbit")
-    val sweep by spin.animateFloat(0f, 1f, infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart), label = "sweep")
+    // Runs only while connecting, and is read while drawing.
+    val sweep = if (state.busy()) rememberInfiniteTransition(label = "orbit").animateFloat(0f, 1f, infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart), label = "sweep") else null
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(c.stage).padding(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             PowerKnob(state, 92.dp, onToggle)
@@ -246,14 +297,12 @@ private fun CenteredCard(state: ConnectionState, active: BentoActiveServer?, lab
             }
         }
         Spacer(Modifier.height(16.dp))
-        BoxWithConstraints(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(c.onStage.copy(alpha = 0.16f))) {
-            val fill = when {
-                live -> 1f
-                state.busy() -> sweep
-                else -> 0f
-            }
-            Box(Modifier.fillMaxHeight().width(maxWidth * fill).clip(CircleShape).background(c.lime))
-        }
+        Box(
+            Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(c.onStage.copy(alpha = 0.16f)).drawBehind {
+                val w = size.width * (sweep?.value ?: if (live) 1f else 0f)
+                drawRoundRect(c.lime, Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - w else 0f, 0f), Size(w, size.height), CornerRadius(size.height / 2f))
+            },
+        )
     }
 }
 
@@ -275,7 +324,7 @@ private fun DockCard(ui: ConnectionUiState, labels: CarbonHomeLabels, more: Carb
             listOf(more.download to ui.totalDownload, more.upload to ui.totalUpload).forEach { (label, total) ->
                 Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(c.onStage.copy(alpha = 0.1f)).padding(12.dp)) {
                     Text(label, fontSize = 12.sp, color = c.onStage.copy(alpha = 0.7f))
-                    Text(com.carbonvpn.app.ui.format.formatBytes(total), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.onStage)
+                    Text(ltrIsolate(formatBytes(total)), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = c.onStage)
                 }
             }
         }
@@ -310,7 +359,7 @@ private fun EasyHome(
     val panel by animateColorAsState(if (live) c.stage else c.surface, label = "easy-panel")
     val ink = if (live) c.onStage else c.ink
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(panel).padding(20.dp)) {
+        Column(Modifier.fillMaxWidth().tourTarget(TourTargets.CORE).clip(RoundedCornerShape(32.dp)).background(panel).padding(20.dp)) {
             Text(statusOf(ui.state, labels), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = ink)
             Spacer(Modifier.height(16.dp))
             Row(
@@ -321,28 +370,27 @@ private fun EasyHome(
                 if (ui.state.busy()) CircularProgressIndicator(Modifier.size(28.dp), color = c.onLime, strokeWidth = 3.dp)
                 else Icon(GlassIcons.Power, contentDescription = null, tint = c.onLime, modifier = Modifier.size(30.dp))
                 Spacer(Modifier.width(12.dp))
-                Text(if (live) more.disconnect else more.connect,
+                Text(if (live) more.disconnect else if (ui.state.busy()) more.cancel else more.connect,
                     fontSize = 22.sp, fontWeight = FontWeight.Bold, color = c.onLime, maxLines = 1)
             }
         }
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(c.surface2).clickable(onClick = onServers).padding(18.dp),
+            Modifier.fillMaxWidth().tourTarget(TourTargets.CONFIG_CARD).clip(RoundedCornerShape(26.dp)).background(c.surface2).clickable(onClick = onServers).padding(18.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(14.dp).clip(CircleShape).background(if (live) c.good else c.muted))
             Spacer(Modifier.width(14.dp))
             Text(active?.name ?: labels.noServer, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = c.ink,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            Text("›", fontSize = 26.sp, color = c.muted)
+            Icon(GlassIcons.ChevronRight, contentDescription = null, tint = c.muted, modifier = Modifier.size(18.dp))
         }
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(c.blue.container).padding(18.dp),
+            Modifier.fillMaxWidth().tourTarget(TourTargets.TRAFFIC).clip(RoundedCornerShape(26.dp)).background(c.blue.container).padding(18.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(if (live) pingMs?.takeIf { it > 0 }?.let { "$it ms" } ?: "—" else "—", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.blue.content)
+            Text(if (live) pingMs?.takeIf { it > 0 }?.let { ltrIsolate("%d ms".format(it)) } ?: "—" else "—", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.blue.content)
             Spacer(Modifier.weight(1f))
-            Text("↓ ${com.carbonvpn.app.ui.format.formatBytes(ui.totalDownload)}   ↑ ${com.carbonvpn.app.ui.format.formatBytes(ui.totalUpload)}",
-                fontSize = 15.sp, color = c.blue.content)
+            Text(ltrIsolate("↓ ${formatBytes(ui.totalDownload)}   ↑ ${formatBytes(ui.totalUpload)}"), fontSize = 15.sp, color = c.blue.content, maxLines = 1)
         }
     }
 }
@@ -356,6 +404,7 @@ fun carbonHomeStyleName(style: CarbonHomeStyle, fa: Boolean): String = when (sty
     CarbonHomeStyle.Dock -> if (fa) "کنترل داک" else "Dock control"
     CarbonHomeStyle.Easy -> if (fa) "ساده (حالت سالمندان)" else "Easy (Senior Mode)"
     CarbonHomeStyle.Pixel -> if (fa) "اکسپرسیو (Pixel)" else "Expressive (Pixel)"
+    CarbonHomeStyle.Tiles -> if (fa) "کاشی‌ها (بنتوی کامل)" else "Tiles (full Bento)"
 }
 
 /** Carbon 3's "Dashboard style" picker: two columns of small previews. */
@@ -364,7 +413,7 @@ fun CarbonHomeStylePicker(selected: CarbonHomeStyle, fa: Boolean, onSelect: (Car
     val c = Bento.colors
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(if (fa) "سبک داشبورد" else "Dashboard style", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.ink)
-        CarbonHomeStyle.entries.chunked(2).forEach { pair ->
+        (listOf(CarbonHomeStyle.Crest, CarbonHomeStyle.Tiles) + CarbonHomeStyle.entries).distinct().chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 pair.forEach { style ->
                     val on = style == selected
@@ -402,6 +451,13 @@ private fun StylePreview(style: CarbonHomeStyle) {
             Box(Modifier.size(50.dp).clip(RoundedCornerShape(16.dp)).background(faint), contentAlignment = Alignment.Center) {
                 CarbonMarkTile(32.dp)
             }
+        }
+        CarbonHomeStyle.Tiles -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Box(Modifier.fillMaxWidth().weight(1.1f).clip(RoundedCornerShape(9.dp)).background(faint))
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(c.blue.container, c.violet.container).forEach { Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(8.dp)).background(it)) }
+            }
+            Box(Modifier.fillMaxWidth().weight(0.9f).clip(CircleShape).background(c.lime))
         }
         CarbonHomeStyle.Modern -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
             bar(0.25f, faint, 5)

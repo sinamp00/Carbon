@@ -17,7 +17,7 @@ fun OnboardingLook(content: @Composable () -> Unit) {
     val colors = when {
         com.carbonvpn.app.ui.noir.Noir.active -> com.carbonvpn.app.ui.noir.Noir.colors.let { n ->
             base.copy(
-                dark = true, ground = n.ground, surface = n.raised2, surface2 = n.raised3, line = n.line,
+                dark = n.dark, ground = n.ground, surface = n.raised2, surface2 = n.raised3, line = n.line,
                 ink = n.text, muted = n.text2, stage = n.raised, onStage = n.text,
                 chipOnStage = n.raised3, lime = n.accent, onLime = n.onAccent, selected = n.raised3,
                 dock = n.raised, dockLine = n.line,
@@ -30,8 +30,8 @@ fun OnboardingLook(content: @Composable () -> Unit) {
                 lime = g.tint, onLime = Color.White, selected = g.fill2, dock = g.chromeSolid, dockLine = g.separator,
             )
         }
-        else -> null
+        else -> base
     }
-    if (colors == null) content()
-    else CompositionLocalProvider(LocalBentoStyle provides BentoStyle(colors, Bento.prefs, Bento.latin)) { content() }
+    // One call for every design. With two, going from Noir to Bento here built the pages anew, back at the first.
+    CompositionLocalProvider(LocalBentoStyle provides BentoStyle(colors, Bento.prefs, Bento.latin)) { content() }
 }

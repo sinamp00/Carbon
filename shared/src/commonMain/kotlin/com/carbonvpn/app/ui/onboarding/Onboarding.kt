@@ -39,7 +39,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -88,7 +88,10 @@ import org.jetbrains.compose.resources.stringResource
 
 const val ONBOARDING_VERSION = 2
 
-private const val LAST_STEP = 4
+private const val LAST_STEP = 5
+
+/** What someone wants Carbon for, asked once: it decides the first server. */
+enum class Wish { Abroad, Bypass, Mozilla }
 
 private enum class RegionSource { Sim, MobileNetwork, Network, Language }
 
@@ -131,6 +134,7 @@ fun OnboardingFlow(
     onStartTour: () -> Unit,
     onFinish: () -> Unit,
     replay: Boolean = false,
+    onWish: (Wish) -> Unit = {},
 ) {
     val c = Bento.colors
     var step by rememberSaveable { mutableIntStateOf(0) }
@@ -151,7 +155,11 @@ fun OnboardingFlow(
     val options = RoutingPresets.RegionOptions(directLocal, blockAds, blockQuic, directTorrent, proxyAll)
     val preview = remember(region, options) { RoutingPresets.forRegion(region, options) }
 
+    val asks = !com.carbonvpn.app.ui.platform.LocalPlatform.current.isComputer && !replay
+    var wish by rememberSaveable { mutableStateOf(Wish.Abroad) }
+
     fun commit() {
+        if (asks) onWish(wish)
         onUpdate {
             val next = it.copy(
                 regionCode = region,
@@ -202,7 +210,8 @@ fun OnboardingFlow(
             ) { current ->
                 when (current) {
                     0 -> WelcomeStep(settings, onLanguage)
-                    1 -> RegionStep(
+                    1 -> WishStep(wish) { wish = it }
+                    2 -> RegionStep(
                         region = region,
                         detectedBy = if (picked) null else guesses.filter { it.code == region }.minByOrNull { it.source.ordinal }?.source,
                         guesses = guesses,
@@ -210,7 +219,7 @@ fun OnboardingFlow(
                         region = it
                         picked = true
                     }
-                    2 -> RulesStep(
+                    3 -> RulesStep(
                         region = region,
                         preview = preview,
                         replay = replay,
@@ -227,7 +236,7 @@ fun OnboardingFlow(
                         proxyAll = proxyAll,
                         onProxyAll = { proxyAll = it },
                     )
-                    3 -> LookStep(settings, onUpdate)
+                    4 -> LookStep(settings, onUpdate)
                     else -> ReadyStep(region, applyRules, preview.size)
                 }
             }
@@ -238,7 +247,7 @@ fun OnboardingFlow(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 if (step > 0) {
-                    FlowButton(stringResource(Res.string.onb_back), primary = false) { step-- }
+                    FlowButton(stringResource(Res.string.onb_back), primary = false) { step -= if (step == 2 && !asks) 2 else 1 }
                 }
                 Spacer(Modifier.weight(1f))
                 if (step == LAST_STEP) {
@@ -251,7 +260,7 @@ fun OnboardingFlow(
                         onStartTour()
                     }
                 } else {
-                    FlowButton(stringResource(Res.string.onb_next), primary = true, enabled = step != 1 || region.isNotBlank()) { step++ }
+                    FlowButton(stringResource(Res.string.onb_next), primary = true, enabled = step != 2 || region.isNotBlank()) { step += if (step == 0 && !asks) 2 else 1 }
                 }
             }
         }
@@ -437,6 +446,54 @@ private fun regionSourceLabel(source: RegionSource): String = stringResource(
         RegionSource.Language -> Res.string.onb_region_from_language
     },
 )
+
+@Composable
+private fun WishStep(wish: Wish, onWish: (Wish) -> Unit) {
+    val c = Bento.colors
+    val fa = androidx.compose.ui.text.intl.Locale.current.language == "fa"
+    Column(Modifier.fillMaxSize().appVerticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        StepTitle(
+            if (fa) "کربن را برای چه می‌خواهید؟" else "What do you want Carbon for?",
+            if (fa) "سرور اول را همین انتخاب می‌کند. هر وقت خواستید از «سرورها» عوضش کنید." else "This picks your first server. Change it in Servers whenever you like.",
+        )
+        Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            WishTile(
+                com.carbonvpn.app.ui.glass.GlassIcons.Globe, if (fa) "آی‌پی خارج، بدون حساب" else "An IP abroad, no account",
+                if (fa) "سایت‌ها شما را در کشور دیگری می‌بینند. نه ایمیل می‌خواهد، نه ورود" else "Sites see you in another country. No email, no sign-in",
+                wish == Wish.Abroad,
+            ) { onWish(Wish.Abroad) }
+            WishTile(
+                com.carbonvpn.app.ui.glass.GlassIcons.Bolt, if (fa) "فقط رد شدن از فیلتر" else "Just past the filter",
+                if (fa) "توربو: سریع و پایدار؛ آی‌پی شما معمولاً ایران می‌ماند" else "Turbo: quick and steady; your IP usually stays in Iran",
+                wish == Wish.Bypass,
+            ) { onWish(Wish.Bypass) }
+            WishTile(
+                com.carbonvpn.app.ui.glass.GlassIcons.Star, if (fa) "پرسرعت، با آی‌پی خارج" else "Fast, with an IP abroad",
+                if (fa) "سرورهای موزیلا در ده‌ها شهر. یک حساب رایگان می‌خواهد؛ حدود دو دقیقه، قدم به قدم" else "Mozilla's servers in dozens of cities. Needs a free account: about two minutes, step by step",
+                wish == Wish.Mozilla,
+            ) { onWish(Wish.Mozilla) }
+        }
+    }
+}
+
+@Composable
+private fun WishTile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, why: String, on: Boolean, onClick: () -> Unit) {
+    val c = Bento.colors
+    val shape = RoundedCornerShape(24.dp)
+    val fill by animateColorAsState(if (on) c.lime else c.surface, label = "wish")
+    val ink by animateColorAsState(if (on) c.onLime else c.ink, label = "wish-ink")
+    Row(
+        Modifier.fillMaxWidth().clip(shape).background(fill).border(1.dp, if (on) c.lime else c.line, shape).semantics { selected = on }
+            .clickable(role = Role.RadioButton, onClick = onClick).padding(18.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        androidx.compose.material3.Icon(icon, null, tint = ink, modifier = Modifier.size(26.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = ink)
+            Text(why, style = BentoType.body().copy(fontSize = 13.5.sp, lineHeight = 20.sp), color = ink.copy(alpha = 0.72f))
+        }
+    }
+}
 
 @Composable
 private fun RegionStep(region: String, detectedBy: RegionSource?, guesses: List<RegionGuess>, onPick: (String) -> Unit) {
@@ -688,6 +745,8 @@ private fun LookStep(settings: AppSettings, onUpdate: ((AppSettings) -> AppSetti
             ) { onUpdate { it.copy(appDesign = com.carbonvpn.app.domain.model.AppDesign.Noir) } }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = 2) {
                 listOf(
+                    com.carbonvpn.app.domain.model.AppDesign.Arcade to stringResource(Res.string.arcade_design_name),
+                    *com.carbonvpn.app.ui.settings.SkinNames.map { it.first to stringResource(it.second) }.toTypedArray(),
                     com.carbonvpn.app.domain.model.AppDesign.Glass to stringResource(Res.string.glass_design_name),
                     com.carbonvpn.app.domain.model.AppDesign.Bento to stringResource(Res.string.home_design_bento),
                     com.carbonvpn.app.domain.model.AppDesign.Pixel to stringResource(Res.string.home_design_pixel),

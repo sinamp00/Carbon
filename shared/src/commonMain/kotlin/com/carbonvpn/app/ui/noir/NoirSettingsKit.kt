@@ -39,8 +39,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.carbonvpn.app.ui.theme.CircleShape
+import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -236,10 +236,10 @@ internal fun NoirSettingsStack(
             content = content,
             modifier = modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(corner))
+                .clip(if (com.carbonvpn.app.ui.theme.SkinShape.xp) androidx.compose.ui.graphics.RectangleShape else RoundedCornerShape(corner))
                 .drawWithContent {
                     if (size.height <= 0f) return@drawWithContent
-                    drawRect(c.raised)
+                    drawRect(if (com.carbonvpn.app.ui.theme.SkinShape.xp) Color(0xFFD6DFF7) else c.raised)
                     drawContent()
                     val stroke = 1.dp.toPx()
                     val start = lineStart.toPx()
@@ -247,11 +247,11 @@ internal fun NoirSettingsStack(
                     val width = (size.width - start - end).coerceAtLeast(0f)
                     val x0 = if (rtl) end else start
                     lines.ys.forEach { y ->
-                        drawRect(c.line, topLeft = Offset(x0, y - stroke / 2f), size = Size(width, stroke))
+                        drawRect(if (com.carbonvpn.app.ui.theme.SkinShape.xp) Color(0xFFB9C8EC) else c.line, topLeft = Offset(x0, y - stroke / 2f), size = Size(width, stroke))
                     }
                     val r = min(corner.toPx(), size.minDimension / 2f)
-                    drawRoundRect(
-                        c.line,
+                    drawCorners(
+                        if (com.carbonvpn.app.ui.theme.SkinShape.xp) Color.White else c.line,
                         topLeft = Offset(stroke / 2f, stroke / 2f),
                         size = Size(size.width - stroke, size.height - stroke),
                         cornerRadius = CornerRadius((r - stroke / 2f).coerceAtLeast(0f)),
@@ -307,6 +307,10 @@ internal fun NoirSettingsGroup(
     lineStart: Dp = 18.dp,
     content: @Composable () -> Unit,
 ) {
+    if (com.carbonvpn.app.ui.theme.SkinShape.xp) {
+        XpPaneGroup(title, modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 14.dp)) { NoirSettingsStack(Modifier, lineStart, content) }
+        return
+    }
     Column(modifier.fillMaxWidth().padding(top = if (title == null) 12.dp else 22.dp)) {
         if (title != null) NoirSettingsGroupLabel(title)
         NoirSettingsStack(Modifier.padding(horizontal = inset), lineStart, content)
@@ -347,6 +351,12 @@ internal fun Modifier.noirSettingsClick(enabled: Boolean = true, role: Role = Ro
 @Composable
 internal fun NoirSettingsChevron(tint: Color = Noir.colors.text3) {
     Icon(GlassIcons.ChevronRight, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
+}
+
+/** The round arrow of the cards that open something. */
+@Composable
+internal fun NoirSettingsGo() {
+    Box(Modifier.size(34.dp).clip(CircleShape).background(Noir.colors.chalk), contentAlignment = Alignment.Center) { NoirSettingsChevron(Noir.colors.onChalk) }
 }
 
 @Composable
@@ -452,12 +462,7 @@ internal fun NoirSettingsBannerRow(title: String, subtitle: String, art: Setting
                 .noirSettingsClick(onClick = onClick),
             leading = { NoirSettingsArtBadge(art, size = 46.dp) },
             trailing = {
-                Box(
-                    Modifier.size(34.dp).clip(CircleShape).background(c.chalk),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    NoirSettingsChevron(c.onChalk)
-                }
+                NoirSettingsGo()
             },
             minHeight = 84.dp,
         )
@@ -583,7 +588,7 @@ private fun NoirSettingsEditDialog(
                             .heightIn(min = 52.dp)
                             .clip(shape)
                             .background(c.raised)
-                            .border(1.dp, c.line2, shape)
+                            .border(noirHair, c.line2, shape)
                             .padding(start = 16.dp, end = if (isPassword) 4.dp else 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -870,7 +875,9 @@ internal fun NoirSettingsFractionSlider(
 
 @Composable
 internal fun noirSettingsAccentName(accent: NoirAccent): String =
-    if (accent == NoirAccent.Lime) "ZedSecure" else stringResource(
+    if (accent == NoirAccent.Lime) "ZedSecure"
+    else if (accent == NoirAccent.Chalk && !Noir.colors.dark) (if (androidx.compose.ui.text.intl.Locale.current.language == "fa") "مشکی" else "Ink")
+    else stringResource(
     when (accent) {
         NoirAccent.Lime -> Res.string.noir_customize_accent_lime
         NoirAccent.Chalk -> Res.string.noir_customize_accent_chalk
@@ -961,7 +968,7 @@ internal fun NoirSettingsDockPreview(
                     .padding(bottom = 10.dp)
                     .clip(NoirShapes.pill)
                     .background(c.raised2)
-                    .border(1.dp, c.line, NoirShapes.pill)
+                    .border(noirHair, c.line, NoirShapes.pill)
                     .padding(start = 8.dp, end = 14.dp, top = 5.dp, bottom = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -974,7 +981,7 @@ internal fun NoirSettingsDockPreview(
             Modifier
                 .clip(NoirShapes.pill)
                 .background(c.raised2)
-                .border(1.dp, c.line2, NoirShapes.pill)
+                .border(noirHair, c.line2, NoirShapes.pill)
                 .padding(6.dp)
                 .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,

@@ -198,8 +198,8 @@
     <string name="del_duplicates">Удалить дубликаты</string>
     <string name="del_invalid">Удалить нерабочие</string>
     <string name="del_invalid_confirm">Будет удалено серверов: %1$d — те, до которых не дошёл последний тест, и конфигурации, которые не запускаются. Непроверенные останутся.</string>
-    <string name="del_all">Удалить все серверы</string>
-    <string name="del_all_confirm">Будут удалены все сохранённые серверы. Закрытые конфигурации хранилища сохранятся.</string>
+    <string name="del_all">Удалить добавленные мной серверы</string>
+    <string name="del_all_confirm">Будут удалены все добавленные вами серверы. Серверы Carbon и заблокированные конфигурации останутся.</string>
     <string name="export_all">Экспортировать все</string>
     <string name="removed_count">Удалено: %1$d</string>
     <string name="nothing_to_export">Нечего экспортировать</string>
@@ -1421,7 +1421,7 @@
     <string name="tour_set_routing_title">Маршрутизация</string>
     <string name="tour_set_routing_body">Правила, что идёт через туннель, а что напрямую, список по приложениям и файлы geoip и geosite, по которым сверяются правила.</string>
     <string name="tour_set_tunnels_title">Туннели</string>
-    <string name="tour_set_tunnels_body">DNS-туннели (VayDNS и DNSTT) и их резолверы, Tor с мостами и Snowflake, а также шифр, сжатие и каналы SSH-туннеля.</string>
+    <string name="tour_set_tunnels_body">DNS-туннели (VayDNS и DNSTT) и их резолверы — для сетей, где проходит только DNS.</string>
     <string name="tour_set_core_title">Ядро</string>
     <string name="tour_set_core_body">Адрес туннеля, MTU и DNS; входящий SOCKS, sniffing и уровень логов; мультиплексирование; фрагментация TLS; часть sing-box; как «Авто» выбирает и меняет серверы; адреса теста задержки и автоподключение.</string>
     <string name="tour_set_tools_title">Карта и тест скорости</string>
@@ -1429,7 +1429,7 @@
     <string name="tour_set_about_title">Обновления и приватность</string>
     <string name="tour_set_about_body">Проверить новую версию, оценить приложение, прочитать, что остаётся на устройстве и что уходит, и увидеть текущую версию.</string>
     <string name="tour_core_title">Это кнопка подключения</string>
-    <string name="tour_core_body">Нажмите на ядро, чтобы подключиться, и ещё раз — чтобы отключиться. Во время подключения то же нажатие отменяет его.</string>
+    <string name="tour_core_body">Нажмите, чтобы подключиться, и ещё раз — чтобы отключиться; если это ползунок, потяните его. Во время подключения то же нажатие отменяет его.</string>
     <string name="tour_config_title">Текущий сервер</string>
     <string name="tour_config_body">Показывает активный сервер. Нажмите, чтобы сразу перейти к списку и выбрать другой.</string>
     <string name="tour_traffic_title">Скорость в реальном времени</string>
@@ -2075,4 +2075,7 @@
     <string name="capsule_when_busy">Только пока что-то загружается</string>
     <string name="star_ask_title">Carbon вам пригодился?</string>
     <string name="star_ask_body">Carbon бесплатный и без рекламы. Звезда на GitHub ничего не стоит и помогает другим его найти. Мы спрашиваем только один раз.</string>
+    <string name="arcade_design_name">8 бит</string>
+    <string name="ascii_design_name">ASCII</string>
+    <string name="xp_design_name">XP</string>
 </resources>

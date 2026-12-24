@@ -94,6 +94,7 @@ class FoxyTokenStore(context: Context) {
                 .putString(KEY_ACCESS_TOKEN, auth.accessToken)
                 .putString(KEY_REFRESH_TOKEN, auth.refreshToken)
                 .putLong(KEY_EXPIRES_AT, auth.expiresAtEpochSeconds)
+                .putString(KEY_CLIENT_ID, auth.clientId)
                 .apply {
                     if (!auth.email.isNullOrBlank()) putString(KEY_EMAIL, auth.email)
                 }
@@ -126,7 +127,8 @@ class FoxyTokenStore(context: Context) {
                     accessToken = access ?: "",
                     refreshToken = refresh,
                     expiresAtEpochSeconds = expiresAt,
-                    email = email
+                    email = email,
+                    clientId = secure.getString(KEY_CLIENT_ID, null)?.takeIf { it.isNotBlank() } ?: FOXY_FIREFOX_CLIENT_ID
                 )
             }.onSuccess { loaded ->
                 cachedAuth = loaded
@@ -239,6 +241,7 @@ class FoxyTokenStore(context: Context) {
         private const val KEY_ACCESS_TOKEN = "access_token"
         private const val KEY_REFRESH_TOKEN = "refresh_token"
         private const val KEY_EXPIRES_AT = "expires_at"
+        private const val KEY_CLIENT_ID = "client_id"
         private const val KEY_EMAIL = "account_email"
         private const val KEY_SESSION_TOKEN = "fxa_session_token"
         private const val KEY_PROXY_PASS = "proxy_pass_token"

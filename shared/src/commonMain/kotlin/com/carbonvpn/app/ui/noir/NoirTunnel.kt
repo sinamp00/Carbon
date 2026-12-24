@@ -91,6 +91,15 @@ internal fun NoirTunnelHero(
     modifier: Modifier = Modifier,
     overlay: @Composable BoxScope.() -> Unit,
 ) {
+    if (com.carbonvpn.app.ui.theme.PixelMode.on) {
+        ArcadeHero(on, connecting, exitCode, animate, height, clickLabel, onClick, modifier, overlay)
+        return
+    }
+    val design = com.carbonvpn.app.ui.theme.LocalAppDesign.current
+    if (design.skin) {
+        SkinHero(design, on, connecting, exitCode, originCode, animate, height, clickLabel, onClick, modifier, overlay)
+        return
+    }
     val look = LocalNoirLook.current
     val c = look.colors
     val prefs = look.prefs
@@ -119,6 +128,7 @@ internal fun NoirTunnelHero(
         var last = -1L
         var drawn = -1L
         while (isActive) {
+            if (gap > 0L) kotlinx.coroutines.delay(gap / 1_000_000L - 8L)
             withFrameNanos { now ->
                 if (last >= 0L) acc += min((now - last) / 1_000_000_000.0, 0.1) * speed
                 last = now
@@ -220,13 +230,15 @@ internal fun NoirTunnelHero(
         flash.animateTo(1f, motion.tween(1000, LinearEasing))
     }
 
-    val strength = if (prefs.glow) (prefs.glowStrength / 0.6f).coerceIn(0f, 1.6f) else 0f
+    val strength = if (prefs.glow) (prefs.glowStrength / 0.6f).coerceIn(0f, 1.6f) * (if (c.dark) 1f else 0.6f) else 0f
     val colors = glowColors.ifEmpty { listOf(c.accent) }
     val first = colors[0]
     val second = colors.getOrElse(1) { lerp(first, c.chalk, 0.35f) }
     val third = colors.getOrElse(2) { lerp(first, Color.White, 0.55f) }
     val ink = c.text
-    val ground = if (art) lerp(c.ground, Color.Black, 0.45f) else c.raised
+    // The dots sink into the edges: into black by night, into the picture's own grey by day.
+    val edgeShade = if (c.dark) Color.Black else c.pit
+    val ground = if (art) c.pit else c.raised
 
     Box(
         modifier
@@ -272,6 +284,7 @@ internal fun NoirTunnelHero(
             val globe = if (hero == NoirHero.Globe) rememberNoirGlobeDots() else null
             val flags = if (hero == NoirHero.Flag) rememberNoirFlagGrids() else null
             val accent = c.accent
+            val byDay = !c.dark
             val live = running
             val stars = prefs.stars
             val flash = prefs.arrivalFlash
@@ -282,9 +295,9 @@ internal fun NoirTunnelHero(
                     .drawBehind {
                         val t = clock.doubleValue
                         if (hero == NoirHero.Globe) {
-                            drawNoirGlobe(globe, sceneState, t, live, on, connecting, exitCode, originCode, accent, ink, stars)
+                            drawNoirGlobe(globe, sceneState, t, live, on, connecting, exitCode, originCode, accent, ink, stars, byDay)
                         } else {
-                            drawNoirFlag(flags, sceneState, t, live, on, connecting, exitCode, accent, flash, topInset)
+                            drawNoirFlag(flags, sceneState, t, live, on, connecting, exitCode, accent, flash, topInset, byDay)
                         }
                     },
             )
@@ -399,20 +412,20 @@ internal fun NoirTunnelHero(
                         val edge = min(72.dp.toPx(), size.height * 0.3f)
                         val side = min(56.dp.toPx(), size.width * 0.18f)
                         drawRect(
-                            Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.72f), 1f to Color.Transparent, startY = 0f, endY = edge),
+                            Brush.verticalGradient(0f to edgeShade.copy(alpha = 0.72f), 1f to Color.Transparent, startY = 0f, endY = edge),
                             size = Size(size.width, edge),
                         )
                         drawRect(
-                            Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.78f), startY = size.height - edge, endY = size.height),
+                            Brush.verticalGradient(0f to Color.Transparent, 1f to edgeShade.copy(alpha = 0.78f), startY = size.height - edge, endY = size.height),
                             topLeft = Offset(0f, size.height - edge),
                             size = Size(size.width, edge),
                         )
                         drawRect(
-                            Brush.horizontalGradient(0f to Color.Black.copy(alpha = 0.6f), 1f to Color.Transparent, startX = 0f, endX = side),
+                            Brush.horizontalGradient(0f to edgeShade.copy(alpha = 0.6f), 1f to Color.Transparent, startX = 0f, endX = side),
                             size = Size(side, size.height),
                         )
                         drawRect(
-                            Brush.horizontalGradient(0f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.6f), startX = size.width - side, endX = size.width),
+                            Brush.horizontalGradient(0f to Color.Transparent, 1f to edgeShade.copy(alpha = 0.6f), startX = size.width - side, endX = size.width),
                             topLeft = Offset(size.width - side, 0f),
                             size = Size(side, size.height),
                         )

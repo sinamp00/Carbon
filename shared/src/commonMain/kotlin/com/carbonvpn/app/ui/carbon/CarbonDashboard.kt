@@ -1,5 +1,8 @@
 package com.carbonvpn.app.ui.carbon
 
+import com.carbonvpn.app.ui.onboarding.tourTarget
+import com.carbonvpn.app.ui.onboarding.TourTargets
+import com.carbonvpn.app.ui.format.ltrIsolate
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -31,8 +34,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.carbonvpn.app.ui.theme.CircleShape
+import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -76,6 +79,9 @@ data class CarbonDashboardLabels(
     val upload: String = "Upload",
     val connect: String = "Connect",
     val disconnect: String = "Disconnect",
+    val cancel: String = "Cancel",
+    val slideOn: String = "Slide to connect",
+    val slideOff: String = "Slide back to disconnect",
 )
 
 /**
@@ -85,7 +91,7 @@ data class CarbonDashboardLabels(
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun CarbonDashboard(
+internal fun CarbonDashboard(
     ui: ConnectionUiState,
     active: BentoActiveServer?,
     pingMs: Int?,
@@ -94,6 +100,7 @@ fun CarbonDashboard(
     onBrowseConfigs: () -> Unit,
     labels: CarbonHomeLabels = CarbonHomeLabels(),
     more: CarbonDashboardLabels = CarbonDashboardLabels(),
+    extra: com.carbonvpn.app.ui.bento.HomeMore? = null,
 ) {
     val c = Bento.colors
     val state = ui.state
@@ -109,13 +116,10 @@ fun CarbonDashboard(
             .padding(contentPadding).padding(horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            "Carbon",
-            fontSize = 44.sp, fontWeight = FontWeight.Bold, color = c.ink, maxLines = 1,
-            modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, bottom = 12.dp),
-        )
+        CarbonHomeTitle(extra)
+        extra?.let { com.carbonvpn.app.ui.bento.BentoHomeTrouble(ui, it.info, onToggleConnection, onBrowseConfigs, it.onLogs) }
         // The hero card: as tall as a phone allows, never shorter than its content.
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
+        BoxWithConstraints(Modifier.fillMaxWidth().tourTarget(TourTargets.CORE)) {
             val door = (maxWidth * 0.5f).coerceIn(120.dp, 200.dp)
             Column(
                 Modifier.fillMaxWidth().heightIn(min = door + 150.dp)
@@ -138,7 +142,7 @@ fun CarbonDashboard(
                 )
                 Spacer(Modifier.height(6.dp))
                 val hint = when {
-                    live -> pingMs?.takeIf { it > 0 }?.let { "$it ms" }
+                    live -> pingMs?.takeIf { it > 0 }?.let { ltrIsolate("%d ms".format(it)) }
                     busy -> more.tapToCancel
                     else -> more.tapToConnect
                 }
@@ -146,9 +150,9 @@ fun CarbonDashboard(
             }
         }
         Spacer(Modifier.height(4.dp))
-        ServerRow(active, labels, more, onBrowseConfigs)
-        Spacer(Modifier.height(3.dp))
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        Box(Modifier.tourTarget(TourTargets.CONFIG_CARD)) { ServerRow(active, labels, more, onBrowseConfigs, joined = Bento.prefs.homeSpeed) }
+        if (Bento.prefs.homeSpeed) Spacer(Modifier.height(3.dp))
+        if (Bento.prefs.homeSpeed) Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).tourTarget(TourTargets.TRAFFIC), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             SpeedTile(more.download, ui.downloadBps, ui.totalDownload, true,
                 RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomEnd = 6.dp, bottomStart = 28.dp),
                 Modifier.weight(1f).fillMaxHeight())
@@ -156,6 +160,7 @@ fun CarbonDashboard(
                 RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 6.dp, bottomEnd = 28.dp),
                 Modifier.weight(1f).fillMaxHeight())
         }
+        extra?.let { HomeRest(ui, it) }
         // Room for the floating dock.
         Spacer(Modifier.height(24.dp))
     }
@@ -170,8 +175,8 @@ private fun ConnectDoor(state: ConnectionState, elapsed: Int, size: androidx.com
         state == ConnectionState.Disconnecting
     val morph = remember { Animatable(0f) }
     LaunchedEffect(live) { morph.animateTo(if (live) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 260f)) }
-    val spin = rememberInfiniteTransition(label = "door-spin")
-    val turn by spin.animateFloat(0f, 360f, infiniteRepeatable(tween(if (busy) 2400 else 60000, easing = LinearEasing), RepeatMode.Restart), label = "turn")
+    // It turns only while connecting; an open home then rests.
+    val turn = if (busy) rememberInfiniteTransition(label = "door-spin").animateFloat(0f, 360f, infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Restart), label = "turn") else null
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val squash by animateFloatAsState(if (pressed) 0.9f else 1f, spring(stiffness = 700f), label = "squash")
@@ -183,15 +188,12 @@ private fun ConnectDoor(state: ConnectionState, elapsed: Int, size: androidx.com
         MorphingBlob(
             progress = morph.value,
             brush = Brush.linearGradient(listOf(c.lime, c.lime.copy(alpha = 0.86f))),
-            modifier = Modifier.size(size).graphicsLayer { rotationZ = if (busy || live) turn else 0f },
+            modifier = Modifier.size(size).graphicsLayer { rotationZ = turn?.value ?: 0f },
             startShape = MaterialShapes.Cookie12Sided,
             endShape = MaterialShapes.SoftBurst,
         )
         if (live) {
-            val h = elapsed / 3600; val m = (elapsed % 3600) / 60; val s = elapsed % 60
-            val clock = if (h > 0) "$h:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}"
-            else "${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}"
-            Text(clock, color = c.onLime, fontSize = (size.value * 0.14f).sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(ltrIsolate(com.carbonvpn.app.ui.format.formatElapsed(elapsed)), color = c.onLime, fontSize = (size.value * 0.14f).sp, fontWeight = FontWeight.Bold, maxLines = 1)
         } else {
             Icon(GlassIcons.Power, contentDescription = null, tint = c.onLime, modifier = Modifier.size(size * 0.3f))
         }
@@ -200,11 +202,12 @@ private fun ConnectDoor(state: ConnectionState, elapsed: Int, size: androidx.com
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun ServerRow(active: BentoActiveServer?, labels: CarbonHomeLabels, more: CarbonDashboardLabels, onClick: () -> Unit) {
+internal fun ServerRow(active: BentoActiveServer?, labels: CarbonHomeLabels, more: CarbonDashboardLabels, onClick: () -> Unit, joined: Boolean = true) {
     val c = Bento.colors
+    val foot = if (joined) 6.dp else 28.dp
     Row(
         Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 6.dp, bottomEnd = 6.dp))
+            .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = foot, bottomEnd = foot))
             .background(c.surface2).clickable(onClick = onClick).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -232,7 +235,7 @@ internal fun ServerRow(active: BentoActiveServer?, labels: CarbonHomeLabels, mor
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun SpeedTile(label: String, bps: Long, total: Long, down: Boolean, shape: RoundedCornerShape, modifier: Modifier) {
+internal fun SpeedTile(label: String, bps: Long, total: Long, down: Boolean, shape: androidx.compose.ui.graphics.Shape, modifier: Modifier) {
     val c = Bento.colors
     val tone = if (down) c.blue else c.violet
     Row(
@@ -245,13 +248,13 @@ internal fun SpeedTile(label: String, bps: Long, total: Long, down: Boolean, sha
         Spacer(Modifier.width(12.dp))
         Column {
             Text(label, fontSize = 13.sp, color = c.muted, maxLines = 1)
-            val (n, unit) = glassRate(bps)
+            val (n, unit) = com.carbonvpn.app.ui.format.formatRate(bps)
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(n, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = c.ink, maxLines = 1)
                 Spacer(Modifier.width(3.dp))
                 Text(unit, fontSize = 12.sp, color = c.muted, maxLines = 1, modifier = Modifier.padding(bottom = 3.dp))
             }
-            Text(formatBytes(total), fontSize = 12.sp, color = c.muted, maxLines = 1)
+            Text(ltrIsolate(formatBytes(total)), fontSize = 12.sp, color = c.muted, maxLines = 1)
         }
     }
 }

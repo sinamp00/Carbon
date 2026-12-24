@@ -1,5 +1,9 @@
 package com.carbonvpn.app.ui.theme
 
+import com.carbonvpn.app.shared.resources.carbonterm_semibold
+import com.carbonvpn.app.shared.resources.carbonterm_medium
+import com.carbonvpn.app.shared.resources.carbonwide_extrabold
+import com.carbonvpn.app.shared.resources.carbonwide_bold
 import com.carbonvpn.app.domain.model.AppDesign
 import com.carbonvpn.app.domain.model.UiFont
 
@@ -158,14 +162,14 @@ private fun latinTypography(d: FontFamily = interDisplayFamily(), b: FontFamily 
 }
 
 @Composable
-private fun persianTypography(f: FontFamily = estedadFamily()): Typography {
+private fun persianTypography(f: FontFamily = estedadFamily(), d: FontFamily = f): Typography {
     return expressiveTypography(
-        displayLarge = style(f, FontWeight.Bold, 54.sp, 68.sp),
-        displayMedium = style(f, FontWeight.Bold, 43.sp, 56.sp),
-        displaySmall = style(f, FontWeight.SemiBold, 35.sp, 46.sp),
-        headlineLarge = style(f, FontWeight.SemiBold, 31.sp, 42.sp),
-        headlineMedium = style(f, FontWeight.SemiBold, 27.sp, 38.sp),
-        headlineSmall = style(f, FontWeight.SemiBold, 23.sp, 34.sp),
+        displayLarge = style(d, FontWeight.Bold, 54.sp, 68.sp),
+        displayMedium = style(d, FontWeight.Bold, 43.sp, 56.sp),
+        displaySmall = style(d, FontWeight.SemiBold, 35.sp, 46.sp),
+        headlineLarge = style(d, FontWeight.SemiBold, 31.sp, 42.sp),
+        headlineMedium = style(d, FontWeight.SemiBold, 27.sp, 38.sp),
+        headlineSmall = style(d, FontWeight.SemiBold, 23.sp, 34.sp),
         titleLarge = style(f, FontWeight.SemiBold, 21.sp, 30.sp),
         titleMedium = style(f, FontWeight.SemiBold, 16.sp, 26.sp),
         titleSmall = style(f, FontWeight.Medium, 14.sp, 22.sp),
@@ -210,6 +214,21 @@ fun archivoExpandedFamily() = FontFamily(
     Font(Res.font.archivo_expanded_extrabold, FontWeight.ExtraBold),
 )
 
+/** Persian in the shape of Archivo Expanded; tools/wide_font.py draws it. */
+@Composable
+fun carbonWideFamily() = FontFamily(
+    Font(Res.font.carbonwide_bold, FontWeight.Bold),
+    Font(Res.font.carbonwide_extrabold, FontWeight.ExtraBold),
+)
+
+/** Persian to go with Geist Mono, from the same tool. */
+@Composable
+fun carbonTermFamily() = FontFamily(
+    Font(Res.font.carbonterm_medium, FontWeight.Normal),
+    Font(Res.font.carbonterm_medium, FontWeight.Medium),
+    Font(Res.font.carbonterm_semibold, FontWeight.SemiBold),
+)
+
 @Composable
 fun geistMonoFamily() = FontFamily(
     Font(Res.font.geistmono_regular, FontWeight.Normal),
@@ -219,7 +238,7 @@ fun geistMonoFamily() = FontFamily(
 
 @Composable
 private fun noirTypography(language: String, font: com.carbonvpn.app.domain.model.NoirFont): Typography = when {
-    language == "fa" -> persianTypography(vazirmatnFamily())
+    language == "fa" -> persianTypography(vazirmatnFamily(), if (font == com.carbonvpn.app.domain.model.NoirFont.System) vazirmatnFamily() else carbonWideFamily())
     font == com.carbonvpn.app.domain.model.NoirFont.System -> latinTypography(FontFamily.Default, FontFamily.Default)
     language == "ru" -> latinTypography()
     font == com.carbonvpn.app.domain.model.NoirFont.Expanded -> latinTypography(archivoExpandedFamily(), archivoFamily())
@@ -244,7 +263,13 @@ fun typographyFor(
     font: UiFont = UiFont.Auto,
     noirFont: com.carbonvpn.app.domain.model.NoirFont = com.carbonvpn.app.domain.model.NoirFont.Archivo,
 ): Typography {
-    if (design == AppDesign.Noir) return noirTypography(language, noirFont)
+    if (design == AppDesign.Arcade) {
+        return com.carbonvpn.app.ui.noir.pixelFamily().let { if (language == "fa") persianTypography(it) else latinTypography(it, it) }
+    }
+    if (design.skin) {
+        return com.carbonvpn.app.ui.noir.skinTypography(design, language).let { if (language == "fa") persianTypography(it) else latinTypography(it, it) }
+    }
+    if (design.noirLayout) return noirTypography(language, noirFont)
     fontFamilyOf(font)?.let { family ->
         return if (language == "fa") persianTypography(family) else latinTypography(family, family)
     }

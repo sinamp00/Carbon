@@ -184,8 +184,8 @@
     <string name="del_duplicates">Eliminar duplicados</string>
     <string name="del_invalid">Eliminar no válidos</string>
     <string name="del_invalid_confirm">Elimina %1$d servidores: los que la última prueba no pudo alcanzar y cualquier configuración que no pueda ejecutarse. Los servidores sin probar se conservan.</string>
-    <string name="del_all">Eliminar todos los servidores</string>
-    <string name="del_all_confirm">Esto elimina todos los servidores guardados. Las configuraciones bloqueadas de la bóveda se conservan.</string>
+    <string name="del_all">Eliminar los servidores que añadí</string>
+    <string name="del_all_confirm">Se eliminarán todos los servidores que añadiste. Los servidores de Carbon y las configuraciones bloqueadas se conservan.</string>
     <string name="export_all">Exportar todo</string>
     <string name="removed_count">Eliminados: %1$d</string>
     <string name="nothing_to_export">No hay nada que exportar</string>
@@ -1374,7 +1374,7 @@
     <string name="tour_set_routing_title">Enrutamiento</string>
     <string name="tour_set_routing_body">Reglas sobre qué va por el túnel y qué va directo, una lista por aplicación y los archivos geoip y geosite con los que se comparan esas reglas.</string>
     <string name="tour_set_tunnels_title">Túneles</string>
-    <string name="tour_set_tunnels_body">Los túneles DNS (VayDNS y DNSTT) y sus resolvedores, Tor con sus puentes y Snowflake, y el cifrado, la compresión y los canales del túnel SSH.</string>
+    <string name="tour_set_tunnels_body">Los túneles DNS (VayDNS y DNSTT) y sus resolvedores, para redes donde solo pasa el DNS.</string>
     <string name="tour_set_core_title">El núcleo</string>
     <string name="tour_set_core_body">Dirección del túnel, MTU y DNS; la entrada SOCKS, la detección de tráfico y el nivel de registro; la multiplexación; la fragmentación TLS; la parte sing-box; cómo Auto elige y cambia de servidor; y las URL de prueba de latencia y la conexión automática.</string>
     <string name="tour_set_tools_title">Mapa y prueba de velocidad</string>
@@ -1382,7 +1382,7 @@
     <string name="tour_set_about_title">Actualizaciones y privacidad</string>
     <string name="tour_set_about_body">Busca una nueva versión, valora la app, lee qué se queda en tu dispositivo y qué sale de él, y mira qué versión estás usando.</string>
     <string name="tour_core_title">Este es el botón de conexión</string>
-    <string name="tour_core_body">Toca el núcleo para conectar y vuelve a tocarlo para desconectar. Mientras se conecta, el mismo toque cancela.</string>
+    <string name="tour_core_body">Tócalo para conectar y vuelve a tocarlo para desconectar; si el tuyo es deslizante, arrástralo. Mientras se conecta, el mismo toque cancela.</string>
     <string name="tour_config_title">El servidor en el que estás</string>
     <string name="tour_config_body">Muestra el servidor activo. Tócalo para ir directamente a la lista y elegir otro.</string>
     <string name="tour_traffic_title">Velocidad en vivo</string>
@@ -2028,4 +2028,7 @@
     <string name="capsule_when_busy">Solo mientras se carga algo</string>
     <string name="star_ask_title">¿Te sirve Carbon?</string>
     <string name="star_ask_body">Carbon es gratis y no tiene anuncios. Una estrella en GitHub no cuesta nada y ayuda a que otros lo encuentren. Solo lo pedimos una vez.</string>
+    <string name="arcade_design_name">8 bits</string>
+    <string name="ascii_design_name">ASCII</string>
+    <string name="xp_design_name">XP</string>
 </resources>

@@ -309,6 +309,9 @@ object CarbonBuiltIns {
     /** Lantern's engine is made for 64-bit ARM only; other phones must not be offered its servers. */
     @kotlin.concurrent.Volatile var hasLantern: Boolean = true
 
+    /** The server that comes out abroad and asks for nothing: Lantern picks its country, Psiphon where Lantern has no engine. */
+    fun freeAbroad(): String = ID_PREFIX + if (hasLantern) "lantern" else PSIPHON
+
     fun profiles(addedAt: Long): List<VpnProfile> = ENTRIES.filter { hasLantern || !it.scheme.startsWith("lantern") }.mapIndexed { index, entry ->
         VpnProfile(
             id = ID_PREFIX + entry.scheme,

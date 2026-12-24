@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,6 +51,9 @@ object CarbonGlobal {
 
     /** Opens Settings › Mozilla; the main screen plugs it in. */
     @Volatile var openPage: () -> Unit = {}
+
+    /** Picks the best server abroad that needs no account, and connects; the main screen plugs it in. */
+    @Volatile var useFree: () -> Unit = {}
 
     /** Picks "Mozilla Auto" and goes Home, ready to connect; the main screen plugs it in. */
     @Volatile var useAuto: () -> Unit = {}
@@ -98,27 +102,40 @@ class CarbonGlobalText(private val fa: Boolean) {
 
     val offerTitle = if (fa) "آی‌پی خارج هم می‌خواهید؟" else "Want an IP abroad too?"
     val offerBody = if (fa)
-        "کربن سرورهای موزیلا را هم دارد: رایگان، در ده‌ها شهر، با آی‌پی خارج. فقط یک بار باید با یک حساب رایگان فعالشان کنید. قدم به قدم راهنمایی‌تان می‌کنیم."
-    else "Carbon also has Mozilla's servers: free, in dozens of cities, with an IP abroad. They need activating once with a free account. We take you through it step by step."
-    val offerYes = if (fa) "فعال‌سازی" else "Activate"
+        "الان فیلتر را رد کرده‌اید، ولی سایت‌ها شما را هنوز در ایران می‌بینند. با یک دکمه می‌توانید آی‌پی خارج بگیرید. اگر دو دقیقه وقت بگذارید و یک حساب رایگان موزیلا بسازید، ده‌ها شهر هم دارید."
+    else "You are past the filter, but sites still see you in Iran. One tap gives you an IP abroad. Take two minutes to make a free Mozilla account and you have dozens of cities."
+    val fasterTitle = if (fa) "شهرهای بیشتر می‌خواهید؟" else "Want more cities?"
+    val fasterBody = if (fa) "الان با یک سرور بدون حساب وصل هستید. با یک حساب رایگان موزیلا ده‌ها شهر دارید و دانلودهای سنگین هم از مسیر سریع‌تری می‌روند. حدود دو دقیقه کار دارد و قدم به قدم راهنمایی‌تان می‌کنیم."
+        else "You are on a server that needs no account. With a free Mozilla account you get dozens of cities, and big downloads take a quicker road. It takes about two minutes and we take you through it."
+    val offerFree = if (fa) "همین حالا، بدون حساب" else "Right now, no account"
+    val freeWhy = if (fa) "یک کشور خارجی، بدون ایمیل و ورود" else "A country abroad, with no email and no sign-in"
+    val offerYes = if (fa) "ده‌ها شهر، با حساب رایگان" else "Dozens of cities, free account"
     val offerLater = if (fa) "بعداً" else "Later"
 
     // Activating Mozilla, step by step.
     val activate = if (fa) "فعال‌سازی، قدم به قدم" else "Activate, step by step"
     val why = if (fa) "چرا موزیلا؟" else "Why Mozilla?"
     val whyBody = if (fa)
-        "توربو و پایتون فیلتر را رد می‌کنند، ولی آی‌پی شما معمولاً ایران می‌ماند. سرورهای موزیلا آی‌پی شما را به کشوری مثل فرانسه، آلمان یا آمریکا عوض می‌کنند، پس سایت‌هایی که ایران را بسته‌اند هم باز می‌شوند. فقط یک حساب رایگان موزیلا (فایرفاکس) لازم است و یک بار فعال‌سازی کافی است. اگر حساب نمی‌خواهید، سرور «سایفون» هم بدون هیچ حسابی آی‌پی خارج می‌دهد."
+        "توربو و پایتون فیلتر را رد می‌کنند، ولی آی‌پی شما معمولاً ایران می‌ماند. سرورهای موزیلا آی‌پی شما را به کشوری مثل فرانسه، آلمان یا آمریکا عوض می‌کنند، پس سایت‌هایی که ایران را بسته‌اند هم باز می‌شوند. فقط یک حساب رایگان موزیلا (فایرفاکس) لازم است و یک بار فعال‌سازی کافی است."
     else
-        "Turbo and Python get past the filter, but your IP usually stays in Iran. Mozilla's servers change it to a country such as France, Germany or the US, so sites that refuse Iran open too. It takes a free Mozilla (Firefox) account, once. If you would rather have no account, the \"Psiphon\" server gives an IP abroad without one."
-    val step1 = if (fa) "صفحهٔ ورود موزیلا را باز کنید" else "Open Mozilla's sign-in page"
+        "Turbo and Python get past the filter, but your IP usually stays in Iran. Mozilla's servers change it to a country such as France, Germany or the US, so sites that refuse Iran open too. It takes a free Mozilla (Firefox) account, once."
+    val noAccount = if (fa) "بدون حساب می‌شود؟" else "Can it work without an account?"
+    val noAccountBody = if (fa)
+        "نه. موزیلا سرورهایش را روی اندروید فقط به کسی می‌دهد که وارد حساب شده باشد. اگر حساب نمی‌خواهید، این‌ها در فهرست سرورها بدون هیچ حسابی آی‌پی خارج می‌دهند: «سایفون»، «گول» و سرورهای «لنترن»."
+    else
+        "No. On Android, Mozilla gives its servers only to someone who is signed in. If you want no account, these in the server list give an IP abroad without one: \"Psiphon\", \"Gool\" and the \"Lantern\" servers."
+    val previewNext = if (fa) "مرحلهٔ بعد" else "Next"
+    val previewAgain = if (fa) "از اول" else "Again"
+    fun number(n: Int): String = if (fa) "${'۰' + n}" else "$n"
+    val step1 = if (fa) "ایمیل را در صفحهٔ موزیلا بنویسید" else "Type your email on Mozilla's page"
     val step1Body = if (fa)
-        "صفحهٔ خود موزیلا داخل کربن باز می‌شود. اگر باز نشد یا سفید ماند، در «سرورها» توربو را وصل کنید و دوباره این دکمه را بزنید."
-    else "Mozilla's own page opens inside Carbon. If it does not open or stays blank, connect Turbo in Servers and tap this again."
-    val step1Action = if (fa) "ورود یا ساخت حساب" else "Sign in or sign up"
-    val step2 = if (fa) "ایمیل و رمز را وارد کنید" else "Enter your email and password"
+        "صفحهٔ خود موزیلا داخل کربن باز می‌شود. ایمیل را بنویسید و Sign up or sign in را بزنید. اگر جیمیل دارید، دکمهٔ گوگل هم هست و رمز تازه نمی‌خواهد. اگر باز نشد یا سفید ماند، در «سرورها» توربو را وصل کنید و دوباره این دکمه را بزنید."
+    else "Mozilla's own page opens inside Carbon. Type your email and tap Sign up or sign in. The Google button works too and needs no new password. If it does not open or stays blank, connect Turbo in Servers and tap this again."
+    val step1Action = if (fa) "ورود یا ساخت حساب" else "Sign in"
+    val step2 = if (fa) "رمز را وارد کنید" else "Enter a password"
     val step2Body = if (fa)
-        "ایمیل را بنویسید و Sign up or sign in را بزنید. اگر حساب فایرفاکس دارید، همان رمز را بزنید. اگر ندارید، همان‌جا یک رمز تازه بسازید. ورود با ایمیل مطمئن‌تر از دکمه‌های Google و Apple است، چون آن‌ها داخل برنامه‌ها گاهی کار نمی‌کنند."
-    else "Type your email and tap Sign up or sign in. With a Firefox account, use its password; without one, make a new password right there. Email is safer than the Google and Apple buttons, which sometimes do not work inside apps."
+        "اگر حساب فایرفاکس دارید، همان رمز را بزنید. اگر ندارید، همان‌جا یک رمز تازه بسازید. با دکمهٔ گوگل یا اپل، مرورگر باز می‌شود؛ وقتی نوشت Device connected، نوار «برگشت به کربن» را بزنید."
+    else "With a Firefox account, use its password; without one, make a new password right there. The Google and Apple buttons open the browser; once it says Device connected, tap the \"Back to Carbon\" bar."
     val step3 = if (fa) "کد تأیید را از ایمیل بردارید" else "Get the code from your email"
     val step3Body = if (fa)
         "موزیلا یک کد به ایمیلتان می‌فرستد. به برنامهٔ ایمیل بروید، کد را ببینید و به کربن برگردید؛ صفحهٔ ورود را نبندید. اگر نیامد، پوشهٔ Spam (هرزنامه) را ببینید."
@@ -250,12 +267,11 @@ fun CarbonGlobalPage(contentPadding: PaddingValues, modifier: Modifier = Modifie
         } else {
             SettingsGroup { com.carbonvpn.app.ui.settings.SettingsInfoRow(title = t.why, body = t.whyBody) }
             SettingsGroup(t.activate) {
-                GuideSteps(listOf(
-                    GuideStep(t.step1, t.step1Body, action = t.step1Action, primary = true) { CarbonGlobal.openSignIn() },
-                    GuideStep(t.step2, t.step2Body),
-                    GuideStep(t.step3, t.step3Body),
-                    GuideStep(t.step4, t.step4Body),
-                ))
+                MozillaPreview(t) { CarbonGlobal.openSignIn() }
+            }
+            SettingsGroup {
+                com.carbonvpn.app.ui.settings.SettingsInfoRow(title = t.noAccount, body = t.noAccountBody)
+                com.carbonvpn.app.ui.settings.SettingsActionRow(title = t.offerFree, summary = t.freeWhy, art = SettingsArts.Map) { CarbonGlobal.useFree() }
             }
         }
         SettingsGroup { com.carbonvpn.app.ui.settings.SettingsInfoRow(title = t.help, body = t.helpBody) }
@@ -340,7 +356,7 @@ fun CarbonGlobalSignInRow(modifier: Modifier = Modifier) {
     val noir = com.carbonvpn.app.ui.noir.Noir.active
     val glass = com.carbonvpn.app.ui.glass.Glass.active
     val bento = com.carbonvpn.app.ui.bento.Bento.active
-    val shape = androidx.compose.foundation.shape.RoundedCornerShape(
+    val shape = com.carbonvpn.app.ui.theme.RoundedCornerShape(
         when { noir -> com.carbonvpn.app.ui.noir.Noir.corner; glass -> 22.dp; bento -> 20.dp; else -> 16.dp },
     )
     val (fill, ink, soft, edge) = when {
@@ -360,7 +376,7 @@ fun CarbonGlobalSignInRow(modifier: Modifier = Modifier) {
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
     ) {
-        androidx.compose.material3.Text("🦊", fontSize = 24.sp)
+        androidx.compose.material3.Icon(com.carbonvpn.app.ui.glass.GlassIcons.Globe, null, tint = ink, modifier = Modifier.size(24.dp))
         androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
             androidx.compose.material3.Text(if (s.signedIn) t.serversRowSignedIn else t.serversRowTitle, color = ink, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
             androidx.compose.material3.Text(

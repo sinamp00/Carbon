@@ -36,12 +36,29 @@ class NetworkInfoRepository(
 
     private val get: suspend (url: String) -> String = { url -> tunnelGet(url) },
 ) {
-    suspend fun fetchInfo(preferredUrl: String? = null, force: Boolean = false): NetworkInfo = coroutineScope {
+    /**
+     * Where the world sees us. A question asked while the tunnel is still being built goes out beside it
+     * and brings back the country we are in; such an answer is thrown away and asked for again.
+     */
+    suspend fun fetchInfo(preferredUrl: String? = null, force: Boolean = false): NetworkInfo {
+        repeat(TRIES - 1) {
+            val before = road()
+            val info = ask(preferredUrl, force)
+            if (road() == before) return info
+        }
+        return ask(preferredUrl, force)
+    }
+
+    /** What the questions travel through: it changes when a tunnel comes up, goes down or is swapped. */
+    private fun road(): Any = Triple(VpnManager.activeSocksPort, VpnManager.status.value.state == ConnectionState.Connected, currentExitKey())
+
+    private suspend fun ask(preferredUrl: String?, force: Boolean): NetworkInfo = coroutineScope {
         if (!force) cached()?.let { return@coroutineScope it }
 
         val tunnelActive = VpnManager.activeSocksPort != null ||
             VpnManager.status.value.state == ConnectionState.Connected
         val exitAtStart = currentExitKey()
+        val roadAtStart = road()
 
         val vpnAtStart = anyVpnNow()
         val v6 = async(Dispatchers.IO) { lookupV6() }
@@ -70,7 +87,7 @@ class NetworkInfoRepository(
             viaTunnel = tunnelActive,
             underVpn = vpnAtStart || vpnAtEnd,
         ).also {
-            if (vpnAtStart == vpnAtEnd && exitAtStart == currentExitKey()) store(it, exitAtStart)
+            if (vpnAtStart == vpnAtEnd && roadAtStart == road()) store(it, exitAtStart)
         }
     }
 
@@ -165,6 +182,7 @@ class NetworkInfoRepository(
     private fun cached(): NetworkInfo? {
         val hit = lastInfo ?: return null
         if (lastPort != VpnManager.activeSocksPort) return null
+        if (lastConnected != (VpnManager.status.value.state == ConnectionState.Connected)) return null
 
         if (lastExit != currentExitKey()) return null
 
@@ -176,6 +194,7 @@ class NetworkInfoRepository(
     private fun store(info: NetworkInfo, exit: String) {
         lastInfo = info
         lastPort = VpnManager.activeSocksPort
+        lastConnected = VpnManager.status.value.state == ConnectionState.Connected
         lastExit = exit
         lastVpn = info.underVpn
         lastAt = currentTimeMillis()
@@ -185,6 +204,7 @@ class NetworkInfoRepository(
         @kotlin.concurrent.Volatile
         private var lastInfo: NetworkInfo? = null
         private var lastPort: Int? = null
+        private var lastConnected: Boolean = false
 
         @kotlin.concurrent.Volatile
         private var lastExit: String? = null
@@ -197,9 +217,10 @@ class NetworkInfoRepository(
             exitKey(VpnManager.status.value.sessionId, com.carbonvpn.app.core.AutoSelect.exitGeneration())
 
         fun exitCountry(): String? =
-            lastInfo?.takeIf { it.underVpn && lastExit == currentExitKey() }?.countryCode
+            lastInfo?.takeIf { it.underVpn && lastConnected && lastExit == currentExitKey() }?.countryCode
 
         private const val CACHE_TTL_MS = 45_000L
+        private const val TRIES = 3
         private const val GEO_TIMEOUT_MS = 5_000
 
         private suspend fun tunnelGet(url: String): String = httpGetViaSocks(

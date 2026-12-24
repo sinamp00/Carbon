@@ -1,5 +1,6 @@
 package com.carbonvpn.app.ui.noir
 
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
@@ -64,7 +65,12 @@ data class NoirColors(
     val sheet: Color,
     val menu: Color,
     val scrim: Color,
-)
+    /** Noir is black by default and white by day; what is laid over its pictures asks this. */
+    val dark: Boolean = true,
+) {
+    /** Behind the flag and the globe: deeper than a black page, and grey on a white one, so a flag's white shows. */
+    val pit: Color get() = if (dark) lerp(ground, Color.Black, 0.45f) else lerp(ground, Color.Black, 0.13f)
+}
 
 object NoirPalette {
     val accents: Map<NoirAccent, Color> = linkedMapOf(
@@ -79,13 +85,36 @@ object NoirPalette {
         NoirAccent.Lime to Color(0xFFC7F24E),
     )
 
-    fun accentOf(p: NoirPrefs): Color =
-        if (p.accent == NoirAccent.Custom) Color(p.customAccent).copy(alpha = 1f) else accents[p.accent] ?: Color(0xFFF2F2EF)
+    /** The same names deep enough to be read on white; the white one becomes black. */
+    private val accentsByDay: Map<NoirAccent, Color> = linkedMapOf(
+        NoirAccent.Chalk to Color(0xFF0B0B0C),
+        NoirAccent.Ice to Color(0xFF1C7FC7),
+        NoirAccent.Ember to Color(0xFFD9581A),
+        NoirAccent.Rose to Color(0xFFD13C74),
+        NoirAccent.Violet to Color(0xFF6A50D3),
+        NoirAccent.Mint to Color(0xFF0B8F68),
+        NoirAccent.Gold to Color(0xFFA87B00),
+        NoirAccent.Lime to Color(0xFF568000),
+    )
+
+    fun accents(dark: Boolean): Map<NoirAccent, Color> = if (dark) accents else accentsByDay
+
+    fun accentOf(p: NoirPrefs, dark: Boolean = true): Color {
+        if (p.accent != NoirAccent.Custom) return accents(dark)[p.accent] ?: accents(dark).getValue(NoirAccent.Chalk)
+        val own = Color(p.customAccent).copy(alpha = 1f)
+        if (dark) return own
+        // A pale colour of one's own is deepened until it stands out on white.
+        var c = own
+        var steps = 0
+        while (c.luminance() > 0.3f && steps < 12) { c = lerp(c, Color.Black, 0.1f); steps++ }
+        return c
+    }
 
     fun onColor(c: Color): Color = if (c.luminance() > 0.36f) Color(0xFF0A0A0A) else Color(0xFFF7F7F4)
 
-    fun of(p: NoirPrefs): NoirColors {
-        val accent = accentOf(p)
+    fun of(p: NoirPrefs, dark: Boolean = true): NoirColors {
+        val accent = accentOf(p, dark)
+        if (!dark) return byDay(p, accent)
         val g = when (p.ground) {
             NoirGround.Carbon -> Ground(0xFF0A0A0A, 0xFF111111, 0xFF1A1A1A, 0xFF242424, 0xFF1F1F1F, 0xFF2E2E2C, 0xFFF2F2EF, 0xFF9A9A96, 0xFF5E5E5A)
             NoirGround.Black -> Ground(0xFF000000, 0xFF0C0C0C, 0xFF151515, 0xFF1F1F1F, 0xFF1A1A1A, 0xFF2A2A2A, 0xFFF2F2EF, 0xFF9A9A96, 0xFF5C5C58)
@@ -118,6 +147,22 @@ object NoirPalette {
         )
     }
 
+    private fun byDay(p: NoirPrefs, accent: Color): NoirColors {
+        val g = when (p.ground) {
+            NoirGround.Black -> Ground(0xFFFFFFFF, 0xFFF6F6F5, 0xFFEEEEEC, 0xFFE3E3E0, 0xFFE7E7E4, 0xFFD5D5D1, 0xFF0B0B0C, 0xFF5E5E5A, 0xFF979792)
+            NoirGround.Carbon -> Ground(0xFFF4F3EF, 0xFFFCFBF8, 0xFFEAE9E4, 0xFFDEDDD7, 0xFFE2E0DA, 0xFFD0CEC6, 0xFF11110F, 0xFF605E57, 0xFF97948B)
+            NoirGround.Ink -> Ground(0xFFF1F4F9, 0xFFFBFCFE, 0xFFE6EBF3, 0xFFD9E0EB, 0xFFDDE3EC, 0xFFC6D0DF, 0xFF0C1220, 0xFF55607A, 0xFF8B96AC)
+        }
+        val text = Color(g.text)
+        return NoirColors(
+            ground = Color(g.ground), raised = Color(g.raised), raised2 = Color(g.raised2), raised3 = Color(g.raised3),
+            line = Color(g.line), line2 = Color(g.line2), text = text, text2 = Color(g.text2), text3 = Color(g.text3),
+            accent = accent, onAccent = onColor(accent), chalk = text, onChalk = Color.White,
+            amber = Color(0xFFB07400), idle = Color(0xFF8C8C86), good = Color(0xFF23893A), warn = Color(0xFFB07400), bad = Color(0xFFD2362A),
+            sheet = Color(g.ground), menu = lerp(Color(g.raised), Color.White, 0.6f), scrim = Color.Black.copy(alpha = 0.4f), dark = false,
+        )
+    }
+
     private class Ground(
         val ground: Long,
         val raised: Long,
@@ -131,7 +176,19 @@ object NoirPalette {
     )
 }
 
-fun noirColorScheme(c: NoirColors): ColorScheme = darkColorScheme(
+fun noirColorScheme(c: NoirColors): ColorScheme = if (c.dark) byNight(c) else lightColorScheme(
+    primary = c.accent, onPrimary = c.onAccent,
+    primaryContainer = lerp(c.raised2, c.accent, 0.14f), onPrimaryContainer = lerp(c.accent, Color.Black, 0.3f), inversePrimary = lerp(c.accent, Color.White, 0.5f),
+    secondary = c.chalk, onSecondary = c.onChalk, secondaryContainer = c.raised3, onSecondaryContainer = c.text,
+    tertiary = c.good, onTertiary = Color.White, tertiaryContainer = lerp(c.raised2, c.good, 0.16f), onTertiaryContainer = lerp(c.good, Color.Black, 0.35f),
+    background = c.ground, onBackground = c.text, surface = c.ground, onSurface = c.text, surfaceVariant = c.raised2, onSurfaceVariant = c.text2, surfaceTint = c.raised,
+    inverseSurface = c.chalk, inverseOnSurface = c.onChalk,
+    error = c.bad, onError = Color.White, errorContainer = lerp(c.raised2, c.bad, 0.16f), onErrorContainer = lerp(c.bad, Color.Black, 0.35f),
+    outline = c.line2, outlineVariant = c.line, scrim = Color.Black, surfaceBright = c.ground, surfaceDim = c.raised3,
+    surfaceContainerLowest = c.ground, surfaceContainerLow = c.raised, surfaceContainer = c.raised, surfaceContainerHigh = c.raised2, surfaceContainerHighest = c.raised3,
+)
+
+private fun byNight(c: NoirColors): ColorScheme = darkColorScheme(
     primary = c.accent,
     onPrimary = c.onAccent,
     primaryContainer = lerp(c.raised2, c.accent, 0.24f),
@@ -196,14 +253,15 @@ fun rememberNoirFonts(font: NoirFont, numbers: NoirNumbers, language: String): N
             )
         }
     }
-    val wide = archivoExpandedFamily()
+    val wide = if (language == "fa") com.carbonvpn.app.ui.theme.carbonWideFamily() else archivoExpandedFamily()
     val mono = geistMonoFamily()
     val body: FontFamily
     val display: FontFamily
     when (language) {
         "fa" -> {
             body = vazirmatnFamily()
-            display = body
+            // Persian titles in the shape of Archivo Expanded, which has no Persian of its own.
+            display = com.carbonvpn.app.ui.theme.carbonWideFamily()
         }
         "ru" -> {
             body = interFamily()
@@ -277,7 +335,7 @@ object Noir {
         @Composable @ReadOnlyComposable get() = LocalNoirLook.current.prefs.cornerDp.dp
 
     val active: Boolean
-        @Composable @ReadOnlyComposable get() = LocalAppDesign.current == AppDesign.Noir
+        @Composable @ReadOnlyComposable get() = LocalAppDesign.current.noirLayout
 }
 
 object NoirType {

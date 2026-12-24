@@ -31,7 +31,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.CircleShape
+import com.carbonvpn.app.ui.theme.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -207,7 +207,8 @@ internal fun NoirCustomizeAccentPill(color: Color) {
 
 @Composable
 internal fun NoirCustomizeGroundArt(prefs: NoirPrefs, ground: NoirGround, modifier: Modifier = Modifier) {
-    val g = remember(prefs.accent, prefs.customAccent, ground) { NoirPalette.of(prefs.copy(ground = ground)) }
+    val dark = Noir.colors.dark
+    val g = remember(prefs.accent, prefs.customAccent, ground, dark) { NoirPalette.of(prefs.copy(ground = ground), dark) }
     Canvas(modifier) {
         val w = size.width
         val h = size.height
@@ -266,6 +267,7 @@ internal fun NoirCustomizeCornerArc(corner: Int, modifier: Modifier = Modifier) 
 
 @Composable
 internal fun NoirCustomizeHeroArt(hero: NoirHero, stars: Boolean, selected: Boolean, modifier: Modifier = Modifier) {
+    val ball = if (Noir.colors.dark) Color(0xFF0E0E0E) else Color(0xFFDFDFDB)
     val c = Noir.colors
     val m = Noir.motion
     val seen = remember { NoirCustomizeSeen() }
@@ -309,7 +311,7 @@ internal fun NoirCustomizeHeroArt(hero: NoirHero, stars: Boolean, selected: Bool
             }
             NoirHero.Globe -> {
                 val r = size.minDimension * 0.4f
-                drawCircle(Color(0xFF0E0E0E), radius = r, center = center)
+                drawCircle(ball, radius = r, center = center)
                 val data = globe
                 if (data != null) {
                     val lon = t * 2f * PI.toFloat()

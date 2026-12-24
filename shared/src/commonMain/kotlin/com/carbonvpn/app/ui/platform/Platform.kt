@@ -126,6 +126,17 @@ interface Platform {
 
     val deviceAbis: List<String> get() = emptyList()
 
+    /** The id of the launcher icon that is on, or null where it cannot be changed. */
+    val appIcon: String? get() = null
+
+    fun setAppIcon(id: String): Boolean = false
+
+    /** Whether the home screen lets an app offer its widgets. */
+    val canPinWidgets: Boolean get() = false
+
+    /** Asks the home screen to add a widget: map, flag, graph or servers. */
+    fun pinWidget(kind: String): Boolean = false
+
     fun canInstallUpdate(info: com.carbonvpn.app.data.update.UpdateInfo): Boolean = false
 
     suspend fun installUpdate(info: com.carbonvpn.app.data.update.UpdateInfo, progress: (Float) -> Unit): Result<Unit> =

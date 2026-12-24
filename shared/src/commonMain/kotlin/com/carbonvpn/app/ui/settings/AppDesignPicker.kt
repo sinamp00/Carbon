@@ -27,8 +27,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.carbonvpn.app.ui.theme.CircleShape
+import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -88,7 +88,7 @@ fun AppDesignPicker(selected: AppDesign, onSelect: (AppDesign) -> Unit) {
             }
             Spacer(Modifier.height(14.dp))
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val cardWidth = maxOf(72.dp, (maxWidth - 56.dp) / 5)
+                val cardWidth = maxOf(86.dp, (maxWidth - 56.dp) / 8f) // The last one in sight is cut, so it shows there are more.
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -127,11 +127,31 @@ fun AppDesignPicker(selected: AppDesign, onSelect: (AppDesign) -> Unit) {
                         modifier = Modifier.width(cardWidth),
                         onClick = { onSelect(AppDesign.Noir) },
                     ) { NoirSettingsDesignPreview() }
+                    DesignCard(
+                        name = stringResource(Res.string.arcade_design_name),
+                        selected = selected == AppDesign.Arcade,
+                        modifier = Modifier.width(cardWidth),
+                        onClick = { onSelect(AppDesign.Arcade) },
+                    ) { com.carbonvpn.app.ui.noir.ArcadeDesignPreview() }
+                    SkinNames.forEach { (design, label) ->
+                        DesignCard(
+                            name = stringResource(label),
+                            selected = selected == design,
+                            modifier = Modifier.width(cardWidth),
+                            onClick = { onSelect(design) },
+                        ) { com.carbonvpn.app.ui.noir.SkinDesignPreview(design) }
+                    }
                 }
             }
         }
     }
 }
+
+/** The dressed Noir designs and their names, in the order they are shown. */
+internal val SkinNames = listOf(
+    AppDesign.Ascii to Res.string.ascii_design_name,
+    AppDesign.Xp to com.carbonvpn.app.shared.resources.Res.string.xp_design_name,
+)
 
 @Composable
 private fun PixelPreview() {
@@ -263,7 +283,7 @@ private fun OldPreview() {
 private fun GlassDesignPicker(selected: AppDesign, onSelect: (AppDesign) -> Unit) {
     val c = com.carbonvpn.app.ui.glass.Glass.colors
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val cardWidth = maxOf(72.dp, (maxWidth - 56.dp) / 5)
+        val cardWidth = maxOf(86.dp, (maxWidth - 56.dp) / 8f) // The last one in sight is cut, so it shows there are more.
         Row(
             Modifier
                 .fillMaxWidth()
@@ -278,7 +298,8 @@ private fun GlassDesignPicker(selected: AppDesign, onSelect: (AppDesign) -> Unit
                 Triple(AppDesign.Pixel, Res.string.home_design_pixel, 2),
                 Triple(AppDesign.Old, Res.string.home_design_old, 3),
                 Triple(AppDesign.Noir, Res.string.noir_settings_design_name, 4),
-            )
+                Triple(AppDesign.Arcade, Res.string.arcade_design_name, 5),
+            ) + SkinNames.map { (design, label) -> Triple(design, label, 6) }
             items.forEach { (design, label, kind) ->
                 val on = selected == design
                 val shape = RoundedCornerShape(13.dp)
@@ -302,6 +323,8 @@ private fun GlassDesignPicker(selected: AppDesign, onSelect: (AppDesign) -> Unit
                             1 -> BentoPreviewCard()
                             2 -> PixelPreview()
                             4 -> NoirSettingsDesignPreview()
+                            5 -> com.carbonvpn.app.ui.noir.ArcadeDesignPreview()
+                            6 -> com.carbonvpn.app.ui.noir.SkinDesignPreview(design)
                             else -> OldPreview()
                         }
                     }
@@ -322,6 +345,8 @@ private fun GlassDesignPicker(selected: AppDesign, onSelect: (AppDesign) -> Unit
 private fun NoirDesignPicker(selected: AppDesign, onSelect: (AppDesign) -> Unit) {
     val items = listOf(
         AppDesign.Noir to Res.string.noir_settings_design_name,
+        AppDesign.Arcade to Res.string.arcade_design_name,
+        *SkinNames.toTypedArray(),
         AppDesign.Glass to Res.string.glass_design_name,
         AppDesign.Bento to Res.string.home_design_bento,
         AppDesign.Pixel to Res.string.home_design_pixel,
@@ -340,10 +365,12 @@ private fun NoirDesignPicker(selected: AppDesign, onSelect: (AppDesign) -> Unit)
                 NoirDesignCard(stringResource(label), selected == design, { onSelect(design) }) {
                     when (design) {
                         AppDesign.Noir -> NoirSettingsDesignPreview()
+                        AppDesign.Arcade -> com.carbonvpn.app.ui.noir.ArcadeDesignPreview()
                         AppDesign.Glass -> com.carbonvpn.app.ui.glass.GlassDesignPreview()
                         AppDesign.Bento -> BentoPreviewCard()
                         AppDesign.Pixel -> PixelPreview()
                         AppDesign.Old -> OldPreview()
+                        else -> com.carbonvpn.app.ui.noir.SkinDesignPreview(design)
                     }
                 }
             }

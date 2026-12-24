@@ -1,6 +1,9 @@
 // Copied from ZedSecure (https://github.com/CluvexStudio/ZedSecure), AGPL-3.0. Adapted for Carbon.
 package com.carbonvpn.app.ui.glass
 
+import androidx.compose.ui.unit.min
+import com.carbonvpn.app.ui.onboarding.TourTargets
+import com.carbonvpn.app.ui.onboarding.tourTarget
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -204,12 +207,16 @@ fun GlassHome(
                 animate = animate,
                 onToggle = onToggleConnection,
             )
+            // The tour points at the C itself, not at the empty room around it.
+            Spacer(Modifier.size(min(maxWidth, maxHeight) * 0.8f).tourTarget(TourTargets.CORE))
         }
-        CarbonServerCard(active, info.pingMs.takeIf { live }, showLocation, if (fa) "سرور" else "Server", if (fa) "تغییر سرور" else "Change server", onBrowseConfigs)
+        Column(Modifier.tourTarget(TourTargets.CONFIG_CARD)) {
+            CarbonServerCard(active, info.pingMs.takeIf { live }, showLocation, if (fa) "سرور" else "Server", if (fa) "تغییر سرور" else "Change server", onBrowseConfigs)
+        }
         if (prefs.homeSpeed) {
             Spacer(Modifier.height(12.dp))
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp).tourTarget(TourTargets.TRAFFIC),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 SpeedModule(

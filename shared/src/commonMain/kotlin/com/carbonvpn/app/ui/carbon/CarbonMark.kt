@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import com.carbonvpn.app.ui.glass.GlassZMark
 
 /** Carbon's tile colours: white with a black C on a dark screen, black with a white C on a light one. */

@@ -197,8 +197,8 @@
     <string name="del_duplicates">Delete duplicates</string>
     <string name="del_invalid">Delete invalid</string>
     <string name="del_invalid_confirm">Removes %1$d servers: the ones the last test could not reach, and any config that cannot run. Untested servers are kept.</string>
-    <string name="del_all">Delete all servers</string>
-    <string name="del_all_confirm">This removes every saved server. Locked vault configs are kept.</string>
+    <string name="del_all">Delete the servers I added</string>
+    <string name="del_all_confirm">This removes every server you added. Carbon's own servers and locked vault configs stay.</string>
     <string name="export_all">Export all</string>
     <string name="removed_count">Removed %1$d</string>
     <string name="nothing_to_export">Nothing to export</string>
@@ -1421,7 +1421,7 @@
     <string name="tour_set_routing_title">Routing</string>
     <string name="tour_set_routing_body">Rules for what goes through the tunnel and what goes direct, a per-app list, and the geoip and geosite files those rules are matched against.</string>
     <string name="tour_set_tunnels_title">Tunnels</string>
-    <string name="tour_set_tunnels_body">The DNS tunnels (VayDNS and DNSTT) and their resolvers, Tor with its bridges and Snowflake, and the SSH tunnel’s cipher, compression and channels.</string>
+    <string name="tour_set_tunnels_body">The DNS tunnels (VayDNS and DNSTT) and their resolvers, for networks where only DNS gets through.</string>
     <string name="tour_set_core_title">The core</string>
     <string name="tour_set_core_body">Tunnel address, MTU and DNS; the SOCKS inbound, sniffing and log level; multiplexing; TLS fragmenting; the sing-box side; how Auto picks and switches servers; the delay-test URLs and auto-connect.</string>
     <string name="tour_set_tools_title">Map and speed test</string>
@@ -1429,7 +1429,7 @@
     <string name="tour_set_about_title">Updates and privacy</string>
     <string name="tour_set_about_body">Check for a new version, rate the app, read what stays on your device and what leaves it, and see which version you are running.</string>
     <string name="tour_core_title">This is the connect button</string>
-    <string name="tour_core_body">Tap the core to connect, tap it again to disconnect. While it is connecting, the same tap cancels.</string>
+    <string name="tour_core_body">Tap it to connect and tap it again to disconnect; if yours is a slider, pull it. While it is connecting, the same tap cancels.</string>
     <string name="tour_config_title">The server you are on</string>
     <string name="tour_config_body">Shows the active server. Tap it to go straight to the list and pick another.</string>
     <string name="tour_traffic_title">Live speed</string>
@@ -2077,4 +2077,7 @@
     <string name="capsule_when_busy">Only while something loads</string>
     <string name="star_ask_title">Is Carbon working for you?</string>
     <string name="star_ask_body">Carbon is free and has no ads. A star on GitHub costs nothing and helps others find it. This is asked only once.</string>
+    <string name="arcade_design_name">8-bit</string>
+    <string name="ascii_design_name">ASCII</string>
+    <string name="xp_design_name">XP</string>
 </resources>

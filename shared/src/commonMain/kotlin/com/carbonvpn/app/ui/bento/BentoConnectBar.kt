@@ -159,6 +159,7 @@ fun BentoConnectBar(
     val locked = state == ConnectionState.Disconnecting
     val rest = if (engaged) 1f else 0f
 
+    val resting = rememberUpdatedState(rest)
     var position by remember { mutableFloatStateOf(rest) }
     var dragging by remember { mutableStateOf(false) }
     var settle by remember { mutableStateOf<Job?>(null) }
@@ -277,6 +278,11 @@ fun BentoConnectBar(
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                 settleTo(1f - rest)
                                 onToggle()
+                                // Android may ask first, or say no: then the knob goes back to where things stand.
+                                scope.launch {
+                                    kotlinx.coroutines.delay(1_800)
+                                    if (!dragging) settleTo(resting.value)
+                                }
                             } else {
                                 settleTo(rest)
                             }

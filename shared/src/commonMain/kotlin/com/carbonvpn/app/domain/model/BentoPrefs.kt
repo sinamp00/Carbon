@@ -20,9 +20,9 @@ enum class BentoDockLabels { Active, Always, Never }
 @Serializable
 enum class BentoConnect { Slide, Button, Morph, Rail, Hold, Tile }
 
-/** Carbon 3's home styles; Crest is Carbon's own default. */
+/** Carbon's home styles; Crest is the default, Tiles is the full Bento board. */
 @Serializable
-enum class CarbonHomeStyle { Crest, Modern, Slider, Centered, Dock, Easy, Pixel }
+enum class CarbonHomeStyle { Crest, Modern, Slider, Centered, Dock, Easy, Pixel, Tiles }
 
 @Serializable
 data class BentoPrefs(

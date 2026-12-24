@@ -103,6 +103,13 @@ object UpdateChecker {
         )
     }
 
+    /** The lines of [notes] in the reader's language: a release says everything twice, in Persian and in English. */
+    fun notesIn(notes: String, persian: Boolean): List<String> {
+        val lines = notes.lines().map { it.trim().removePrefix("•").removePrefix("-").trim() }.filter { it.isNotEmpty() }
+        val own = lines.filter { line -> line.any { it in '\u0600'..'\u06FF' } == persian }
+        return own.ifEmpty { lines }
+    }
+
     fun releaseNotesFrom(markdown: String): String {
         val start = markdown.indexOf(WHATS_NEW)
         if (start < 0) return ""

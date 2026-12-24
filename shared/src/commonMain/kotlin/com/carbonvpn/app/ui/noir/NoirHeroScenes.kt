@@ -244,6 +244,7 @@ internal fun DrawScope.drawNoirGlobe(
     accent: Color,
     ink: Color,
     stars: Boolean,
+    byDay: Boolean = false,
 ) {
     val dt = s.step(t)
     val w = size.width
@@ -312,8 +313,8 @@ internal fun DrawScope.drawNoirGlobe(
     )
     drawCircle(
         Brush.radialGradient(
-            0f to Color(0xFF151515),
-            1f to Color(0xFF070707),
+            0f to if (byDay) Color(0xFFFBFBF9) else Color(0xFF151515),
+            1f to if (byDay) Color(0xFFD2D2CD) else Color(0xFF070707),
             center = Offset(cx - r * 0.3f, cy - r * 0.35f),
             radius = r * 1.2f,
         ),
@@ -434,13 +435,16 @@ internal fun DrawScope.drawNoirFlag(
     accent: Color,
     flash: Boolean,
     topInset: Float,
+    byDay: Boolean = false,
 ) {
+    // An unlit dot, a little apart from what is behind it.
+    val rest = if (byDay) 0.75f else 0.13f
     val dt = s.step(t)
     val cols = grids?.cols ?: 24
     val rows = grids?.rows ?: 15
     val n = cols * rows
-    val cur = s.cur?.takeIf { it.size == n * 3 } ?: FloatArray(n * 3) { 0.13f }.also { s.cur = it }
-    val scr = s.scramble?.takeIf { it.size == n * 3 } ?: FloatArray(n * 3) { 0.13f }.also { s.scramble = it }
+    val cur = s.cur?.takeIf { it.size == n * 3 } ?: FloatArray(n * 3) { rest }.also { s.cur = it }
+    val scr = s.scramble?.takeIf { it.size == n * 3 } ?: FloatArray(n * 3) { rest }.also { s.scramble = it }
     val flag = if (on) grids?.of(exitCode) else null
     val code = exitCode?.uppercase()
     if (on && code != s.revealCode) {
@@ -454,9 +458,9 @@ internal fun DrawScope.drawNoirFlag(
         for (i in 0 until n) {
             val v = s.rnd()
             val lime = v > 0.86f
-            scr[i * 3] = if (lime) accent.red else 0.1f + v * 0.35f
-            scr[i * 3 + 1] = if (lime) accent.green else 0.1f + v * 0.35f
-            scr[i * 3 + 2] = if (lime) accent.blue else 0.1f + v * 0.33f
+            scr[i * 3] = if (lime) accent.red else (if (byDay) 0.45f else 0.1f) + v * 0.35f
+            scr[i * 3 + 1] = if (lime) accent.green else (if (byDay) 0.45f else 0.1f) + v * 0.35f
+            scr[i * 3 + 2] = if (lime) accent.blue else (if (byDay) 0.45f else 0.1f) + v * 0.33f
         }
     }
     val w = size.width
@@ -490,6 +494,15 @@ internal fun DrawScope.drawNoirFlag(
                     tr = max((flag[idx * 3].toInt() and 0xFF) / 255f, FlagFloor)
                     tg = max((flag[idx * 3 + 1].toInt() and 0xFF) / 255f, FlagFloor)
                     tb = max((flag[idx * 3 + 2].toInt() and 0xFF) / 255f, FlagFloor)
+                    val high = max(tr, max(tg, tb))
+                    if (byDay && high - min(tr, min(tg, tb)) > 0.12f) {
+                        // On a light page a flag's own colours look washed out: purer, and as bright as they go.
+                        val mean = (tr + tg + tb) / 3f
+                        val gain = min(1.3f, 0.96f / (mean + (high - mean) * 1.45f))
+                        tr = max(0f, mean + (tr - mean) * 1.45f) * gain
+                        tg = max(0f, mean + (tg - mean) * 1.45f) * gain
+                        tb = max(0f, mean + (tb - mean) * 1.45f) * gain
+                    }
                 } else {
                     val f = 0.55f + 0.45f * ((i + j) % 2)
                     tr = accent.red * f
@@ -502,7 +515,7 @@ internal fun DrawScope.drawNoirFlag(
                 tb = scr[idx * 3 + 2]
             } else {
                 val rip = if (live) max(0f, cos(dist * 0.55f - tf * 1.4f)) * 0.1f else 0f
-                tr = 0.13f + rip
+                tr = if (byDay) rest - rip else rest + rip
                 tg = tr
                 tb = tr
             }
@@ -511,10 +524,11 @@ internal fun DrawScope.drawNoirFlag(
             cur[idx * 3 + 2] += (tb - cur[idx * 3 + 2]) * k
             val ph = i * 0.42f + j * 0.1f - tf * 2.3f
             val wave = sin(ph)
-            val shade = if (on) 0.8f + 0.2f * cos(ph) else 1f
+            // A white stripe must not fade into the grey behind it.
+            val shade = if (!on) 1f else if (byDay) 0.95f + 0.05f * cos(ph) else 0.8f + 0.2f * cos(ph)
             val x = gx + i * pitch
             val y = gy + j * pitch + wave * amp
-            val rad = pitch * 0.36f * (if (on) 0.92f + 0.08f * cos(ph) else 1f)
+            val rad = pitch * (if (byDay && on) 0.42f else 0.36f) * (if (on) 0.92f + 0.08f * cos(ph) else 1f)
             drawCircle(
                 Color(
                     (cur[idx * 3] * shade).coerceIn(0f, 1f),

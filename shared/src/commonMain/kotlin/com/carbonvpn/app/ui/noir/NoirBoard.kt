@@ -128,8 +128,41 @@ internal object NoirBoardText {
         return fold(name)
     }
 
+    /** Names a sign should not spell in full, or that arrive written another way. */
+    private val cities = mapOf(
+        "NEW YORK CITY" to "NEW YORK", "NEWYORK" to "NEW YORK", "NYC" to "NEW YORK", "NEW YORK NY" to "NEW YORK",
+        "WASHINGTON DC" to "WASHINGTON", "FRANKFURT MAIN" to "FRANKFURT", "FRANKFURT A M" to "FRANKFURT",
+    )
+
+    /** Where the name proper ends: "Frankfurt am Main", "Stratford upon Avon". */
+    private val tail = Regex("(?<=[A-Z]{4}) (AM|AN DER|AN DEM|IM|BEI|OB DER|UPON|ON THE|SUR|DEL|DE LA|DISTRICT|PROVINCE|REGION|BOROUGH)( .*)?$")
+
+    /** A city as a sign has it: no river, no district, no state after it. */
+    fun city(raw: String?): String? {
+        val name = fold(raw?.substringBefore('(')?.substringBefore(',')?.substringBefore('/')) ?: return null
+        return cities[name] ?: name.replace(tail, "").let { cities[it] ?: it }
+    }
+
+    /** The same, but as it is written in a sentence: "Frankfurt am Main" is Frankfurt there too. */
+    fun plain(raw: String): String {
+        val sign = city(raw) ?: return raw
+        val own = raw.substringBefore('(').substringBefore(',').trim()
+        return if (sign == "NEW YORK") "New York" else own.split(' ').take(sign.count { it == ' ' } + 1).joinToString(" ")
+    }
+
+    /** One line, or two for a name of several words that would have to be written small. */
+    fun lines(text: String, most: Int): List<String> {
+        val words = text.split(' ').filter { it.isNotEmpty() }
+        if (text.length <= most || words.size < 2) return listOf(fit(text, most))
+        val at = (words.size - 1 downTo 1).minBy { i -> max(words.take(i).joinToString(" ").length, words.drop(i).joinToString(" ").length) }
+        return listOf(words.take(at), words.drop(at)).map { fit(it.joinToString(" "), most) }
+    }
+
     fun exit(city: String?, countryCode: String?, country: String?): String =
-        fold(city) ?: country(countryCode) ?: fold(country) ?: ONLINE
+        city(city) ?: country(countryCode) ?: fold(country) ?: ONLINE
+
+    /** Words that mean nothing at the end of a name. */
+    private val loose = setOf("AM", "AN", "DE", "DU", "DEL", "DER", "DEN", "LA", "LE", "ON", "OF", "THE", "AND", "UND", "SUR", "UPON", "DI", "DA", "DO", "EL")
 
     fun fit(text: String, cells: Int): String {
         if (text.length <= cells) return text
@@ -140,7 +173,9 @@ internal object NoirBoardText {
             if (next.length > cells) break
             built = next
         }
+        while (built.substringAfterLast(' ', "") in loose) built = built.substringBeforeLast(' ')
         if (built.length >= 4) return built
+        if (words.size == 2 && words[1].length + 2 <= cells) return "${words[0][0]} ${words[1]}"
         val longest = words.filter { it.length <= cells }.maxByOrNull { it.length }
         if (longest != null && longest.length >= 4) return longest
         return text.take(cells).trimEnd()
@@ -169,7 +204,11 @@ internal fun NoirBoardDisplay(
         )
         .clearAndSetSemantics { contentDescription = description }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        when (look.prefs.board) {
+        // A split-flap board belongs to Noir; the other two say the city in their own way.
+        if (com.carbonvpn.app.ui.theme.PixelMode.craft) CraftBoard(text, replay, base)
+        else if (com.carbonvpn.app.ui.theme.PixelMode.on) ArcadeBoard(text, replay, base)
+        else if (com.carbonvpn.app.ui.theme.SkinShape.square) AsciiBoard(text, shown, replay, base)
+        else when (look.prefs.board) {
             NoirBoard.Flap -> FlapBoard(text, shown, replay, base)
             NoirBoard.Plain -> PlainBoard(text, shown, base)
         }
@@ -267,6 +306,7 @@ private fun FlapCell(
     motion: NoirMotion,
     modifier: Modifier,
 ) {
+    val split = if (Noir.colors.dark) Color.Black.copy(alpha = 0.8f) else Noir.colors.ground.copy(alpha = 0.95f)
     val flip = remember { Animatable(0f) }
     var shown by remember { mutableStateOf(ch) }
     LaunchedEffect(ch) {
@@ -294,7 +334,7 @@ private fun FlapCell(
                 drawContent()
                 val line = 1.dp.toPx()
                 drawRect(
-                    Color.Black.copy(alpha = 0.8f),
+                    split,
                     topLeft = Offset(0f, half - line / 2f),
                     size = Size(size.width, line),
                 )

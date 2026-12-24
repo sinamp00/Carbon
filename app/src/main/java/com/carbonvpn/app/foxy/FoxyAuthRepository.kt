@@ -98,13 +98,33 @@ class FoxyAuthRepository(
         emit(FoxyLoginEvent.Authenticated(finalEmail))
     }.flowOn(Dispatchers.IO)
 
+    /** A sign-in for the phone's browser; [completeFromOAuthCode] finishes it. */
+    internal fun browserSignIn(): FoxyBrowserSignIn {
+        val (verifier, challenge) = generatePkcePair()
+        val state = randomHex(16)
+        val url = "https://accounts.firefox.com/authorization".toHttpUrl().newBuilder()
+            .addQueryParameter("client_id", FOXY_BROWSER_CLIENT_ID)
+            .addQueryParameter("redirect_uri", FOXY_BROWSER_REDIRECT)
+            .addQueryParameter("scope", FOXY_OAUTH_SCOPE)
+            .addQueryParameter("response_type", "code")
+            .addQueryParameter("access_type", "offline")
+            .addQueryParameter("state", state)
+            .addQueryParameter("code_challenge", challenge)
+            .addQueryParameter("code_challenge_method", "S256")
+            .addQueryParameter("action", "email")
+            .build().toString()
+        return FoxyBrowserSignIn(url, state, verifier)
+    }
+
     suspend fun completeFromOAuthCode(
         code: String,
         codeVerifier: String,
-        emailHint: String? = null
+        emailHint: String? = null,
+        accept: suspend (accessToken: String) -> Unit = {}
     ): Result<String?> = withContext(Dispatchers.IO) {
         runCatching {
-            val auth = exchangeCodeForTokens(code, codeVerifier, emailHint)
+            val auth = exchangeCodeForTokens(code, codeVerifier, emailHint, FOXY_BROWSER_CLIENT_ID)
+            accept(auth.accessToken)
             val finalEmail = auth.email ?: fetchFirefoxProfileEmail(auth.accessToken)
             val savedAuth = auth.copy(email = finalEmail)
             tokenStore.saveAuth(savedAuth)
@@ -148,7 +168,7 @@ class FoxyAuthRepository(
 
                 val remote = FoxyRemoteConfig.snapshot.endpoints.controlPlane
                 val payload = JSONObject().apply {
-                    put("client_id", FOXY_FIREFOX_CLIENT_ID)
+                    put("client_id", existing.clientId)
                     put("grant_type", "refresh_token")
                     put("refresh_token", refreshToken)
                 }.toString()
@@ -181,7 +201,8 @@ class FoxyAuthRepository(
                                     accessToken = access,
                                     refreshToken = newRefresh,
                                     expiresAtEpochSeconds = (System.currentTimeMillis() / 1000L) + expiresIn,
-                                    email = existing.email
+                                    email = existing.email,
+                                    clientId = existing.clientId
                                 )
                                 tokenStore.saveAuthIfCurrent(updated, epochAtStart)
                                 return@withContext updated
@@ -246,6 +267,20 @@ class FoxyAuthRepository(
                     .post(bodyStr.toRequestBody(JSON_MEDIA_TYPE))
                     .applyControlPlaneHeaders()
                     .header("Authorization", hawk)
+                    .build()
+                http.client.newCall(req).awaitResponse().close()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+            }
+        }
+        // A browser sign-in has no session of its own here; its renewal token is what stays valid at Mozilla.
+        tokenStore.loadAuth()?.takeIf { it.clientId == FOXY_BROWSER_CLIENT_ID }?.refreshToken?.takeIf { it.isNotBlank() }?.let { refresh ->
+            try {
+                val req = Request.Builder()
+                    .url("https://oauth.accounts.firefox.com/v1/destroy")
+                    .post(JSONObject().put("refresh_token", refresh).toString().toRequestBody(JSON_MEDIA_TYPE))
+                    .applyControlPlaneHeaders()
                     .build()
                 http.client.newCall(req).awaitResponse().close()
             } catch (cancelled: CancellationException) {
@@ -398,11 +433,12 @@ class FoxyAuthRepository(
     private suspend fun exchangeCodeForTokens(
         code: String,
         codeVerifier: String,
-        emailHint: String?
+        emailHint: String?,
+        clientId: String = FOXY_FIREFOX_CLIENT_ID
     ): FoxyRuntimeAuth {
         val remote = FoxyRemoteConfig.snapshot.endpoints.controlPlane
         val payload = JSONObject().apply {
-            put("client_id", FOXY_FIREFOX_CLIENT_ID)
+            put("client_id", clientId)
             put("grant_type", "authorization_code")
             put("code", code)
             put("code_verifier", codeVerifier)
@@ -433,7 +469,8 @@ class FoxyAuthRepository(
                             accessToken = access,
                             refreshToken = refresh,
                             expiresAtEpochSeconds = (System.currentTimeMillis() / 1000L) + expiresIn,
-                            email = emailHint
+                            email = emailHint,
+                            clientId = clientId
                         )
                     }
                     lastError = IllegalStateException("Token exchange HTTP ${resp.code}: $body")

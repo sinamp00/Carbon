@@ -76,6 +76,7 @@ open class CarbonWidgetProvider : AppWidgetProvider() {
         fun refresh(ctx: Context, force: Boolean = false) {
             val now = SystemClock.elapsedRealtime()
             if (!force && now - lastPush < MIN_INTERVAL_MS) return
+            CarbonPictureWidget.refresh(ctx, force)
             if (!force && widgetsPresent == false) return
             lastPush = now
             pushNow(ctx, force)
@@ -124,7 +125,7 @@ open class CarbonWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        private fun localized(ctx: Context): Context =
+        internal fun localized(ctx: Context): Context =
             runCatching { LocaleManager.wrap(ctx, SettingsRepository.readLanguageTag(ctx)) }
                 .getOrDefault(ctx)
 
@@ -148,7 +149,7 @@ open class CarbonWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        private class Snapshot(
+        internal class Snapshot(
             val state: ConnectionState,
             val label: String,
             val server: String,
@@ -163,7 +164,7 @@ open class CarbonWidgetProvider : AppWidgetProvider() {
             val timerBase: Long,
         )
 
-        private fun snapshot(ctx: Context): Snapshot {
+        internal fun snapshot(ctx: Context): Snapshot {
             val s = VpnManager.status.value
             val profile = runCatching {
                 (ctx.applicationContext as com.carbonvpn.app.CarbonApp).container.configRepository.activeProfile()
@@ -222,7 +223,7 @@ open class CarbonWidgetProvider : AppWidgetProvider() {
             return cc.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }.joinToString("")
         }
 
-        private class Palette(
+        internal class Palette(
             val surface: Int,
             val ink: Int,
             val muted: Int,
@@ -239,7 +240,7 @@ open class CarbonWidgetProvider : AppWidgetProvider() {
             val error: Int,
         )
 
-        private class Theme(val light: Palette, val dark: Palette, val follow: Boolean, val night: Boolean) {
+        internal class Theme(val light: Palette, val dark: Palette, val follow: Boolean, val night: Boolean) {
             val now: Palette get() = if (night) dark else light
         }
 
@@ -263,7 +264,7 @@ open class CarbonWidgetProvider : AppWidgetProvider() {
         private val brandLight by lazy { fromBento(BentoPalettes.BrandLight) }
         private val brandDark by lazy { fromBento(BentoPalettes.BrandDark) }
 
-        private fun theme(ctx: Context): Theme {
+        internal fun theme(ctx: Context): Theme {
             val systemNight = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                 Configuration.UI_MODE_NIGHT_YES
             val settings = runCatching {
@@ -287,6 +288,28 @@ open class CarbonWidgetProvider : AppWidgetProvider() {
             }
             if (settings.appDesign == AppDesign.Bento) {
                 return fromBento(BentoPalettes.of(settings.bento.palette, night, seed, false))
+            }
+            // Noir and the designs on its layout have colours of their own.
+            com.carbonvpn.app.ui.widget.WidgetArt.noirColors(settings.appDesign, settings.noir, night)?.let { c ->
+                return Palette(
+                    surface = c.raised.toArgb(), ink = c.text.toArgb(), muted = c.text2.toArgb(),
+                    stage = c.raised.toArgb(), onStage = c.text.toArgb(), chip = c.raised3.toArgb(),
+                    accent = c.accent.toArgb(), onAccent = c.onAccent.toArgb(),
+                    tileA = c.raised2.toArgb(), onTileA = c.text.toArgb(), tileB = c.raised2.toArgb(), onTileB = c.text.toArgb(),
+                    good = c.good.toArgb(), error = c.bad.toArgb(),
+                )
+            }
+            if (settings.appDesign == AppDesign.Glass) {
+                val c = com.carbonvpn.app.ui.glass.GlassPalette.of(night, settings.glass)
+                val ground = c.solidCell.toArgb()
+                return Palette(
+                    surface = ground, ink = c.label.copy(alpha = 1f).toArgb(), muted = if (night) 0xFF98989F.toInt() else 0xFF6E6E73.toInt(),
+                    stage = ground, onStage = c.label.copy(alpha = 1f).toArgb(), chip = if (night) 0xFF3A3A3C.toInt() else 0xFFE5E5EA.toInt(),
+                    accent = c.tint.toArgb(), onAccent = 0xFFFFFFFF.toInt(),
+                    tileA = if (night) 0xFF2C2C2E.toInt() else 0xFFF2F2F7.toInt(), onTileA = c.label.copy(alpha = 1f).toArgb(),
+                    tileB = if (night) 0xFF2C2C2E.toInt() else 0xFFF2F2F7.toInt(), onTileB = c.label.copy(alpha = 1f).toArgb(),
+                    good = c.green.toArgb(), error = c.red.toArgb(),
+                )
             }
             val s = com.carbonvpn.app.ui.theme.carbonColorScheme(night, settings.accentColor, settings.colorStyle, settings.colorContrast)
             val primary = if (dynamic) seed else s.primary
@@ -444,7 +467,7 @@ open class CarbonWidgetProvider : AppWidgetProvider() {
             return v
         }
 
-        private fun timer(v: RemoteViews, snap: Snapshot) {
+        internal fun timer(v: RemoteViews, snap: Snapshot) {
             if (snap.connected) {
                 v.setChronometer(R.id.wb_timer, snap.timerBase, null, true)
                 v.setViewVisibility(R.id.wb_timer, View.VISIBLE)
@@ -459,7 +482,7 @@ open class CarbonWidgetProvider : AppWidgetProvider() {
             v.setViewVisibility(R.id.wb_flag, if (snap.flag.isEmpty()) View.GONE else View.VISIBLE)
         }
 
-        private fun clicks(ctx: Context, v: RemoteViews, snap: Snapshot, rootToggles: Boolean) {
+        internal fun clicks(ctx: Context, v: RemoteViews, snap: Snapshot, rootToggles: Boolean) {
             val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             val toggle = if (snap.on) {
                 PendingIntent.getBroadcast(

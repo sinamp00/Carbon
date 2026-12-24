@@ -1,5 +1,14 @@
 package com.carbonvpn.app.ui.carbon
 
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.material3.Icon
+import com.carbonvpn.app.ui.onboarding.tourTarget
+import com.carbonvpn.app.ui.onboarding.TourTargets
+import com.carbonvpn.app.ui.glass.GlassIcons
+import com.carbonvpn.app.ui.format.ltrIsolate
+import com.carbonvpn.app.ui.format.formatBytes
+import com.carbonvpn.app.ui.bento.BentoType
+import com.carbonvpn.app.ui.bento.Bento
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -30,8 +39,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.carbonvpn.app.ui.theme.CircleShape
+import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,21 +78,19 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
-/** Carbon's palette for its home, carried over from Carbon 3's classic home. */
+/** The home's cards in the Bento palette the person chose, light or dark. */
 private object CarbonColors {
-    val lime = Color(0xFFC2E86A)
-    val onLime = Color(0xFF1F2A07)
-    val amber = Color(0xFFF2C94C)
-    val idle = Color(0xFF9AA3B8)
-    val serverCard = Color(0xFF11291F)
-    val onServerCard = Color(0xFFE6F2EA)
-    val downCard = Color(0xFF322D44)
-    val onDownCard = Color(0xFFE9E4F7)
-    val upCard = Color(0xFF13301F)
-    val onUpCard = Color(0xFFE2F3E6)
-    val pingGood = Color(0xFF3DDC84)
-    val pingMid = Color(0xFFF2C94C)
-    val pingBad = Color(0xFFFF6B6B)
+    val amber: Color @Composable get() = Bento.colors.mid
+    val idle: Color @Composable get() = Bento.colors.muted
+    val serverCard: Color @Composable get() = Bento.colors.stage
+    val onServerCard: Color @Composable get() = Bento.colors.onStage
+    val downCard: Color @Composable get() = Bento.colors.blue.container
+    val onDownCard: Color @Composable get() = Bento.colors.blue.content
+    val upCard: Color @Composable get() = Bento.colors.violet.container
+    val onUpCard: Color @Composable get() = Bento.colors.violet.content
+    val pingGood: Color @Composable get() = Bento.colors.goodOnStage
+    val pingMid: Color @Composable get() = Bento.colors.mid
+    val pingBad: Color @Composable get() = Bento.colors.bad
 }
 
 /**
@@ -100,6 +107,7 @@ fun CarbonHome(
     onBrowseConfigs: () -> Unit,
     headerAction: (@Composable () -> Unit)? = null,
     labels: CarbonHomeLabels = CarbonHomeLabels(),
+    trouble: (@Composable () -> Unit)? = null,
 ) {
     val state = ui.state
     val connected = state == ConnectionState.Connected
@@ -107,7 +115,8 @@ fun CarbonHome(
         state == ConnectionState.Disconnecting
     val accent by animateColorAsState(
         when {
-            connected -> CarbonMarkColors.tile() // Carbon: white on dark, black on light (no lime)
+            // Carbon's own white or black in its own palette; the bright colour of any other.
+            connected -> if (Bento.prefs.palette == com.carbonvpn.app.domain.model.BentoPalette.Brand) CarbonMarkColors.tile() else Bento.colors.lime
             busy -> CarbonColors.amber
             state == ConnectionState.Error -> CarbonColors.pingBad
             else -> CarbonColors.idle
@@ -129,19 +138,17 @@ fun CarbonHome(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "Carbon",
-                style = MaterialTheme.typography.headlineLarge.copy(
-                    fontSize = 42.sp, lineHeight = 46.sp, letterSpacing = (-1.6).sp, fontWeight = FontWeight.ExtraBold,
-                ),
+                "Carbon", style = BentoType.display(), maxLines = 1,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.weight(1f),
             )
             headerAction?.invoke()
         }
+        trouble?.invoke()
         BoxWithConstraints((if (short) Modifier.height(320.dp) else Modifier.weight(1f)).fillMaxWidth(), contentAlignment = Alignment.Center) {
             val crest = min(maxWidth.value - 24f, maxHeight.value - 56f).coerceIn(160f, 320f).dp
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                CarbonCrest(crest, accent, state, onToggleConnection)
+                Box(Modifier.tourTarget(TourTargets.CORE)) { CarbonCrest(crest, accent, state, onToggleConnection) }
                 Spacer(Modifier.height(10.dp))
                 StatePill(
                     when {
@@ -163,12 +170,12 @@ fun CarbonHome(
             Text(labels.server, fontSize = 16.sp, fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
             Text(labels.changeServer, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-                color = CarbonColors.pingGood,
+                color = if (Bento.colors.dark) Bento.colors.lime else Bento.colors.stage,
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onBrowseConfigs).padding(4.dp))
         }
-        ServerCard(active, if (connected) pingMs else null, labels, onBrowseConfigs)
+        Box(Modifier.tourTarget(TourTargets.CONFIG_CARD)) { ServerCard(active, if (connected) pingMs else null, labels, onBrowseConfigs) }
         Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        Row(Modifier.fillMaxWidth().tourTarget(TourTargets.TRAFFIC), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             TrafficCard(labels.downloaded, ui.totalDownload, down = true, Modifier.weight(1.06f))
             TrafficCard(labels.uploaded, ui.totalUpload, down = false, Modifier.weight(0.94f))
         }
@@ -219,9 +226,12 @@ private fun CarbonCrest(crestSize: Dp, accent: Color, state: ConnectionState, on
             inner.animateTo((inner.value / 36f).let { kotlin.math.round(it) } * 36f, spring(stiffness = 120f))
         }
     }
-    val breathe = rememberInfiniteTransition(label = "breathe").animateFloat(
-        0.92f, 1f, infiniteRepeatable(tween(2400), RepeatMode.Reverse), label = "breathe_value",
-    )
+    // The glow swells once as the connection stands and then rests: a home left open costs no battery.
+    val breathe = remember { Animatable(0.92f) }
+    LaunchedEffect(state == ConnectionState.Connected) {
+        if (state == ConnectionState.Connected) repeat(3) { breathe.animateTo(1.12f, tween(900)); breathe.animateTo(1f, tween(1100)) }
+    }
+    val ink = if (accent.luminance() > 0.4f) Color(0xFF0B0B0C) else Color.White
     val outerPath = remember { Path() }
     val innerPath = remember { Path() }
     val plateClip = remember { Path() }
@@ -274,7 +284,7 @@ private fun CarbonCrest(crestSize: Dp, accent: Color, state: ConnectionState, on
             }
             drawRoundRect(darken(accent, 0.35f).copy(alpha = 0.6f), topLeft, Size(plate, plate), CornerRadius(corner),
                 style = Stroke(2.dp.toPx()))
-            drawCarbonC(mark, CarbonColors.onLime.copy(alpha = if (state == ConnectionState.Connecting) 0.45f else 1f),
+            drawCarbonC(mark, ink.copy(alpha = if (state == ConnectionState.Connecting) 0.45f else 1f),
                 center, plate * 0.60f * 0.88f)
         }
     }
@@ -328,12 +338,11 @@ private fun ServerCard(active: BentoActiveServer?, pingMs: Int?, labels: CarbonH
         }
         Box(Modifier.clip(CircleShape).background((badge ?: CarbonColors.onServerCard).copy(alpha = 0.16f))
             .padding(horizontal = 11.dp, vertical = 5.dp)) {
-            Text(if (pingMs != null && pingMs > 0) "$pingMs ms" else "--", fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Monospace, color = badge ?: CarbonColors.onServerCard.copy(alpha = 0.7f))
+            Text(if (pingMs != null && pingMs > 0) ltrIsolate("%d ms".format(pingMs)) else "--", fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                color = badge ?: CarbonColors.onServerCard.copy(alpha = 0.7f))
         }
         Spacer(Modifier.width(6.dp))
-        Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "‹" else "›", fontSize = 22.sp,
-            color = CarbonColors.pingGood)
+        Icon(GlassIcons.ChevronRight, null, tint = CarbonColors.onServerCard.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
     }
 }
 
@@ -342,41 +351,27 @@ private fun TrafficCard(label: String, bytes: Long, down: Boolean, modifier: Mod
     val container = if (down) CarbonColors.downCard else CarbonColors.upCard
     val content = if (down) CarbonColors.onDownCard else CarbonColors.onUpCard
     val shape = if (down) RoundedCornerShape(30.dp, 30.dp, 30.dp, 10.dp) else RoundedCornerShape(30.dp, 10.dp, 30.dp, 30.dp)
-    val (value, unit) = formatVolume(bytes)
+    val (value, unit) = formatBytes(bytes).let { it.substringBefore(' ') to it.substringAfter(' ') }
     Box(modifier.clip(shape).background(container).padding(14.dp)) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(24.dp).clip(RoundedCornerShape(8.dp)).background(content.copy(alpha = 0.14f)),
                     contentAlignment = Alignment.Center) {
-                    Text(if (down) "↙" else "↗", fontSize = 13.sp, color = content)
+                    Icon(if (down) GlassIcons.Down else GlassIcons.Up, null, tint = content, modifier = Modifier.size(13.dp))
                 }
                 Spacer(Modifier.width(7.dp))
                 Text(label, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = content.copy(alpha = 0.84f))
             }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(value, fontSize = 34.sp, fontFamily = FontFamily.Monospace, letterSpacing = (-2).sp,
-                    fontWeight = FontWeight.Bold, color = content)
+                Text(value, style = BentoType.number(32.sp, FontWeight.Bold), color = content, maxLines = 1)
                 Spacer(Modifier.width(4.dp))
-                Text(unit, fontSize = 12.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold,
+                Text(unit, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                     color = content.copy(alpha = 0.82f), modifier = Modifier.padding(bottom = 6.dp))
             }
         }
     }
 }
-
-private fun formatVolume(bytes: Long): Pair<String, String> {
-    val b = bytes.coerceAtLeast(0L).toDouble()
-    return when {
-        b < 1024 -> "${b.toLong()}" to "B"
-        b < 1024 * 1024 -> trim(b / 1024) to "KB"
-        b < 1024.0 * 1024 * 1024 -> trim(b / (1024 * 1024)) to "MB"
-        else -> trim(b / (1024.0 * 1024 * 1024)) to "GB"
-    }
-}
-
-private fun trim(v: Double): String =
-    if (v >= 100) v.toLong().toString() else ((v * 100).toLong() / 100.0).toString().removeSuffix(".0")
 
 private fun lighten(c: Color, f: Float) = Color(c.red + (1 - c.red) * f, c.green + (1 - c.green) * f, c.blue + (1 - c.blue) * f, c.alpha)
 private fun darken(c: Color, f: Float) = Color(c.red * (1 - f), c.green * (1 - f), c.blue * (1 - f), c.alpha)

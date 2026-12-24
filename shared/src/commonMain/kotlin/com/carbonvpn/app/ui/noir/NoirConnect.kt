@@ -34,7 +34,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import com.carbonvpn.app.ui.theme.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -235,6 +235,7 @@ private fun PillControl(
                 .noirPress(interaction, 0.97f)
                 .clip(NoirShapes.pill)
                 .background(bg)
+                .pixelBevel()
                 .clickable(
                     interactionSource = interaction,
                     indication = noirHighlight(Color.Black.copy(alpha = 0.1f)),
@@ -511,7 +512,7 @@ private fun SlideControl(
                 .height(PillHeight)
                 .clip(NoirShapes.pill)
                 .background(c.raised2)
-                .border(1.dp, c.line, NoirShapes.pill)
+                .border(noirHair, c.line, NoirShapes.pill)
                 .clearAndSetSemantics {
                     role = Role.Button
                     contentDescription = action
@@ -544,7 +545,7 @@ private fun SlideControl(
                         val reach = (insetPx * 2f + knobPx + p * range).coerceAtMost(size.width)
                         val alpha = maxOf(0.1f + 0.3f * p, on)
                         val left = if (rtl) size.width - reach else 0f
-                        drawRoundRect(
+                        drawCorners(
                             accent.copy(alpha = alpha),
                             topLeft = Offset(left, 0f),
                             size = Size(reach, size.height),

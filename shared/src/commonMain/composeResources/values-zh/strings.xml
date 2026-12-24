@@ -198,8 +198,8 @@
     <string name="del_duplicates">删除重复项</string>
     <string name="del_invalid">删除无效项</string>
     <string name="del_invalid_confirm">将删除 %1$d 个服务器：上次测试无法连通的，以及无法运行的配置。未测试的服务器会保留。</string>
-    <string name="del_all">删除所有服务器</string>
-    <string name="del_all_confirm">这将移除所有已保存的服务器。锁定的保险库配置会保留。</string>
+    <string name="del_all">删除我添加的服务器</string>
+    <string name="del_all_confirm">将删除您添加的所有服务器。Carbon 自带的服务器和已锁定的配置会保留。</string>
     <string name="export_all">全部导出</string>
     <string name="removed_count">已移除 %1$d</string>
     <string name="nothing_to_export">没有可导出的内容</string>
@@ -1421,7 +1421,7 @@
     <string name="tour_set_routing_title">路由</string>
     <string name="tour_set_routing_body">决定哪些流量走隧道、哪些直连的规则，按应用分流的名单，以及规则所依据的 geoip 和 geosite 文件。</string>
     <string name="tour_set_tunnels_title">隧道</string>
-    <string name="tour_set_tunnels_body">DNS 隧道（VayDNS 与 DNSTT）及其解析器、带网桥和 Snowflake 的 Tor，以及 SSH 隧道的加密、压缩和通道数。</string>
+    <string name="tour_set_tunnels_body">DNS 隧道（VayDNS 与 DNSTT）及其解析器，适用于只有 DNS 能通过的网络。</string>
     <string name="tour_set_core_title">内核</string>
     <string name="tour_set_core_body">隧道地址、MTU 与 DNS；SOCKS 入站、嗅探与日志级别；多路复用；TLS 分片；sing-box 部分；自动选择如何挑选和切换服务器；以及延迟测试地址与自动连接。</string>
     <string name="tour_set_tools_title">地图与测速</string>
@@ -1429,7 +1429,7 @@
     <string name="tour_set_about_title">更新与隐私</string>
     <string name="tour_set_about_body">检查新版本、给应用评分、了解哪些数据留在设备上、哪些会离开，以及当前安装的版本。</string>
     <string name="tour_core_title">这就是连接按钮</string>
-    <string name="tour_core_body">点击核心即可连接，再点一次断开。正在连接时，点击可取消。</string>
+    <string name="tour_core_body">点击即可连接，再点一次断开；如果是滑块，请拖动它。正在连接时，点击可取消。</string>
     <string name="tour_config_title">当前服务器</string>
     <string name="tour_config_body">显示正在使用的服务器。点击可直接进入列表更换。</string>
     <string name="tour_traffic_title">实时速度</string>
@@ -2075,4 +2075,7 @@
     <string name="capsule_when_busy">仅在有流量时</string>
     <string name="star_ask_title">Carbon 对您有帮助吗？</string>
     <string name="star_ask_body">Carbon 免费且无广告。在 GitHub 点一颗星不花钱，还能帮助更多人找到它。我们只问这一次。</string>
+    <string name="arcade_design_name">8 位</string>
+    <string name="ascii_design_name">ASCII</string>
+    <string name="xp_design_name">XP</string>
 </resources>

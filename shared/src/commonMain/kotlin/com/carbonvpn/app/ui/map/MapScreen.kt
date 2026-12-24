@@ -15,8 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.carbonvpn.app.ui.theme.CircleShape
+import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -471,7 +471,8 @@ private fun seaCaption(text: String, lon: Float, lat: Float, widthDegrees: Float
 
 private fun locationLabel(city: String?, country: String?): String = listOfNotNull(
     city?.takeIf { it.isNotBlank() },
-    country?.takeIf { it.isNotBlank() },
+    // Some services say "The Netherlands", others "Netherlands": one name for one place.
+    country?.takeIf { it.isNotBlank() }?.removePrefix("The "),
 ).joinToString(", ")
 
 private fun shortLabel(label: String): String =

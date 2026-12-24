@@ -65,7 +65,7 @@ class FoxySettingsStore(context: Context) {
                 prefs.getString(KEY_UTLS_FINGERPRINT, FoxyUtlsFingerprint.FIREFOX.id)
             ),
             httpVersion = FoxyHttpVersion.fromId(
-                prefs.getString(KEY_HTTP_VERSION, FoxyHttpVersion.HTTP_2.id)
+                prefs.getString(KEY_HTTP_VERSION, FoxyHttpVersion.HTTP_3.id)
             ),
             ipMode = FoxyIpMode.fromId(prefs.getString(KEY_IP_MODE, FoxyIpMode.DUAL_STACK.id)),
             customEdgeAddress = prefs.getString(KEY_CUSTOM_EDGE_ADDRESS, "") ?: "",

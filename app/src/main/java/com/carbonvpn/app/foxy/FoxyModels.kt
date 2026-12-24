@@ -3,6 +3,9 @@ package com.carbonvpn.app.foxy
 import com.carbonvpn.core.config.builder.FoxyTunnelConfig
 
 internal const val FOXY_FIREFOX_CLIENT_ID = "5882386c6d801776"
+/** The sign-in that ends on a page of its own, for a browser outside Carbon. A token renews only under the id it was made for. */
+internal const val FOXY_BROWSER_CLIENT_ID = "a2270f727f45f648"
+internal const val FOXY_BROWSER_REDIRECT = "https://accounts.firefox.com/oauth/success/$FOXY_BROWSER_CLIENT_ID"
 internal const val FOXY_OAUTH_SCOPE = "profile https://identity.mozilla.com/apps/vpn"
 internal const val FOXY_FXA_PROTOCOL_VERSION = "identity.mozilla.com/picl/v1/"
 internal const val FOXY_DEFAULT_EXIT_CHECK_URL = "https://www.cloudflare.com/cdn-cgi/trace"
@@ -66,7 +69,7 @@ enum class FoxyHttpVersion(val id: String, val label: String) {
 
     companion object {
         fun fromId(raw: String?): FoxyHttpVersion =
-            entries.firstOrNull { it.id.equals(raw?.trim(), ignoreCase = true) } ?: HTTP_2
+            entries.firstOrNull { it.id.equals(raw?.trim(), ignoreCase = true) } ?: HTTP_3
     }
 }
 
@@ -109,7 +112,8 @@ data class FoxyRuntimeAuth(
     val accessToken: String,
     val refreshToken: String?,
     val expiresAtEpochSeconds: Long,
-    val email: String? = null
+    val email: String? = null,
+    val clientId: String = FOXY_FIREFOX_CLIENT_ID
 )
 
 data class FoxyProxyPass(
@@ -181,7 +185,7 @@ data class FoxySettingsSnapshot(
     val tlsFragmentMode: FoxyTlsFragmentMode = FoxyTlsFragmentMode.OFF,
     val fragmentFallbackDelayMs: Int = 300,
     val utlsFingerprint: FoxyUtlsFingerprint = FoxyUtlsFingerprint.FIREFOX,
-    val httpVersion: FoxyHttpVersion = FoxyHttpVersion.HTTP_2,
+    val httpVersion: FoxyHttpVersion = FoxyHttpVersion.HTTP_3,
     val ipMode: FoxyIpMode = FoxyIpMode.DUAL_STACK,
     val customEdgeAddress: String = "",
     val mtu: Int = 1280,

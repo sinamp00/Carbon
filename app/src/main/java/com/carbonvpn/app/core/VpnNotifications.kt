@@ -54,9 +54,16 @@ class VpnNotifications(private val ctx: Context) {
             return if (!night && light > 0.8f) 0xFF1B1B1B.toInt() else color.toArgb()
         }
         return when (settings.appDesign) {
-            com.carbonvpn.app.domain.model.AppDesign.Noir -> com.carbonvpn.app.ui.noir.NoirPalette.of(settings.noir).let { c ->
+            com.carbonvpn.app.domain.model.AppDesign.Noir -> com.carbonvpn.app.ui.noir.NoirPalette.of(settings.noir, night).let { c ->
                 Colors(accent = seen(c.accent), deep = seen(c.accent), good = c.good.toArgb(), error = c.bad.toArgb())
             }
+            com.carbonvpn.app.domain.model.AppDesign.Arcade -> com.carbonvpn.app.ui.noir.ArcadePalette.of(settings.noir).let { c ->
+                Colors(accent = if (night) c.accent.toArgb() else 0xFF1D2B53.toInt(), deep = seen(c.accent), good = c.good.toArgb(), error = c.bad.toArgb())
+            }
+            com.carbonvpn.app.domain.model.AppDesign.Ascii, com.carbonvpn.app.domain.model.AppDesign.Xp ->
+                com.carbonvpn.app.ui.noir.NoirSkins.colors(settings.appDesign, settings.noir)!!.let { c ->
+                    Colors(accent = if (night) c.accent.toArgb() else c.raised3.toArgb(), deep = seen(c.accent), good = c.good.toArgb(), error = c.bad.toArgb())
+                }
             com.carbonvpn.app.domain.model.AppDesign.Glass -> com.carbonvpn.app.ui.glass.GlassPalette.of(night, settings.glass).let { c ->
                 Colors(accent = seen(c.tint), deep = seen(c.tint), good = c.green.toArgb(), error = c.red.toArgb())
             }

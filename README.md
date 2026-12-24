@@ -23,7 +23,7 @@ servers and several ways to reach them, so there is nothing to buy or set up: no
 subscription. When one way is blocked, another one is already installed. You can also add servers of your own.
 
 <p align="center">
-  <img src="docs/assets/showcase.png" width="100%" alt="Carbon: home, servers, settings and support">
+  <img src="docs/assets/showcase.png" width="100%" alt="Carbon: five of its ten looks">
 </p>
 
 <p align="center">
@@ -54,7 +54,7 @@ Lantern or Mozilla; QUIC does it too once you are signed in to Mozilla.
 - **AI assistant** that finds and fixes problems, with your own key from any AI service
 - **Iranian apps** can stay outside the tunnel, and routing can be set for every app
 - Speed test, real ping through the tunnel, live notification, widgets and a map of your route
-- Three designs (Noir, Glass and Bento) in English, Persian, Spanish, Russian and Chinese
+- Ten looks (Noir in black and white, 8-bit, Blocks, ASCII, XP, Liquid Glass, Bento, Pixel and Classic) and 48 app icons, in English, Persian, Spanish, Russian and Chinese
 
 ## Download
 

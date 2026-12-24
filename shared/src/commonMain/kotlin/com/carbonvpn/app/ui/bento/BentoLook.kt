@@ -177,27 +177,31 @@ fun BentoLookSection(settings: AppSettings, onUpdate: ((AppSettings) -> AppSetti
     ) { style -> edit { it.copy(carbonHome = style) } }
 
     SettingsGroup(stringResource(Res.string.bento_group_home)) {
-        SettingsListRow(
-            title = stringResource(Res.string.bento_connect_title),
-            options = listOf(
-                BentoConnect.Slide to stringResource(Res.string.bento_connect_slide),
-                BentoConnect.Button to stringResource(Res.string.bento_connect_button),
-                BentoConnect.Morph to stringResource(Res.string.bento_connect_morph),
-                BentoConnect.Rail to stringResource(Res.string.bento_connect_rail),
-                BentoConnect.Hold to stringResource(Res.string.bento_connect_hold),
-                BentoConnect.Tile to stringResource(Res.string.bento_connect_tile),
-            ),
-            selected = prefs.connect,
-            onSelected = { v -> edit { it.copy(connect = v) } },
-        )
-        if (prefs.connect == BentoConnect.Slide) {
-            SettingsSwitchRow(
-                title = stringResource(Res.string.bento_wave),
-                summary = stringResource(Res.string.bento_wave_sum),
-                checked = prefs.wave,
-                onCheckedChange = { v -> edit { it.copy(wave = v) } },
+        // Only the tiles home has a connect control to choose; the others are one themselves.
+        if (prefs.carbonHome == com.carbonvpn.app.domain.model.CarbonHomeStyle.Tiles) {
+            SettingsListRow(
+                title = stringResource(Res.string.bento_connect_title),
+                options = listOf(
+                    BentoConnect.Slide to stringResource(Res.string.bento_connect_slide),
+                    BentoConnect.Button to stringResource(Res.string.bento_connect_button),
+                    BentoConnect.Morph to stringResource(Res.string.bento_connect_morph),
+                    BentoConnect.Rail to stringResource(Res.string.bento_connect_rail),
+                    BentoConnect.Hold to stringResource(Res.string.bento_connect_hold),
+                    BentoConnect.Tile to stringResource(Res.string.bento_connect_tile),
+                ),
+                selected = prefs.connect,
+                onSelected = { v -> edit { it.copy(connect = v) } },
             )
+            if (prefs.connect == BentoConnect.Slide) {
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.bento_wave),
+                    summary = stringResource(Res.string.bento_wave_sum),
+                    checked = prefs.wave,
+                    onCheckedChange = { v -> edit { it.copy(wave = v) } },
+                )
+            }
         }
+        if (prefs.carbonHome != com.carbonvpn.app.domain.model.CarbonHomeStyle.Crest && prefs.carbonHome != com.carbonvpn.app.domain.model.CarbonHomeStyle.Easy) {
         SettingsSwitchRow(
             title = stringResource(Res.string.bento_home_speed),
             checked = prefs.homeSpeed,
@@ -218,8 +222,9 @@ fun BentoLookSection(settings: AppSettings, onUpdate: ((AppSettings) -> AppSetti
             checked = prefs.homeChips,
             onCheckedChange = { v -> edit { it.copy(homeChips = v) } },
         )
+        }
         SettingsActionRow(title = stringResource(Res.string.bento_reset_look)) {
-            edit { BentoPrefs(tiles = it.tiles) }
+            edit { BentoPrefs(tiles = it.tiles, carbonHome = it.carbonHome) }
         }
     }
 }

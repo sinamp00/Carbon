@@ -1,0 +1,8 @@
+<resources>
+    <string name="appicon_calculator">ماشین حساب</string>
+    <string name="appicon_notes">یادداشت</string>
+    <string name="appicon_clock">ساعت</string>
+    <string name="appicon_weather">آب‌وهوا</string>
+    <string name="appicon_music">موسیقی</string>
+    <string name="appicon_book">لغت‌نامه</string>
+</resources>

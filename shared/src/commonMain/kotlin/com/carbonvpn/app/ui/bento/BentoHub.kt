@@ -5,6 +5,7 @@
 
 package com.carbonvpn.app.ui.bento
 
+import com.carbonvpn.app.ui.onboarding.tourTargetInPage
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -492,7 +493,7 @@ private fun TileBoard(
                             onLongPress = onEnterEdit,
                             onHide = { onCommit(layoutNow.without(entry.key)) },
                             onResize = { onCommit(layoutNow.resized(entry.key)) },
-                            modifier = Modifier.fillMaxSize().then(entry.tourKey?.let { Modifier.tourTarget(it) } ?: Modifier),
+                            modifier = Modifier.fillMaxSize().then(entry.tourKey?.let { Modifier.tourTargetInPage(it) } ?: Modifier),
                         )
                     }
                 }

@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import com.carbonvpn.app.ui.theme.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -112,15 +112,13 @@ internal fun GlassMapLayout(
                     stringResource(Res.string.map_route).uppercase(),
                     style = GlassType.footnote().copy(fontWeight = FontWeight.SemiBold),
                     color = c.label2,
-                    modifier = Modifier.weight(1f),
                 )
+                Box(Modifier.padding(horizontal = 8.dp).size(20.dp), contentAlignment = Alignment.Center) { if (info.loading) GlassSpinner(c.tint) }
+                Spacer(Modifier.weight(1f))
                 val ping = info.pingMs
                 if (connected && ping != null) {
                     MapChip(ltrIsolate(String.format(java.util.Locale.US, "%d ms", ping)), dot = c.pingColor(ping))
                 }
-            }
-            if (info.loading) {
-                GlassSpinner(c.tint, Modifier.align(Alignment.Center))
             }
             Row(
                 Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(14.dp),
@@ -138,9 +136,7 @@ internal fun GlassMapLayout(
             if (vpnOn) {
                 val exitValue = exitLabel.ifBlank { stringResource(if (info.loading) Res.string.map_locating else Res.string.map_unknown) }
                 InfoRow(stringResource(Res.string.map_exit), exitValue, IosColors.blue(false), GlassIcons.Pin, flag = exitCode.takeIf { it.isNotBlank() })
-                info.isp?.takeIf { it.isNotBlank() }?.let { isp ->
-                    InfoRow(stringResource(Res.string.map_network), isp, IosColors.teal(false), GlassIcons.Antenna)
-                }
+                InfoRow(stringResource(Res.string.map_network), info.isp?.takeIf { it.isNotBlank() } ?: "—", IosColors.teal(false), GlassIcons.Antenna)
                 InfoRow(stringResource(Res.string.map_ip), ltrIsolate(info.ipv4 ?: info.ipv6 ?: "—"), IosColors.indigo(false), GlassIcons.Globe)
                 if (connected) {
                     InfoRow(
@@ -197,7 +193,9 @@ private fun InfoRow(title: String, value: String, color: Color, icon: androidx.c
     val c = Glass.colors
     GlassRow(
         title = title,
-        value = value,
+        // A place is a long name: it gets a line of its own beside its flag.
+        subtitle = value.takeIf { flag != null },
+        value = value.takeIf { flag == null },
         leading = { GlassBadge(color = color, icon = icon) },
         trailing = flag?.let { code -> { BentoFlag(code, size = 22.dp, corner = 11.dp, container = c.fill2, content = c.label) } },
     )

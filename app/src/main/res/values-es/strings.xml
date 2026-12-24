@@ -650,4 +650,12 @@
     <string name="widget_upload">Subida</string>
     <string name="widget_toggle_label">Interruptor de Carbon</string>
     <string name="widget_toggle_description">Conecta o desconecta con un toque.</string>
+    <string name="widget_map_label">Mapa de Carbon</string>
+    <string name="widget_map_description">Tu salida en el mapa del mundo, con el interruptor.</string>
+    <string name="widget_flag_label">Bandera de Carbon</string>
+    <string name="widget_flag_description">La bandera del país de salida, en puntos.</string>
+    <string name="widget_graph_label">Velocidad de Carbon</string>
+    <string name="widget_graph_description">Un gráfico vivo de descarga y subida.</string>
+    <string name="widget_servers_label">Servidores de Carbon</string>
+    <string name="widget_servers_description">Cuatro servidores en la pantalla de inicio; toca uno para cambiar.</string>
 </resources>

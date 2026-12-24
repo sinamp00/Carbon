@@ -1,12 +1,12 @@
 {
   "active": true,
-  "id": "2026-12-23-carbon-4-1",
+  "id": "2026-12-24-carbon-4-2",
   "level": "info",
-  "title_fa": "کربن ۴.۱ منتشر شد",
-  "message_fa": "سرورهای موزیلا خیلی سریع‌تر، اشتراک VPN با هات‌اسپات بدون روت، سایفون و شش کشور تازه در لنترن، و اتصال بهتر روی ایرانسل و همراه اول. روی همین نسخه نصب می‌شود.",
-  "title_en": "Carbon 4.1 is out",
-  "message_en": "Much faster Mozilla servers, VPN sharing over hotspot without root, Psiphon and six more Lantern countries, and better connections on Irancell and Hamrah-e Aval. It installs over this version.",
-  "action_label_fa": "دانلود کربن ۴.۱",
-  "action_label_en": "Get Carbon 4.1",
-  "action_url": "https://github.com/sinamp00/Carbon/releases/tag/v4.1.0"
+  "title_fa": "کربن ۴.۲ منتشر شد",
+  "message_fa": "ده چهرهٔ مختلف با ایکس‌پی و دنیای بلوکی، ورود به موزیلا با حساب گوگل، وصل شدن بدون هیچ حسابی، ۴۸ لوگوی تازه و چهار ویجت. روی همین نسخه نصب می‌شود.",
+  "title_en": "Carbon 4.2 is out",
+  "message_en": "Ten looks, among them XP and a world of blocks, Mozilla sign-in with Google, connecting without any account, 48 new icons and four widgets. It installs over this version.",
+  "action_label_fa": "دانلود کربن ۴.۲",
+  "action_label_en": "Get Carbon 4.2",
+  "action_url": "https://github.com/sinamp00/Carbon/releases/tag/v4.2.0"
 }

@@ -39,6 +39,15 @@ class FoxyManager(
     private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    /** Whether Mozilla gives its servers to this sign-in; asked before it replaces the account in use. */
+    internal suspend fun accepts(accessToken: String) {
+        try {
+            guardianClient.mintProxyPass(accessToken)
+        } catch (_: FoxyQuotaExceededError) {
+            // Known and accepted, only out of data for this month.
+        }
+    }
+
     val settingsStore = FoxySettingsStore(appContext)
     val tokenStore = FoxyTokenStore(appContext)
     val http = FoxyControlPlaneHttp(settingsStore)

@@ -1,5 +1,18 @@
 package com.carbonvpn.app.ui.onboarding
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
+import kotlin.math.exp
+import kotlin.math.min
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -29,8 +42,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.carbonvpn.app.ui.theme.CircleShape
+import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -193,10 +206,18 @@ data class TourStep(
 
 enum class TourDestination { Home, Servers, Settings }
 
-private const val TARGET_WAIT_MS = 1_600L
+/** How long a part that this design does not have is waited for, with the last one still lit. */
+private const val TARGET_WAIT_MS = 900L
 
-private const val SETTLE_MS = 450L
+private const val SCROLLER_WAIT_MS = 260L
 
+/** How quickly the light catches up with what it points at; higher is quicker. */
+private const val FOLLOW = 13f
+
+/**
+ * The tour's light and its card. Everything that moves is read while drawing or placing, never while
+ * composing: a part that slides into its page moves the light, and nothing else has to be built again.
+ */
 @Composable
 fun TourOverlay(
     step: TourStep,
@@ -210,113 +231,89 @@ fun TourOverlay(
 ) {
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
-    val accent = MaterialTheme.colorScheme.primary
-    val scrim = Color.Black.copy(alpha = 0.74f)
+    val look = com.carbonvpn.app.ui.settings.AiLook.current()
+    val still = !com.carbonvpn.app.ui.noir.Noir.motion.animate
+    val holeShape = tourShape(22.dp)
 
     var origin by remember { mutableStateOf(Offset.Zero) }
-    var overlaySize by remember { mutableStateOf(IntSize.Zero) }
-    var captionSize by remember { mutableStateOf(IntSize.Zero) }
+    var overlay by remember { mutableStateOf(IntSize.Zero) }
+    var caption by remember { mutableStateOf(IntSize.Zero) }
 
-    val sideMargin = with(density) { 18.dp.toPx() }
-    val holePad = with(density) { 10.dp.toPx() }
-    val holeRadius = with(density) { 22.dp.toPx() }
-    val armLength = with(density) { 46.dp.toPx() }
+    val side = with(density) { 16.dp.toPx() }
+    val pad = with(density) { 8.dp.toPx() }
+    val arm = with(density) { 40.dp.toPx() }
+    val safe = WindowInsets.safeDrawing.asPaddingValues()
+    val topLimit = with(density) { safe.calculateTopPadding().toPx() } + side
+    val bottomInset = with(density) { safe.calculateBottomPadding().toPx() } + side
 
-    val live = TourTargets[step.target]
-        ?.takeIf { it.width > 1f && it.height > 1f }
-        ?.translate(-origin)
+    // What is lit now, and where the card stands; both glide to where they should be.
+    val hole = remember { mutableStateOf<Rect?>(null) }
+    val captionTop = remember { mutableFloatStateOf(-1f) }
+    val below = remember { mutableStateOf(true) }
+    val target by rememberUpdatedState(step.target)
 
-    var anchor by remember { mutableStateOf<Rect?>(null) }
-    var anchorFrom by remember { mutableStateOf(Rect.Zero) }
-    var anchorScreen by remember { mutableStateOf<TourDestination?>(null) }
-    val travel = remember { Animatable(1f) }
+    fun wanted(): Rect? = TourTargets[target]?.takeIf { it.width > 1f && it.height > 1f }?.translate(-origin)?.let { r ->
+        val room = Rect(pad * 0.5f, pad * 0.5f, overlay.width - pad * 0.5f, overlay.height - pad * 0.5f)
+        r.inflate(pad).let { Rect(max(it.left, room.left), max(it.top, room.top), min(it.right, room.right), min(it.bottom, room.bottom)) }
+            .takeIf { it.width > 1f && it.height > 1f }
+    }
 
-    LaunchedEffect(live, step.destination) {
-        val next = live ?: return@LaunchedEffect
-        val shown = anchor?.let { lerp(anchorFrom, it, travel.value) }
-        val jump = shown == null || anchorScreen != step.destination
-        anchorFrom = shown ?: next
-        anchor = next
-        anchorScreen = step.destination
-        if (jump) {
-            travel.snapTo(1f)
-        } else {
-            travel.snapTo(0f)
-            travel.animateTo(1f, tween(340))
+    LaunchedEffect(topLimit, bottomInset, still) {
+        // The parts of a page keep moving while it opens, so this follows frame by frame and rests when nothing moves.
+        while (true) {
+            var last = withFrameNanos { it }
+            var resting = false
+            while (!resting) {
+                val now = withFrameNanos { it }
+                val dt = ((now - last) / 1_000_000_000f).coerceIn(0f, 0.05f)
+                last = now
+                if (overlay == IntSize.Zero || caption == IntSize.Zero) continue
+                val k = if (still) 1f else 1f - exp(-dt * FOLLOW)
+                val to = wanted()
+                val from = hole.value
+                if (to != null) hole.value = if (from == null || near(from, to)) to else lerp(from, to, k)
+                val place = tourCaptionPlacement(to ?: from, caption.height.toFloat(), overlay.height.toFloat(), topLimit, overlay.height - bottomInset, arm)
+                below.value = place.below
+                val y = captionTop.floatValue
+                captionTop.floatValue = if (y < 0f || kotlin.math.abs(place.top - y) < 0.6f) place.top else y + (place.top - y) * k
+                resting = captionTop.floatValue == place.top && (to == null || hole.value == to)
+            }
+            val at = wanted(); val card = caption; val screen = overlay; val key = target
+            snapshotFlow { wanted() != at || caption != card || overlay != screen || target != key }.first { it }
         }
     }
 
     val missing by rememberUpdatedState(onTargetMissing)
     LaunchedEffect(step.target) {
-        suspend fun await(ms: Long) = withTimeoutOrNull(ms) {
-            snapshotFlow { TourTargets[step.target] }
-                .first { it != null && it.width > 1f && it.height > 1f }
+        val found = withTimeoutOrNull(TARGET_WAIT_MS) {
+            snapshotFlow { TourTargets[step.target] != null }.first { it }
         }
-
-        val scroller = withTimeoutOrNull(SETTLE_MS) {
+        if (found == null) {
+            missing()
+            return@LaunchedEffect
+        }
+        val scroller = withTimeoutOrNull(SCROLLER_WAIT_MS) {
             snapshotFlow { TourTargets.scroller(step.target) }.filterNotNull().first()
-        }
-        if (scroller != null) {
-            @OptIn(ExperimentalFoundationApi::class)
-            runCatching { scroller.bringIntoView() }
-        }
-
-        if (await(SETTLE_MS) == null) {
-            anchor = null
-            if (await(TARGET_WAIT_MS - SETTLE_MS) == null) missing()
-        }
+        } ?: return@LaunchedEffect
+        // Room above and below it as well, so the bars at the edges do not cover it.
+        val at = TourTargets[step.target]
+        val spare = with(density) { 110.dp.toPx() }
+        @OptIn(ExperimentalFoundationApi::class)
+        runCatching { scroller.bringIntoView(Rect(0f, -spare, at?.width ?: 1f, (at?.height ?: 1f).coerceAtMost(overlay.height * 0.3f) + spare)) }
     }
 
-    val hole = anchor?.let { lerp(anchorFrom, it, travel.value).inflate(holePad) }
-
-    val safe = WindowInsets.safeDrawing.asPaddingValues()
-    val topLimit = with(density) { safe.calculateTopPadding().toPx() } + sideMargin
-    val bottomLimit = overlaySize.height -
-        with(density) { safe.calculateBottomPadding().toPx() } - sideMargin
-    val captionHeight = captionSize.height.toFloat()
-
-    val placement = tourCaptionPlacement(
-        hole = hole,
-        captionHeight = captionHeight,
-        overlayHeight = overlaySize.height.toFloat(),
-        topLimit = topLimit,
-        bottomLimit = bottomLimit,
-        arm = armLength,
-    )
-    val captionBelow = placement.below
-    val captionTop = placement.top
-
-    val captionRect = remember { mutableStateOf(Rect.Zero) }
-    val measuredCaption = Rect(
-        left = sideMargin,
-        top = captionTop,
-        right = max(sideMargin, overlaySize.width - sideMargin),
-        bottom = captionTop + captionHeight,
-    )
-    SideEffect { captionRect.value = measuredCaption }
     val advance by rememberUpdatedState(onNext)
-
-    val pulse by rememberInfiniteTransition(label = "tour-pulse").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1400), RepeatMode.Reverse),
-        label = "tour-pulse-value",
+    val pulse = rememberInfiniteTransition(label = "tour").animateFloat(
+        0f, 1f, infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "tour-pulse",
     )
-    val nudge by rememberInfiniteTransition(label = "tour-arrow").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(820), RepeatMode.Reverse),
-        label = "tour-arrow-value",
-    )
+    val enter = remember { Animatable(if (still) 1f else 0f) }
+    LaunchedEffect(Unit) { enter.animateTo(1f, tween(260)) }
 
     Box(
         Modifier
             .fillMaxSize()
-            .onGloballyPositioned {
-                origin = it.positionInRoot()
-                overlaySize = it.size
-            }
-
+            .onGloballyPositioned { origin = it.positionInRoot(); overlay = it.size }
+            .graphicsLayer { alpha = enter.value }
             .pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
@@ -326,84 +323,81 @@ fun TourOverlay(
                     while (true) {
                         val event = awaitPointerEvent()
                         event.changes.forEach { change ->
-                            if ((change.position - start).getDistance() > viewConfiguration.touchSlop) {
-                                dragged = true
-                            }
+                            if ((change.position - start).getDistance() > viewConfiguration.touchSlop) dragged = true
                             change.consume()
                         }
                         if (event.changes.none { it.pressed }) break
                     }
-                    if (!dragged && !captionRect.value.contains(start)) advance()
+                    val y = captionTop.floatValue
+                    if (!dragged && (start.y < y || start.y > y + caption.height)) advance()
                 }
             },
     ) {
+        val scrim = remember { Path() }
         Canvas(Modifier.fillMaxSize()) {
-            if (hole == null) {
-                drawRect(scrim)
+            val lit = hole.value
+            if (lit == null) {
+                drawRect(TourScrim)
                 return@Canvas
             }
-            val full = Path().apply { addRect(Rect(Offset.Zero, size)) }
-            val cut = Path().apply {
-                addRoundRect(RoundRect(hole, CornerRadius(holeRadius, holeRadius)))
-            }
-            drawPath(Path.combine(PathOperation.Difference, full, cut), scrim)
-
-            drawRoundRect(
-                color = accent.copy(alpha = 0.45f + 0.35f * pulse),
-                topLeft = hole.topLeft,
-                size = hole.size,
-                cornerRadius = CornerRadius(holeRadius, holeRadius),
-                style = Stroke(width = (2f + 1.5f * pulse) * density.density),
-            )
-
-            if (captionSize != IntSize.Zero) {
-                val x = hole.center.x.coerceIn(
-                    sideMargin + holeRadius,
-                    max(sideMargin + holeRadius, size.width - sideMargin - holeRadius),
-                )
-                val wobble = 4f * density.density * nudge
-                val tailY: Float
-                val tipY: Float
-                if (captionBelow) {
-                    tailY = captionTop - 6f
-                    tipY = hole.bottom + 6f + wobble
-                } else {
-                    tailY = captionTop + captionHeight + 6f
-                    tipY = hole.top - 6f - wobble
-                }
-                if (kotlin.math.abs(tipY - tailY) > 8f) {
-                    drawTourArrow(x, tailY, tipY, accent, density.density)
-                }
-            }
+            scrim.reset()
+            scrim.fillType = PathFillType.EvenOdd
+            scrim.addRect(Rect(Offset.Zero, size))
+            scrim.addOutline(holeShape.createOutline(lit.size, layoutDirection, this).at(lit.topLeft))
+            drawPath(scrim, TourScrim)
+        }
+        // Apart from the shade, so the breathing line does not repaint the whole screen.
+        val ring = remember { Path() }
+        Canvas(Modifier.fillMaxSize()) {
+            val lit = hole.value ?: return@Canvas
+            val p = if (still) 0.5f else pulse.value
+            ring.reset()
+            ring.addOutline(holeShape.createOutline(lit.size, layoutDirection, this).at(lit.topLeft))
+            drawPath(ring, look.accent.copy(alpha = 0.55f + 0.4f * p), style = Stroke((1.75f + 1f * p) * density.density))
+            val top = captionTop.floatValue
+            if (caption == IntSize.Zero || top < 0f) return@Canvas
+            val x = lit.center.x.coerceIn(side * 2.4f, max(side * 2.4f, size.width - side * 2.4f))
+            val sway = 3f * density.density * p
+            val tail = if (below.value) top - 5f else top + caption.height + 5f
+            val tip = if (below.value) lit.bottom + 6f + sway else lit.top - 6f - sway
+            val points = if (below.value) tail > tip else tail < tip
+            if (points && kotlin.math.abs(tip - tail) > 10f * density.density) drawTourArrow(x, tail, tip, look.accent, density.density)
         }
 
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Box(Modifier.fillMaxSize()) {
-                Column(
-                    Modifier
-                        .offset { IntOffset(0, captionTop.roundToInt()) }
-                        .fillMaxWidth()
-                        .padding(horizontal = with(density) { sideMargin.toDp() })
-                        .onSizeChanged { captionSize = it }
-
-                        .graphicsLayer { alpha = if (captionSize == IntSize.Zero) 0f else 1f },
-                ) {
-                    CompositionLocalProvider(LocalLayoutDirection provides direction) {
-                        TourCaption(
-                            step = step,
-                            index = index,
-                            total = total,
-                            nextLabel = nextLabel,
-                            skipLabel = skipLabel,
-                            accent = accent,
-                            onNext = onNext,
-                            onSkip = onSkip,
-                        )
-                    }
+            Box(
+                Modifier
+                    .offset { IntOffset(0, captionTop.floatValue.roundToInt()) }
+                    .fillMaxWidth()
+                    .padding(horizontal = with(density) { side.toDp() })
+                    .graphicsLayer { alpha = if (captionTop.floatValue < 0f) 0f else 1f },
+                contentAlignment = Alignment.TopCenter,
+            ) {
+                CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                    TourCaption(step, index, total, nextLabel, skipLabel, look, still, onNext, onSkip, Modifier.widthIn(max = 520.dp).onSizeChanged { caption = it })
                 }
             }
         }
     }
+}
+
+private val TourScrim = Color(0xC2000000)
+
+private fun near(a: Rect, b: Rect) = kotlin.math.abs(a.left - b.left) < 0.6f && kotlin.math.abs(a.top - b.top) < 0.6f &&
+    kotlin.math.abs(a.right - b.right) < 0.6f && kotlin.math.abs(a.bottom - b.bottom) < 0.6f
+
+private fun Outline.at(offset: Offset): Outline = when (this) {
+    is Outline.Rectangle -> Outline.Rectangle(rect.translate(offset))
+    is Outline.Rounded -> Outline.Generic(Path().also { it.addRoundRect(roundRect); it.translate(offset) })
+    is Outline.Generic -> Outline.Generic(Path().also { it.addPath(path, offset) })
+}
+
+/** The corner the design itself would give a card of this kind. */
+@Composable
+private fun tourShape(usual: Dp): Shape = when {
+    com.carbonvpn.app.ui.noir.Noir.active -> com.carbonvpn.app.ui.theme.RoundedCornerShape(com.carbonvpn.app.ui.noir.Noir.corner.coerceAtMost(usual + 6.dp))
+    com.carbonvpn.app.ui.bento.Bento.active -> com.carbonvpn.app.ui.bento.BentoShapes.block()
+    else -> com.carbonvpn.app.ui.theme.RoundedCornerShape(usual)
 }
 
 @Composable
@@ -413,73 +407,44 @@ private fun TourCaption(
     total: Int,
     nextLabel: String,
     skipLabel: String,
-    accent: Color,
+    look: com.carbonvpn.app.ui.settings.AiLook,
+    still: Boolean,
     onNext: () -> Unit,
     onSkip: () -> Unit,
+    modifier: Modifier,
 ) {
-    val progress by animateFloatAsState(
-        targetValue = if (total <= 0) 0f else (index + 1).toFloat() / total,
-        animationSpec = tween(340),
-        label = "tour-progress",
-    )
-    Surface(
-        shape = RoundedCornerShape(26.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        tonalElevation = 6.dp,
-        shadowElevation = 12.dp,
-        modifier = Modifier.fillMaxWidth(),
+    val progress = animateFloatAsState(if (total <= 0) 0f else (index + 1f) / total, tween(if (still) 0 else 340), label = "tour-progress")
+    val glass = com.carbonvpn.app.ui.glass.Glass.active
+    val shape = if (glass) com.carbonvpn.app.ui.theme.RoundedCornerShape(30.dp) else tourShape(26.dp)
+    val fill = when {
+        glass -> MaterialTheme.colorScheme.surfaceContainerHigh
+        com.carbonvpn.app.ui.noir.Noir.active -> com.carbonvpn.app.ui.noir.Noir.colors.sheet
+        else -> look.fill
+    }
+    // The words of a step fade in; the card itself stays and only changes its height.
+    val words = remember { Animatable(1f) }
+    LaunchedEffect(step.target) { if (!still) { words.snapTo(0f); words.animateTo(1f, tween(240)) } }
+    Column(
+        modifier.fillMaxWidth().clip(shape).background(fill.copy(alpha = 1f)).border(1.dp, look.line, shape).padding(18.dp),
     ) {
-        Column(Modifier.padding(18.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = step.title,
-                    style = MaterialTheme.typography.titleLargeEmphasized,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(Modifier.width(10.dp))
-
-                Text(
-                    text = "${index + 1}/$total",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = step.body,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(14.dp))
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(4.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Box(
-                    Modifier
-                        .fillMaxWidth(progress.coerceIn(0f, 1f))
-                        .fillMaxHeight()
-                        .clip(CircleShape)
-                        .background(accent),
-                )
-            }
-            Spacer(Modifier.height(10.dp))
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TextButton(onClick = onSkip) { Text(skipLabel) }
-                Spacer(Modifier.width(6.dp))
-                Button(onClick = onNext, shape = RoundedCornerShape(16.dp)) {
-                    Text(nextLabel, fontWeight = FontWeight.SemiBold)
-                }
-            }
+        Column(Modifier.graphicsLayer { alpha = words.value; translationY = (1f - words.value) * 8f * density }) {
+            // No numbers: a design without one of the parts passes over it, and the bar below tells enough.
+            Text(step.title, style = look.body.copy(fontSize = 19.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold), color = look.text)
+            Spacer(Modifier.height(6.dp))
+            Text(step.body, style = look.body.copy(fontSize = 14.5.sp, lineHeight = 23.sp), color = look.soft)
+        }
+        Spacer(Modifier.height(14.dp))
+        Box(
+            Modifier.fillMaxWidth().height(4.dp).clip(com.carbonvpn.app.ui.theme.RoundedCornerShape(2.dp)).background(look.soft.copy(alpha = 0.25f))
+                .drawBehind {
+                    val w = size.width * progress.value.coerceIn(0f, 1f)
+                    drawRect(look.accent, Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - w else 0f, 0f), androidx.compose.ui.geometry.Size(w, size.height))
+                },
+        )
+        Spacer(Modifier.height(14.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            com.carbonvpn.app.ui.settings.AiButton(skipLabel, primary = false, enabled = true, modifier = Modifier.weight(0.8f), onClick = onSkip)
+            com.carbonvpn.app.ui.settings.AiButton(nextLabel, primary = true, enabled = true, modifier = Modifier.weight(1.2f), onClick = onNext)
         }
     }
 }

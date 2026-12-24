@@ -35,8 +35,8 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.carbonvpn.app.ui.theme.CircleShape
+import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -153,7 +153,7 @@ fun ServersScreen(
     val design = com.carbonvpn.app.ui.theme.LocalAppDesign.current
     val bento = design == com.carbonvpn.app.domain.model.AppDesign.Bento
     val glass = design == com.carbonvpn.app.domain.model.AppDesign.Glass
-    val noir = design == com.carbonvpn.app.domain.model.AppDesign.Noir
+    val noir = design.noirLayout
     val modern = bento || glass || noir
     val springIn = !reduceMotion && (design == com.carbonvpn.app.domain.model.AppDesign.Pixel || modern)
     var query by rememberSaveable { mutableStateOf("") }
@@ -608,13 +608,16 @@ fun ServersScreen(
             },
         )
     }
-    val overflowItems: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
-        com.carbonvpn.app.ui.glass.CarbonMenuItem(
-            text = stringResource(Res.string.subs_update_all),
-            icon = Res.drawable.ic_schedule,
-            glassIcon = com.carbonvpn.app.ui.glass.GlassIcons.Sync,
-            enabled = subscriptions.isNotEmpty() && !updating,
-            onClick = {
+    if (overflowOpen) {
+        ServerListSheet(
+            onDismiss = { overflowOpen = false },
+            canUpdate = subscriptions.isNotEmpty() && !updating,
+            canSelect = shown.isNotEmpty(),
+            canDelete = servers.any(repository::isUsersOwn),
+            showPlace = detectServerLocation.takeIf { onDetectServerLocation != null },
+            countDuplicates = repository::duplicateCount,
+            countDead = repository::invalidCount,
+            onUpdate = {
                 overflowOpen = false
                 updating = true
 
@@ -627,73 +630,32 @@ fun ServersScreen(
                     }
                 }
             },
-        )
-        com.carbonvpn.app.ui.glass.CarbonMenuItem(
-            text = stringResource(Res.string.select_multiple),
-            icon = Res.drawable.ic_check_circle,
-            glassIcon = com.carbonvpn.app.ui.glass.GlassIcons.CheckCircle,
-            enabled = shown.isNotEmpty(),
-            onClick = {
+            onSelect = {
                 overflowOpen = false
                 selecting = true
                 selected = emptySet()
             },
-        )
-        com.carbonvpn.app.ui.glass.CarbonMenuItem(
-            text = stringResource(Res.string.sort_by_results),
-            icon = Res.drawable.ic_tune,
-            glassIcon = com.carbonvpn.app.ui.glass.GlassIcons.Sort,
-            onClick = {
+            onSort = {
                 overflowOpen = false
                 repository.sortByTestResults()
             },
-        )
-        com.carbonvpn.app.ui.glass.CarbonMenuDivider()
-        com.carbonvpn.app.ui.glass.CarbonMenuItem(
-            text = stringResource(Res.string.del_duplicates),
-            icon = Res.drawable.ic_delete,
-            glassIcon = com.carbonvpn.app.ui.glass.GlassIcons.Copy,
-            destructive = true,
-            onClick = {
-                overflowOpen = false
-                val n = repository.removeDuplicates()
-                toastRes(Res.string.removed_count, n)
-            },
-        )
-        com.carbonvpn.app.ui.glass.CarbonMenuItem(
-            text = stringResource(Res.string.del_invalid),
-            icon = Res.drawable.ic_delete,
-            glassIcon = com.carbonvpn.app.ui.glass.GlassIcons.Trash,
-            destructive = true,
-            onClick = {
-                overflowOpen = false
-                scope.launch {
-                    confirmDeleteInvalid = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                        repository.invalidCount()
-                    }
-                }
-            },
-        )
-        com.carbonvpn.app.ui.glass.CarbonMenuItem(
-            text = stringResource(Res.string.export_all),
-            icon = Res.drawable.ic_ios_share,
-            glassIcon = com.carbonvpn.app.ui.glass.GlassIcons.Share,
-            onClick = {
+            onShowPlace = { onDetectServerLocation?.invoke(it) },
+            onExport = {
                 overflowOpen = false
                 val payload = repository.exportAllPayloads()
-                if (payload.isBlank()) {
-                    toastRes(Res.string.nothing_to_export)
-                } else {
-                    platform.shareText(payload)
+                if (payload.isBlank()) toastRes(Res.string.nothing_to_export) else platform.shareText(payload)
+            },
+            onDuplicates = {
+                overflowOpen = false
+                toastRes(Res.string.removed_count, repository.removeDuplicates())
+            },
+            onDead = {
+                overflowOpen = false
+                scope.launch {
+                    confirmDeleteInvalid = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { repository.invalidCount() }
                 }
             },
-        )
-        com.carbonvpn.app.ui.glass.CarbonMenuItem(
-            text = stringResource(Res.string.del_all),
-            icon = Res.drawable.ic_delete,
-            glassIcon = com.carbonvpn.app.ui.glass.GlassIcons.Trash,
-            destructive = true,
-            onClick = {
+            onDeleteAll = {
                 overflowOpen = false
                 confirmDeleteAll = true
             },
@@ -714,25 +676,7 @@ fun ServersScreen(
                     pingMenu = pingMenuItems,
                     onAdd = { showAddSheet = true },
                     onAddLongPress = { importFromClipboard() },
-                    moreMenuOpen = overflowOpen,
                     onMore = { overflowOpen = true },
-                    onMoreMenuDismiss = { overflowOpen = false },
-                    moreMenu = {
-                        if (onDetectServerLocation != null) {
-                            com.carbonvpn.app.ui.glass.CarbonMenuItem(
-                                text = stringResource(Res.string.bento_detect_location_title),
-                                icon = null,
-                                glassIcon = com.carbonvpn.app.ui.glass.GlassIcons.Pin,
-                                checked = detectServerLocation,
-                                onClick = {
-                                    overflowOpen = false
-                                    onDetectServerLocation(!detectServerLocation)
-                                },
-                            )
-                        }
-                        com.carbonvpn.app.ui.glass.CarbonMenuDivider()
-                        overflowItems()
-                    },
                 )
                 if (servers.isNotEmpty()) {
                     com.carbonvpn.app.ui.noir.NoirSearchField(
@@ -787,27 +731,6 @@ fun ServersScreen(
                                 onClick = { overflowOpen = true },
                                 modifier = Modifier.tourTarget(TourTargets.SERVERS_MORE),
                             )
-                            DropdownMenu(
-                                expanded = overflowOpen,
-                                onDismissRequest = { overflowOpen = false },
-                                shape = RoundedCornerShape(24.dp),
-                                containerColor = gc.menu,
-                            ) {
-                                if (onDetectServerLocation != null) {
-                                    com.carbonvpn.app.ui.glass.CarbonMenuItem(
-                                        text = stringResource(Res.string.bento_detect_location_title),
-                                        icon = null,
-                                        glassIcon = com.carbonvpn.app.ui.glass.GlassIcons.Pin,
-                                        checked = detectServerLocation,
-                                        onClick = {
-                                            overflowOpen = false
-                                            onDetectServerLocation(!detectServerLocation)
-                                        },
-                                    )
-                                }
-                                com.carbonvpn.app.ui.glass.CarbonMenuDivider()
-                                overflowItems()
-                            }
                         }
                     }
                 }
@@ -844,14 +767,6 @@ fun ServersScreen(
                             { overflowOpen = true },
                             modifier = Modifier.tourTarget(TourTargets.SERVERS_MORE),
                         )
-                        DropdownMenu(
-                            expanded = overflowOpen,
-                            onDismissRequest = { overflowOpen = false },
-                            shape = com.carbonvpn.app.ui.glass.carbonMenuShape(MaterialTheme.shapes.largeIncreased),
-                            containerColor = com.carbonvpn.app.ui.glass.carbonMenuContainer(),
-                        ) {
-                            overflowItems()
-                        }
                     }
                     com.carbonvpn.app.ui.bento.MotifButton(
                         shape = androidx.compose.material3.MaterialShapes.Clover4Leaf,
@@ -954,14 +869,6 @@ fun ServersScreen(
                             painterResource(Res.drawable.ic_more_vert),
                             contentDescription = stringResource(Res.string.servers_actions),
                         )
-                    }
-                    DropdownMenu(
-                        expanded = overflowOpen,
-                        onDismissRequest = { overflowOpen = false },
-                        shape = com.carbonvpn.app.ui.glass.carbonMenuShape(MaterialTheme.shapes.largeIncreased),
-                        containerColor = com.carbonvpn.app.ui.glass.carbonMenuContainer(),
-                    ) {
-                        overflowItems()
                     }
                 }
             }
@@ -1716,12 +1623,6 @@ fun ServersScreen(
                 showAddSheet = false
                 showIkev2 = true
             },
-            onTor = {
-                showAddSheet = false
-                repository.addTor("Tor")
-
-                toastRes(Res.string.tor_added)
-            },
             onSsh = {
                 showAddSheet = false
                 showSsh = true
@@ -2247,8 +2148,8 @@ fun ServersScreen(
                 TextButton(onClick = {
                     confirmDeleteAll = false
 
-                    val removed = servers.size
-                    repository.removeAll { !it.isLocked }
+                    val removed = servers.count(repository::isUsersOwn)
+                    repository.removeAll(repository::isUsersOwn)
                     toastRes(Res.string.removed_count, removed)
                 }) { Text(stringResource(Res.string.action_delete)) }
             },
@@ -2642,215 +2543,6 @@ private fun SpeedDialAction(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun AddServerSheet(
-    onDismiss: () -> Unit,
-    onPasteLink: () -> Unit,
-    onImportFile: () -> Unit,
-    onScanQr: () -> Unit,
-    onScanQrImage: () -> Unit,
-    onManual: () -> Unit,
-    onCustom: () -> Unit,
-    onPsiphon: () -> Unit,
-    onDnsTunnel: () -> Unit,
-    onMasterDns: () -> Unit,
-    onOpenConnect: () -> Unit,
-    onIkev2: () -> Unit,
-    onTor: () -> Unit,
-    onSsh: () -> Unit,
-    onWarp: () -> Unit,
-    onSniSpoof: () -> Unit,
-    onProxyChain: () -> Unit,
-    onCrossChain: () -> Unit,
-    onSubscription: () -> Unit,
-) {
-    if (com.carbonvpn.app.ui.noir.Noir.active) {
-        com.carbonvpn.app.ui.noir.NoirServersAddSheet(
-            onDismiss, onPasteLink, onImportFile, onScanQr, onScanQrImage, onManual, onCustom, onPsiphon, onDnsTunnel,
-            onMasterDns, onOpenConnect, onIkev2, onTor, onSsh, onWarp, onSniSpoof, onProxyChain, onCrossChain, onSubscription,
-        )
-        return
-    }
-    if (com.carbonvpn.app.ui.glass.Glass.active) {
-        GlassAddServerSheet(
-            onDismiss, onPasteLink, onImportFile, onScanQr, onScanQrImage, onManual, onCustom, onPsiphon, onDnsTunnel,
-            onMasterDns, onOpenConnect, onIkev2, onTor, onSsh, onWarp, onSniSpoof, onProxyChain, onCrossChain, onSubscription,
-        )
-        return
-    }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberAppSheetState()) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .appVerticalScroll(rememberScrollState())
-                .padding(bottom = 26.dp),
-        ) {
-            Text(
-                stringResource(Res.string.servers_add),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 22.dp, vertical = 8.dp),
-            )
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.tertiaryContainer,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-            ) {
-                Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    FreeBadge()
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        stringResource(Res.string.add_free_hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer,
-                    )
-                }
-            }
-
-            OptionGroup(Res.string.add_group_import)
-            Option(Res.drawable.ic_content_paste, Res.string.servers_add_clipboard, onPasteLink)
-            Option(Res.drawable.ic_description, Res.string.servers_add_file, onImportFile)
-
-            if (LocalPlatform.current.supportsQrScan) {
-                Option(Res.drawable.ic_qr_code_2, Res.string.servers_add_scan_qr, onScanQr)
-            }
-            Option(Res.drawable.ic_add_link, Res.string.servers_add_scan_image, onScanQrImage)
-            Option(Res.drawable.ic_edit, Res.string.servers_add_manual, onManual)
-            Option(Res.drawable.ic_description, Res.string.servers_add_custom, onCustom)
-
-            OptionGroup(Res.string.add_group_tunnels)
-            Option(Res.drawable.ic_bolt, Res.string.psiphon_add_title, onPsiphon, free = true)
-            Option(Res.drawable.ic_speed, Res.string.ssh_add_title, onSsh)
-            Option(Res.drawable.ic_public, Res.string.warp_add_title, onWarp, free = true)
-            if (LocalPlatform.current.supportsSniSpoof) Option(Res.drawable.ic_bolt, Res.string.snispoof_add_title, onSniSpoof)
-
-            OptionGroup(Res.string.add_group_dns)
-            Option(Res.drawable.ic_public, Res.string.dns_tunnel_add_title, onDnsTunnel)
-            Option(Res.drawable.ic_public, Res.string.master_dns_add_title, onMasterDns)
-
-            OptionGroup(Res.string.add_group_vpn)
-            Option(Res.drawable.ic_lock, Res.string.openconnect_add_title, onOpenConnect)
-            Option(Res.drawable.ic_lock, Res.string.ikev2_add_title, onIkev2)
-
-            OptionGroup(Res.string.add_group_chains)
-            Option(Res.drawable.ic_add_link, Res.string.proxychain_add_title, onProxyChain)
-            Option(Res.drawable.ic_add_link, Res.string.crosschain_add_title, onCrossChain)
-
-            OptionGroup(Res.string.add_group_subscription)
-            Option(Res.drawable.ic_add_link, Res.string.subs_add, onSubscription)
-        }
-    }
-}
-
-@Composable
-private fun GlassAddServerSheet(
-    onDismiss: () -> Unit,
-    onPasteLink: () -> Unit,
-    onImportFile: () -> Unit,
-    onScanQr: () -> Unit,
-    onScanQrImage: () -> Unit,
-    onManual: () -> Unit,
-    onCustom: () -> Unit,
-    onPsiphon: () -> Unit,
-    onDnsTunnel: () -> Unit,
-    onMasterDns: () -> Unit,
-    onOpenConnect: () -> Unit,
-    onIkev2: () -> Unit,
-    onTor: () -> Unit,
-    onSsh: () -> Unit,
-    onWarp: () -> Unit,
-    onSniSpoof: () -> Unit,
-    onProxyChain: () -> Unit,
-    onCrossChain: () -> Unit,
-    onSubscription: () -> Unit,
-) {
-    val ios = com.carbonvpn.app.ui.glass.IosColors
-    val icons = com.carbonvpn.app.ui.glass.GlassIcons
-    val free = stringResource(Res.string.add_free_badge)
-    val platform = LocalPlatform.current
-    com.carbonvpn.app.ui.glass.GlassSheet(
-        title = stringResource(Res.string.servers_add),
-        sheetState = rememberAppSheetState(),
-        onDismiss = onDismiss,
-    ) {
-        com.carbonvpn.app.ui.glass.GlassFooter(stringResource(Res.string.add_free_hint), Modifier.padding(bottom = 4.dp))
-        com.carbonvpn.app.ui.glass.GlassSheetGroup(stringResource(Res.string.add_group_import)) {
-            com.carbonvpn.app.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_clipboard), ios.blue(false), icons.Clipboard, onPasteLink)
-            com.carbonvpn.app.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_file), ios.teal(false), icons.Folder, onImportFile)
-            if (platform.supportsQrScan) {
-                com.carbonvpn.app.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_scan_qr), ios.gray(false), icons.QrFill, onScanQr)
-            }
-            com.carbonvpn.app.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_scan_image), ios.indigo(false), icons.Qr, onScanQrImage)
-            com.carbonvpn.app.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_manual), ios.orange(false), icons.Pencil, onManual)
-            com.carbonvpn.app.ui.glass.GlassSheetRow(stringResource(Res.string.servers_add_custom), ios.gray(false), icons.Code, onCustom)
-        }
-        com.carbonvpn.app.ui.glass.GlassSheetGroup(stringResource(Res.string.add_group_tunnels)) {
-            com.carbonvpn.app.ui.glass.GlassSheetRow(stringResource(Res.string.psiphon_add_title), ios.green(false), icons.Bolt, onPsiphon, badge = free)
-            com.carbonvpn.app.ui.glass.GlassSheetRow(stringResource(Res.string.ssh_add_title), ios.gray(false), icons.Code, onSsh)
-            com.carbonvpn.app.ui.glass.GlassSheetRow(stringResource(Res.string.warp_add_title), ios.orange(false), icons.Cloud, onWarp, badge = free)
-            if (platform.supportsSniSpoof) {
-                com.carbonvpn.app.ui.glass.GlassSheetRow(stringResource(Res.string.snispoof_add_title), ios.pink(false), icons.Wand, onSniSpoof)
-            }
-        }
-        com.carbonvpn.app.ui.glass.GlassSheetGroup(stringResource(Res.string.add_group_dns)) {
-            com.carbonvpn.app.ui.glass.GlassSheetRow(stringResource(Res.string.dns_tunnel_add_title), ios.blue(false), icons.Globe, onDnsTunnel)
-            com.carbonvpn.app.ui.glass.GlassSheetRow(stringResource(Res.string.master_dns_add_title), ios.teal(false), icons.Globe, onMasterDns)
-        }
-        com.carbonvpn.app.ui.glass.GlassSheetGroup(stringResource(Res.string.add_group_vpn)) {
-            com.carbonvpn.app.ui.glass.GlassSheetRow(stringResource(Res.string.openconnect_add_title), ios.indigo(false), icons.LockShield, onOpenConnect)
-            com.carbonvpn.app.ui.glass.GlassSheetRow(stringResource(Res.string.ikev2_add_title), ios.blue(false), icons.Lock, onIkev2)
-        }
-        com.carbonvpn.app.ui.glass.GlassSheetGroup(stringResource(Res.string.add_group_chains)) {
-            com.carbonvpn.app.ui.glass.GlassSheetRow(stringResource(Res.string.proxychain_add_title), ios.mint(false), icons.Link, onProxyChain)
-            com.carbonvpn.app.ui.glass.GlassSheetRow(stringResource(Res.string.crosschain_add_title), ios.purple(false), icons.Merge, onCrossChain)
-        }
-        com.carbonvpn.app.ui.glass.GlassSheetGroup(stringResource(Res.string.add_group_subscription)) {
-            com.carbonvpn.app.ui.glass.GlassSheetRow(stringResource(Res.string.subs_add), ios.purple(false), icons.Subscriptions, onSubscription)
-        }
-    }
-}
-
-@Composable
-private fun OptionGroup(labelRes: StringResource) {
-    Text(
-        stringResource(labelRes),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 14.dp, bottom = 4.dp),
-    )
-}
-
-@Composable
-private fun Option(iconRes: DrawableResource, labelRes: StringResource, onClick: () -> Unit, free: Boolean = false) {
-    Surface(onClick = onClick, color = Color.Transparent, modifier = Modifier.fillMaxWidth()) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 15.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(painterResource(iconRes), null, tint = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(18.dp))
-            Text(stringResource(labelRes), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f, fill = false))
-            if (free) {
-                Spacer(Modifier.width(10.dp))
-                FreeBadge()
-            }
-        }
-    }
-}
-
-@Composable
-private fun FreeBadge() {
-    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.tertiary) {
-        Text(
-            stringResource(Res.string.add_free_badge),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onTertiary,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-        )
     }
 }
 

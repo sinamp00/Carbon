@@ -8,7 +8,27 @@ enum class ColorStyle { ZedSecure, TonalSpot, Vibrant, Expressive, Rainbow, Frui
 
 enum class ColorContrast(val level: Double) { Standard(0.0), Medium(0.5), High(1.0) }
 
-enum class AppDesign { Bento, Pixel, Old, Glass, Noir }
+enum class AppDesign {
+    Bento, Pixel, Old, Glass, Noir,
+
+    /** Pixel art. It is Noir's layout in another skin, so [noirLayout] covers both. */
+    Arcade,
+
+    /** Noir's layout in letters, as on a terminal. */
+    Ascii,
+
+    /** Noir's layout as a desktop of the early 2000s: windows, a taskbar and a green hill. */
+    Xp;
+
+    val noirLayout: Boolean get() = this == Noir || this == Arcade || skin
+
+    val skin: Boolean get() = this == Ascii || this == Xp
+
+    /** Black whatever the theme says: a pixel night and a terminal have no day. */
+    val alwaysDark: Boolean get() = this == Arcade || this == Ascii
+
+    val alwaysLight: Boolean get() = this == Xp
+}
 
 enum class ScreenTransition {
     Fade,

@@ -154,6 +154,7 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.squareup.okhttp3:okhttp-dnsoverhttps:4.12.0")
     implementation("androidx.security:security-crypto:1.1.0")
+    implementation("androidx.browser:browser:1.9.0")
     implementation("tech.kwik:kwik:0.12.3")
 
     implementation(platform(libs.androidx.compose.bom))

@@ -69,7 +69,7 @@ data class FoxyUiState(
     val tlsFragmentMode: String = "OFF",
     val fragmentFallbackDelayMs: Int = 300,
     val utlsFingerprint: String = "firefox",
-    val httpVersion: String = "HTTP_2",
+    val httpVersion: String = "HTTP_3",
     val ipMode: String = "DUAL_STACK",
     val customEdgeAddress: String = "",
     val mtu: Int = 1280,

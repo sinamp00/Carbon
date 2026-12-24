@@ -312,14 +312,16 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.Dark -> true
             }
             val langTag = settings.language.tag ?: resources.configuration.locales[0].language
-            val noirBars = settings.appDesign == com.carbonvpn.app.domain.model.AppDesign.Noir
+            // Whether the page behind the bars is black though the phone may be in its light theme.
+            val noirBars = settings.appDesign.noirLayout
+            val blackPage = settings.appDesign.alwaysDark || (dark && !settings.appDesign.alwaysLight)
             val systemDark = isSystemInDarkTheme()
             var noirBarsApplied by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
-            androidx.compose.runtime.LaunchedEffect(noirBars, systemDark) {
+            androidx.compose.runtime.LaunchedEffect(noirBars, blackPage, systemDark) {
                 if (noirBars || noirBarsApplied) {
                     val bars = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
-                    bars.isAppearanceLightStatusBars = !noirBars && !systemDark
-                    bars.isAppearanceLightNavigationBars = !noirBars && !systemDark
+                    bars.isAppearanceLightStatusBars = if (noirBars) !blackPage else !systemDark
+                    bars.isAppearanceLightNavigationBars = if (noirBars) !blackPage else !systemDark
                     noirBarsApplied = noirBars
                 }
             }

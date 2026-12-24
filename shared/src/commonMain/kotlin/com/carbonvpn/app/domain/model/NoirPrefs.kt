@@ -27,6 +27,10 @@ enum class NoirNumbers { Mono, Same }
 @Serializable
 enum class NoirDensity { Compact, Normal, Roomy }
 
+/** The two worlds of the pixel-art design. */
+@Serializable
+enum class ArcadeWorld { Classic, Blocks }
+
 @Serializable
 enum class NoirBlock { Board, Speed, Quick, Plan }
 
@@ -63,6 +67,7 @@ data class NoirPrefs(
     val font: NoirFont = NoirFont.Archivo,
     val numbers: NoirNumbers = NoirNumbers.Mono,
     val haptics: Boolean = true,
+    val world: ArcadeWorld = ArcadeWorld.Classic,
 ) {
     val orderedBlocks: List<NoirBlock>
         get() = blocks.distinct() + NoirBlock.entries.filterNot { it in blocks }

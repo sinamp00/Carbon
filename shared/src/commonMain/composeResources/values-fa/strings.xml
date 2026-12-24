@@ -208,8 +208,8 @@
     <string name="del_duplicates">حذف تکراری‌ها</string>
     <string name="del_invalid">حذف نامعتبرها</string>
     <string name="del_invalid_confirm">این کار %1$d سرور را حذف می‌کند: آن‌هایی که آخرین تست نتوانست به آن‌ها برسد و کانفیگ‌هایی که اصلاً اجرا نمی‌شوند. سرورهای تست‌نشده می‌مانند.</string>
-    <string name="del_all">حذف همه سرورها</string>
-    <string name="del_all_confirm">همه سرورهای ذخیره‌شده حذف می‌شوند. کانفیگ‌های قفل‌شده باقی می‌مانند.</string>
+    <string name="del_all">حذف سرورهایی که خودم افزوده‌ام</string>
+    <string name="del_all_confirm">همهٔ سرورهایی که خودتان افزوده‌اید حذف می‌شوند. سرورهای خود کربن و کانفیگ‌های قفل‌شده می‌مانند.</string>
     <string name="export_all">خروجی گرفتن از همه</string>
     <string name="removed_count">%1$d مورد حذف شد</string>
     <string name="nothing_to_export">چیزی برای خروجی نیست</string>
@@ -1414,7 +1414,7 @@
     <string name="tour_set_routing_title">مسیریابی</string>
     <string name="tour_set_routing_body">قانون‌های این‌که چه ترافیکی از تونل برود و چه چیزی مستقیم، لیست جدا برای هر برنامه، و فایل‌های geoip و geosite که قانون‌ها با آن‌ها تطبیق می‌شوند.</string>
     <string name="tour_set_tunnels_title">تونل‌ها</string>
-    <string name="tour_set_tunnels_body">تونل‌های DNS (VayDNS و DNSTT) و ریزالورشان، Tor با پل‌ها و Snowflake، و رمز و فشرده‌سازی و کانال‌های تونل SSH.</string>
+    <string name="tour_set_tunnels_body">تونل‌های DNS (VayDNS و DNSTT) و ریزالورشان، برای وقتی که روی شبکه فقط DNS رد می‌شود.</string>
     <string name="tour_set_core_title">هسته</string>
     <string name="tour_set_core_body">آدرس تونل و MTU و DNS؛ ورودی SOCKS و sniffing و سطح لاگ؛ مالتی‌پلکس؛ تکه‌تکه‌کردن TLS؛ بخش sing-box؛ این‌که Auto چطور سرور را انتخاب و عوض می‌کند؛ و آدرس‌های تست تأخیر و اتصال خودکار.</string>
     <string name="tour_set_tools_title">نقشه و تست سرعت</string>
@@ -1422,7 +1422,7 @@
     <string name="tour_set_about_title">به‌روزرسانی و حریم خصوصی</string>
     <string name="tour_set_about_body">بررسی نسخه‌ی جدید، امتیاز دادن، این‌که چه چیزی روی دستگاهت می‌ماند و چه چیزی بیرون می‌رود، و نسخه‌ای که نصب است.</string>
     <string name="tour_core_title">این دکمهٔ اتصال است</string>
-    <string name="tour_core_body">روی هسته بزن تا وصل شوی، دوباره بزن تا قطع شود. وقتی در حال وصل شدن است، همین ضربه لغوش می‌کند.</string>
+    <string name="tour_core_body">بزنید تا وصل شود و دوباره بزنید تا قطع شود؛ اگر دکمهٔ شما کشویی است، بکشیدش. وقتی در حال وصل شدن است، همین ضربه لغوش می‌کند.</string>
     <string name="tour_config_title">سروری که روی آن هستی</string>
     <string name="tour_config_body">سرور فعال را نشان می‌دهد. رویش بزن تا مستقیم به لیست بروی و یکی دیگر انتخاب کنی.</string>
     <string name="tour_traffic_title">سرعت زنده</string>
@@ -2070,4 +2070,7 @@
     <string name="capsule_when_busy">فقط وقتی چیزی در حال دریافت است</string>
     <string name="star_ask_title">کربن به کارتان آمد؟</string>
     <string name="star_ask_body">کربن رایگان است و تبلیغ ندارد. یک ستاره در گیت‌هاب هزینه‌ای ندارد و کمک می‌کند دیگران هم پیدایش کنند. این را فقط یک بار می‌پرسیم.</string>
+    <string name="arcade_design_name">۸ بیتی</string>
+    <string name="ascii_design_name">اسکی</string>
+    <string name="xp_design_name">ایکس‌پی</string>
 </resources>

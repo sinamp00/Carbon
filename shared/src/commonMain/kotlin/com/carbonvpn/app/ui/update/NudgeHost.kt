@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -114,7 +114,9 @@ fun NudgeHost(
         onUpdateSettings { it.copy(mozillaOffers = it.mozillaOffers + 1, mozillaOfferedAtMs = currentTimeMillis()) }
     }
     if (offerMozilla && pendingUpdate == null && !showRate) {
-        com.carbonvpn.app.ui.carbon.MozillaOffer { offerMozilla = false }
+        // Cloudflare lets these out in the country they came from; the others are abroad already.
+        val stays = status.serverName in setOf("Turbo", "Python", "Dual Tunnel", "QUIC", "WireGuard")
+        com.carbonvpn.app.ui.carbon.MozillaOffer(abroad = !stays) { offerMozilla = false }
     }
 
     // One request for a star, ever: after a few connections that worked, and not on top of another offer.
@@ -155,122 +157,6 @@ fun NudgeHost(
                 showRate = false
                 onUpdateSettings { it.copy(rateNeverAsk = true) }
             },
-        )
-    }
-}
-
-@Composable
-fun UpdateDialog(info: UpdateInfo, onDismiss: () -> Unit) {
-    // Carbon: Noir, Liquid Glass and Bento draw the dialog in their own look.
-    if (com.carbonvpn.app.ui.noir.Noir.active || com.carbonvpn.app.ui.glass.Glass.active ||
-        com.carbonvpn.app.ui.bento.Bento.active) {
-        StyledUpdateDialog(info, onDismiss)
-        return
-    }
-    val platform = LocalPlatform.current
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val installable = remember(info) { platform.canInstallUpdate(info) }
-    var progress by remember { mutableStateOf<Float?>(null) }
-    var failed by remember { mutableStateOf(false) }
-    AlertDialog(
-        onDismissRequest = { if (progress == null) onDismiss() },
-        icon = {
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.size(44.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        painterResource(Res.drawable.ic_download),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-            }
-        },
-        title = { Text(stringResource(Res.string.update_available_title)) },
-        text = {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    VersionPill(AppInfo.versionName, MaterialTheme.colorScheme.surfaceVariant)
-                    Spacer(Modifier.width(8.dp))
-                    Text("→", style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.width(8.dp))
-                    VersionPill(info.versionName, MaterialTheme.colorScheme.primaryContainer)
-                }
-                if (info.releaseNotes.isNotBlank()) {
-                    Spacer(Modifier.padding(top = 12.dp))
-                    Text(
-                        stringResource(Res.string.update_whats_new),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Spacer(Modifier.padding(top = 4.dp))
-                    Box(Modifier.heightIn(max = 240.dp).appVerticalScroll(rememberScrollState())) {
-                        Text(info.releaseNotes, style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-                progress?.let { done ->
-                    Spacer(Modifier.padding(top = 14.dp))
-                    androidx.compose.material3.LinearProgressIndicator(progress = { done }, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.padding(top = 6.dp))
-                    Text(
-                        if (done >= 1f) {
-                            stringResource(Res.string.update_verifying)
-                        } else {
-                            stringResource(Res.string.update_downloading, "${(done * 100).toInt()}%")
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-                if (failed) {
-                    Spacer(Modifier.padding(top = 12.dp))
-                    Text(
-                        stringResource(Res.string.update_failed),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            Button(
-                enabled = progress == null,
-                onClick = {
-                    if (installable && !failed) {
-                        progress = 0f
-                        scope.launch {
-                            platform.installUpdate(info) { done -> progress = done }.onFailure {
-                                progress = null
-                                failed = true
-                            }
-                        }
-                    } else {
-                        val url = info.downloadUrl
-                        if (url != null) platform.openUri(url) else platform.openStorePage()
-                        onDismiss()
-                    }
-                },
-            ) {
-                Text(stringResource(if (failed) Res.string.update_open_page else Res.string.update_action_update))
-            }
-        },
-        dismissButton = {
-            TextButton(enabled = progress == null, onClick = onDismiss) { Text(stringResource(Res.string.update_action_later)) }
-        },
-    )
-}
-
-@Composable
-private fun VersionPill(version: String, container: androidx.compose.ui.graphics.Color) {
-    Surface(shape = RoundedCornerShape(50), color = container) {
-        Text(
-            version,
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
         )
     }
 }

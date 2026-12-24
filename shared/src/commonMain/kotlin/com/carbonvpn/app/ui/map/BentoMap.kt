@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
@@ -136,15 +136,13 @@ internal fun BentoMapLayout(
                     stringResource(Res.string.map_route).uppercase(),
                     style = BentoType.caption(),
                     color = c.onStage.copy(alpha = 0.85f),
-                    modifier = Modifier.weight(1f),
                 )
+                Box(Modifier.padding(horizontal = 6.dp).size(24.dp)) { if (info.loading) LoadingIndicator(Modifier.size(24.dp), color = c.lime) }
+                Spacer(Modifier.weight(1f))
                 val ping = info.pingMs
                 if (connected && ping != null) {
                     BentoPill("$ping ms", c.chipOnStage, c.onStage, dot = if (ping < 300) c.goodOnStage else c.mid, numeric = true)
                 }
-            }
-            if (info.loading) {
-                LoadingIndicator(Modifier.align(Alignment.Center).size(56.dp), color = c.lime)
             }
             Row(
                 Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(14.dp),
@@ -169,54 +167,25 @@ internal fun BentoMapLayout(
                 val exitValue = exitLabel.ifBlank { stringResource(if (info.loading) Res.string.map_locating else Res.string.map_unknown) }
                 val exitFlag = exitCode.takeIf { it.isNotBlank() }
                 val isp = info.isp?.takeIf { it.isNotBlank() }
-                if (isp != null) {
-                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(BentoMetrics.gap())) {
-                        FactTile(
-                            tone = c.blue,
-                            caption = stringResource(Res.string.map_exit),
-                            value = exitValue,
-                            flag = exitFlag,
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                        )
-                        FactTile(
-                            tone = c.cyan,
-                            caption = stringResource(Res.string.map_network),
-                            value = isp,
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                        )
-                    }
-                } else {
-                    FactTile(
-                        tone = c.blue,
-                        caption = stringResource(Res.string.map_exit),
-                        value = exitValue,
-                        flag = exitFlag,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+                // The country has the whole width: half a tile broke its name in two.
                 FactTile(
-                    tone = c.violet,
-                    caption = stringResource(Res.string.map_ip),
-                    value = info.ipv4 ?: info.ipv6 ?: "—",
-                    numeric = true,
+                    tone = c.blue,
+                    caption = stringResource(Res.string.map_exit),
+                    value = exitValue,
+                    flag = exitFlag,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (connected) {
-                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(BentoMetrics.gap())) {
-                        FactTile(
-                            tone = c.coral,
-                            caption = stringResource(Res.string.map_ping),
-                            value = info.pingMs?.let { "$it ms" } ?: "—",
-                            numeric = true,
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                        )
-                        FactTile(
-                            tone = c.surfaceTone,
-                            caption = stringResource(Res.string.map_server),
-                            value = serverName ?: "—",
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                        )
-                    }
+                // Every tile is there from the start, so nothing moves when its answer comes.
+                val ip = info.ipv4 ?: info.ipv6 ?: "—"
+                val long = ip.length > 16 || !connected
+                if (long) FactTile(tone = c.violet, caption = stringResource(Res.string.map_ip), value = ip, numeric = true, modifier = Modifier.fillMaxWidth())
+                if (connected) Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(BentoMetrics.gap())) {
+                    if (!long) FactTile(tone = c.violet, caption = stringResource(Res.string.map_ip), value = ip, numeric = true, modifier = Modifier.weight(1.5f).fillMaxHeight())
+                    FactTile(tone = c.coral, caption = stringResource(Res.string.map_ping), value = info.pingMs?.let { "$it ms" } ?: "—", numeric = true, modifier = Modifier.weight(1f).fillMaxHeight())
+                }
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(BentoMetrics.gap())) {
+                    FactTile(tone = c.cyan, caption = stringResource(Res.string.map_network), value = isp ?: "—", modifier = Modifier.weight(1f).fillMaxHeight())
+                    if (connected) FactTile(tone = c.surfaceTone, caption = stringResource(Res.string.map_server), value = serverName ?: "—", modifier = Modifier.weight(1f).fillMaxHeight())
                 }
             }
             FactTile(

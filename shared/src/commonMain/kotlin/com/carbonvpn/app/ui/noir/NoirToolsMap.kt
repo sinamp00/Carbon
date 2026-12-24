@@ -2,6 +2,7 @@
 
 package com.carbonvpn.app.ui.noir
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -126,7 +127,12 @@ private fun MapStageCard(
     info: NetworkInfo,
     originLabel: String,
     exitLabel: String,
+    windowed: Boolean = false,
 ) {
+    if (com.carbonvpn.app.ui.theme.SkinShape.xp && !windowed) {
+        XpWindow(xpText("Carbon World Atlas", "اطلس کربن"), icon = XpIcon.Globe) { Box(Modifier.padding(4.dp)) { MapStageCard(countries, origin, exit, labels, reduceMotion, connected, info, originLabel, exitLabel, true) } }
+        return
+    }
     val c = Noir.colors
     val shape = NoirShapes.card()
     Box(
@@ -135,7 +141,7 @@ private fun MapStageCard(
             .height(320.dp)
             .clip(shape)
             .background(c.ground)
-            .border(1.dp, c.line, shape),
+            .border(noirHair, c.line, shape),
     ) {
         WorldMapCanvas(
             countries = countries,
@@ -144,6 +150,7 @@ private fun MapStageCard(
             accent = c.accent,
             originColor = c.chalk,
             landColor = c.text,
+            landStrength = if (c.dark) 0.30f else 0.46f,
             reduceMotion = reduceMotion || Noir.motion.reduced,
             labels = labels,
             modifier = Modifier.fillMaxSize(),
@@ -155,18 +162,17 @@ private fun MapStageCard(
             Text(
                 NoirType.caps(stringResource(Res.string.map_route)),
                 style = NoirType.eyebrow(),
-                color = c.text2,
+                color = if (com.carbonvpn.app.ui.theme.PixelMode.on) c.text else c.text2,
                 maxLines = 1,
-                modifier = Modifier.weight(1f),
+                // On a plate of its own: the land runs under it.
+                modifier = Modifier.clip(NoirShapes.tiny()).background(c.raised.copy(alpha = 0.92f)).padding(horizontal = 10.dp, vertical = 6.dp),
             )
+            // Beside the title: over the map it would sit on the very place being looked for.
+            Box(Modifier.padding(horizontal = 10.dp).size(14.dp)) { if (info.loading) NoirSpinner(size = 14.dp, color = c.accent) }
+            androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
             val ping = info.pingMs
             if (connected && ping != null) {
                 NoirToolsPill("$ping ms", container = c.raised.copy(alpha = 0.92f), dot = noirPingColor(ping), numeric = true)
-            }
-        }
-        if (info.loading) {
-            Box(Modifier.align(Alignment.Center)) {
-                NoirSpinner(size = 34.dp, color = c.accent, stroke = 3.dp)
             }
         }
         Row(
@@ -183,7 +189,7 @@ private fun MapStageCard(
             }
             if (exitLabel.isNotBlank()) {
                 if (originLabel.isNotBlank()) {
-                    Icon(mapForwardIcon(), contentDescription = null, tint = c.accent, modifier = Modifier.size(16.dp))
+                    Icon(mapForwardIcon(), contentDescription = null, tint = if (com.carbonvpn.app.ui.theme.SkinShape.xp) androidx.compose.ui.graphics.Color.White else c.accent, modifier = Modifier.size(16.dp))
                 }
                 NoirToolsPill(
                     exitLabel.substringBefore(','),
@@ -210,7 +216,9 @@ private fun MapExitPanel(info: NetworkInfo, exitCode: String, exitLabel: String,
             .clip(shape)
             .background(c.raised)
             .then(if (p.glow) Modifier.noirGlow(glowColors, p.glowStrength * 0.55f) else Modifier)
-            .border(1.dp, c.line, shape)
+            .border(noirHair, c.line, shape)
+            // Rows come in as they are found; the page below slides instead of jumping.
+            .animateContentSize(Noir.motion.settle())
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -367,7 +375,7 @@ private fun IpHero(details: IpDetails) {
             .clip(shape)
             .background(c.raised)
             .then(if (lit) Modifier.noirGlow(listOf(c.accent), p.glowStrength * 0.5f) else Modifier)
-            .border(1.dp, c.line, shape)
+            .border(noirHair, c.line, shape)
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

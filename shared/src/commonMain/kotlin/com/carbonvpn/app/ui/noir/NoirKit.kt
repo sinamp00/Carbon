@@ -61,8 +61,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import com.carbonvpn.app.ui.theme.CircleShape
+import com.carbonvpn.app.ui.theme.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
@@ -143,7 +143,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 object NoirShapes {
-    val pill: Shape = RoundedCornerShape(percent = 50)
+    val pill: Shape get() = RoundedCornerShape(percent = 50)
 
     @Composable
     @ReadOnlyComposable
@@ -333,7 +333,7 @@ fun NoirCard(
             .then(if (clickable) Modifier.noirPress(interaction, pressedScale) else Modifier)
             .clip(shape)
             .background(color)
-            .then(if (outline != null) Modifier.border(1.dp, outline, shape) else Modifier)
+            .then(if (outline != null) Modifier.border(noirHair, outline, shape) else Modifier)
             .then(
                 if (clickable) {
                     Modifier.combinedClickable(
@@ -362,6 +362,11 @@ fun NoirSwitch(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    if (com.carbonvpn.app.ui.theme.SkinShape.xp) {
+        val tap = rememberNoirHaptics()
+        XpCheck(checked, enabled, modifier.then(if (onCheckedChange != null) Modifier.toggleable(checked, null, null, enabled, Role.Switch) { tap.toggle(it); onCheckedChange(it) } else Modifier))
+        return
+    }
     val c = Noir.colors
     val m = Noir.motion
     val haptics = rememberNoirHaptics()
@@ -399,9 +404,9 @@ fun NoirSwitch(
             .drawBehind {
                 val p = progress
                 val radius = CornerRadius(size.height / 2f)
-                drawRoundRect(lerp(trackOff, trackOn, p), cornerRadius = radius)
+                drawCorners(lerp(trackOff, trackOn, p), cornerRadius = radius)
                 if (p < 1f) {
-                    drawRoundRect(
+                    drawCorners(
                         border.copy(alpha = border.alpha * (1f - p)),
                         cornerRadius = radius,
                         style = Stroke(1.dp.toPx()),
@@ -412,7 +417,7 @@ fun NoirSwitch(
                 val w = d + 6.dp.toPx() * stretch
                 val x = pad + (size.width - pad * 2f - w) * p
                 val left = if (rtl) size.width - x - w else x
-                drawRoundRect(
+                drawCorners(
                     lerp(thumbOff, thumbOn, p),
                     topLeft = Offset(left, pad),
                     size = Size(w, d),
@@ -510,7 +515,7 @@ fun NoirSlider(
                 val width = size.width - inset * 2f
                 val f = if (rtl) 1f - shown else shown
                 val thumbX = inset + width * f
-                drawRoundRect(
+                drawCorners(
                     c.raised3,
                     topLeft = Offset(inset, cy - trackH / 2f),
                     size = Size(width, trackH),
@@ -518,7 +523,7 @@ fun NoirSlider(
                 )
                 val startX = if (rtl) thumbX else inset
                 val endX = if (rtl) inset + width else thumbX
-                drawRoundRect(
+                drawCorners(
                     c.accent,
                     topLeft = Offset(startX, cy - trackH / 2f),
                     size = Size((endX - startX).coerceAtLeast(0f), trackH),
@@ -557,14 +562,14 @@ fun NoirChip(
     val interaction = remember { MutableInteractionSource() }
     val fill by animateFloatAsState(if (selected) 1f else 0f, m.settle(), label = "noir-chip")
     val bg = lerp(c.raised, c.chalk, fill)
-    val fg = lerp(c.text, c.onChalk, fill)
+    val xp = com.carbonvpn.app.ui.theme.SkinShape.xp
+    val fg = if (xp) Color.Black else lerp(c.text, c.onChalk, fill)
     Row(
         modifier
             .noirPress(interaction, 0.94f)
             .height(38.dp)
             .clip(NoirShapes.pill)
-            .background(bg)
-            .border(1.dp, c.line.copy(alpha = 1f - fill), NoirShapes.pill)
+            .then(if (xp) Modifier.xpFace(false, selected) else Modifier.background(bg).border(noirHair, c.line.copy(alpha = 1f - fill), NoirShapes.pill))
             .combinedClickable(
                 interactionSource = interaction,
                 indication = noirHighlight(),
@@ -670,6 +675,10 @@ fun NoirButton(
     height: Dp = 52.dp,
     onLongClick: (() -> Unit)? = null,
 ) {
+    if (com.carbonvpn.app.ui.theme.SkinShape.xp) {
+        XpButton(if (busy) "$text…" else text, onClick, modifier, ring = kind == NoirButtonKind.Primary || kind == NoirButtonKind.Accent, enabled = enabled && !busy, height = height.coerceAtMost(48.dp), icon = icon, size = 15f, onLongClick = onLongClick)
+        return
+    }
     val c = Noir.colors
     val (bg, fg) = when (kind) {
         NoirButtonKind.Primary -> c.chalk to c.onChalk
@@ -685,7 +694,8 @@ fun NoirButton(
             .height(height)
             .clip(NoirShapes.pill)
             .background(bg)
-            .then(if (kind == NoirButtonKind.Ghost) Modifier.border(1.dp, c.line2, NoirShapes.pill) else Modifier)
+            .then(if (kind == NoirButtonKind.Primary || kind == NoirButtonKind.Accent) Modifier.pixelBevel() else Modifier)
+            .then(if (kind == NoirButtonKind.Ghost) Modifier.border(noirHair, c.line2, NoirShapes.pill) else Modifier)
             .combinedClickable(
                 interactionSource = interaction,
                 indication = noirHighlight(if (kind == NoirButtonKind.Primary || kind == NoirButtonKind.Accent) Color.Black.copy(alpha = 0.1f) else c.text.copy(alpha = 0.07f)),
@@ -704,7 +714,8 @@ fun NoirButton(
         } else if (icon != null) {
             Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(18.dp))
         }
-        Text(text, style = NoirType.label(16.sp, FontWeight.Bold), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // The pixel typeface runs wide.
+        Text(if (com.carbonvpn.app.ui.theme.SkinShape.square) "[ $text ]" else text, style = NoirType.label(if (com.carbonvpn.app.ui.theme.PixelMode.on) 13.5.sp else 16.sp, FontWeight.Bold), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -762,8 +773,7 @@ private fun NoirIconButtonImpl(
             .noirPress(interaction, 0.9f)
             .size(size)
             .clip(NoirShapes.pill)
-            .background(container)
-            .then(if (outline != null) Modifier.border(1.dp, outline, NoirShapes.pill) else Modifier)
+            .then(if (com.carbonvpn.app.ui.theme.SkinShape.xp && container != Color.Transparent) Modifier.xpFace(false, outline == null) else Modifier.background(container).then(if (outline != null) Modifier.border(noirHair, outline, NoirShapes.pill) else Modifier))
             .combinedClickable(
                 interactionSource = interaction,
                 indication = noirHighlight(),
@@ -776,7 +786,7 @@ private fun NoirIconButtonImpl(
             .graphicsLayer { alpha = if (enabled) 1f else 0.38f },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painter, contentDescription = label, tint = tint, modifier = Modifier.size(iconSize))
+        Icon(painter, contentDescription = label, tint = if (com.carbonvpn.app.ui.theme.SkinShape.xp && container != Color.Transparent) Color(0xFF15428B) else tint, modifier = Modifier.size(iconSize))
     }
 }
 
@@ -809,6 +819,7 @@ fun NoirTopBar(
 ) {
     val c = Noir.colors
     val back = LocalPageBack.current
+    if (com.carbonvpn.app.ui.theme.SkinShape.xp) { XpTitleBar(title, subtitle, back, modifier, actions); return }
     Column(modifier.fillMaxWidth().padding(start = 20.dp, end = 14.dp, top = 6.dp, bottom = 4.dp)) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp),
@@ -907,7 +918,7 @@ fun NoirSearchField(
                     .height(48.dp)
                     .clip(NoirShapes.pill)
                     .background(c.raised)
-                    .border(1.dp, c.line, NoirShapes.pill)
+                    .border(noirHair, c.line, NoirShapes.pill)
                     .padding(start = 16.dp, end = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -1050,6 +1061,8 @@ fun NoirBadge(
     )
 }
 
+private val PixelRing = listOf(2 to 0, 4 to 0, 4 to 2, 4 to 4, 2 to 4, 0 to 4, 0 to 2, 0 to 0)
+
 @Composable
 fun NoirSpinner(size: Dp = 20.dp, color: Color = Noir.colors.text, stroke: Dp = 2.dp) {
     val transition = rememberInfiniteTransition(label = "noir-spinner")
@@ -1060,6 +1073,16 @@ fun NoirSpinner(size: Dp = 20.dp, color: Color = Noir.colors.text, stroke: Dp = 
         label = "noir-spinner-turn",
     )
     Canvas(Modifier.size(size)) {
+        if (com.carbonvpn.app.ui.theme.PixelMode.on) {
+            // Eight blocks on a five by five grid, lit one after another.
+            val cell = this.size.width / 5f
+            val lit = (turn / 45f).toInt()
+            PixelRing.forEachIndexed { i, (x, y) ->
+                val age = (lit - i + 8) % 8
+                drawRect(color.copy(alpha = color.alpha * (1f - age * 0.12f).coerceAtLeast(0.15f)), Offset(x * cell, y * cell), Size(cell, cell))
+            }
+            return@Canvas
+        }
         val w = stroke.toPx()
         drawArc(
             color = color.copy(alpha = 0.18f),
@@ -1101,6 +1124,10 @@ fun NoirDot(color: Color, pulsing: Boolean, modifier: Modifier = Modifier, size:
         val r = dot.toPx() / 2f
         val center = Offset(this.size.width / 2f, this.size.height / 2f)
         val h = halo?.value
+        if (com.carbonvpn.app.ui.theme.PixelMode.on) {
+            drawRect(if (h != null && h > 0.5f) color.copy(alpha = 0.45f) else color, Offset(center.x - r, center.y - r), Size(r * 2f, r * 2f))
+            return@Canvas
+        }
         if (h != null) {
             drawCircle(color.copy(alpha = 0.45f * (1f - h)), radius = r * (1f + 1.6f * h), center = center)
         }
@@ -1295,7 +1322,7 @@ fun NoirSignal(pingMs: Int?, modifier: Modifier = Modifier, height: Dp = 14.dp) 
             val x = i * (bar + gap)
             val fill = (shown - i).coerceIn(0f, 1f)
             val color = if (level == 0) c.bad.copy(alpha = 0.55f) else lerp(empty, tone, fill)
-            drawRoundRect(
+            drawCorners(
                 color,
                 topLeft = Offset(x, this.size.height - h),
                 size = Size(bar, h),
@@ -1327,6 +1354,7 @@ fun NoirFitTitle(
     modifier: Modifier = Modifier,
     minSize: androidx.compose.ui.unit.TextUnit = 18.sp,
 ) {
+    if (com.carbonvpn.app.ui.theme.SkinShape.xp && style.fontSize.value >= 30f) { XpTitle(text, modifier); return }
     var size by androidx.compose.runtime.remember(text, style.fontSize) { androidx.compose.runtime.mutableStateOf(style.fontSize) }
     var ready by androidx.compose.runtime.remember(text, style.fontSize) { androidx.compose.runtime.mutableStateOf(false) }
     Text(
